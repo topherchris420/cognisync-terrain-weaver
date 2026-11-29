@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ERAS,
+  ERA_LAYER_LABEL,
   NYC_EXTENT,
   NYC_ORTHO_HOST,
   eraCoversPoint,
@@ -50,6 +51,16 @@ describe("era timeline catalogue", () => {
       expect(era.caption.length).toBeGreaterThan(10);
     }
   );
+
+  it.each([
+    ["1609", "Welikia reconstruction"],
+    ["1924", "Historical aerial imagery"],
+    ["today", "Satellite imagery"],
+    ["slr-3ft", "NOAA sea-level scenario"],
+    ["fp-2050", "NYC floodplain projection"],
+  ])("names the actual layer shown for %s", (id, label) => {
+    expect(ERA_LAYER_LABEL[getEra(id).kind]).toBe(label);
+  });
 
   it("never points at the retired maps.nyc.gov tile service", () => {
     for (const era of ERAS) {

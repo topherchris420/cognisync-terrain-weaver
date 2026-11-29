@@ -8,7 +8,7 @@ import { EraRasterLayer } from "@/components/historical/EraRasterLayer";
 import { EraStatusLine } from "@/components/historical/EraTimeline";
 import {
   ERAS,
-  PROVENANCE_LABEL,
+  ERA_LAYER_LABEL,
   eraCoversPoint,
   getEra,
 } from "@/lib/historical/eras";
@@ -212,8 +212,8 @@ export function EraCompare({
                     }
                   />
 
-                  <div className="panel pointer-events-auto absolute left-2 top-2 z-20 max-w-[15rem] rounded-lg border border-border bg-card/90 p-2 backdrop-blur-md">
-                    <div className="flex items-center gap-2">
+                  <div className="panel pointer-events-auto absolute left-2 top-2 z-20 max-h-[calc(100%-1rem)] max-w-[calc(100%-1rem)] overflow-auto rounded-lg border border-border bg-card/90 p-2 backdrop-blur-md">
+                    <div className="flex flex-wrap items-center gap-2">
                       <select
                         aria-label={`Era for pane ${index + 1}`}
                         value={id}
@@ -240,13 +240,13 @@ export function EraCompare({
                               : "border-primary/40 text-primary"
                         )}
                       >
-                        {PROVENANCE_LABEL[era.provenance]}
+                        {ERA_LAYER_LABEL[era.kind]}
                       </span>
                     </div>
                     <p className="mt-1.5 text-[10px] leading-snug text-muted-foreground">
                       {covered
                         ? era.caption
-                        : `New York City (${era.label}) covers the city only — nothing is drawn here.`}
+                        : `New York City (${era.label}) layer has no stated coverage here.`}
                     </p>
                     {covered && status && (
                       <EraStatusLine

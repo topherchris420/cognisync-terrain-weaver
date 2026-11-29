@@ -104,7 +104,7 @@ describe("EraCompare", () => {
     expect(panes.maps[1].getPaintProperty("satellite", "raster-saturation")).toBeUndefined();
 
     const first = screen.getByTestId("era-pane-0");
-    expect(first).toHaveTextContent("Observed");
+    expect(first).toHaveTextContent("Historical aerial imagery");
     expect(first).toHaveTextContent(/1924 aerial survey/);
     expect(screen.getByTestId("era-pane-2")).toHaveTextContent(/New York State Orthoimagery Program/);
   });
@@ -187,14 +187,14 @@ describe("comparison recovery and accessibility", () => {
       panes.maps[0].jumpTo({ center: { lng: -104.99, lat: 39.74 } });
       panes.maps[0].emit("moveend");
     });
-    expect(screen.getByTestId("era-pane-0")).toHaveTextContent(/covers the city only/);
-    expect(screen.getByTestId("era-pane-2")).toHaveTextContent(/covers the city only/);
-    expect(screen.getByTestId("era-pane-1")).not.toHaveTextContent(/covers the city only/);
+    expect(screen.getByTestId("era-pane-0")).toHaveTextContent(/has no stated coverage here/);
+    expect(screen.getByTestId("era-pane-2")).toHaveTextContent(/has no stated coverage here/);
+    expect(screen.getByTestId("era-pane-1")).not.toHaveTextContent(/has no stated coverage here/);
     act(() => {
       panes.maps[1].jumpTo({ center: { lng: -73.985, lat: 40.758 } });
       panes.maps[1].emit("moveend");
     });
-    expect(screen.getByTestId("era-pane-0")).not.toHaveTextContent(/covers the city only/);
+    expect(screen.getByTestId("era-pane-0")).not.toHaveTextContent(/has no stated coverage here/);
   });
 
   it("closes with Escape and returns focus to the opening control", async () => {
