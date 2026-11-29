@@ -411,6 +411,20 @@ export default function Analyze() {
   } | null>(null);
 
   const workflow = useWorkflow();
+  const advanceWorkflow = workflow.advance;
+  const splitOpener = useRef<HTMLButtonElement>(null);
+  const restoreSplitFocus = useRef(false);
+  const closeSplitComparison = useCallback(() => {
+    restoreSplitFocus.current = true;
+    setSheetPeek(false);
+    advanceWorkflow("REDESIGN");
+  }, [advanceWorkflow]);
+  useEffect(() => {
+    if (workflow.state !== "COMPARE" && restoreSplitFocus.current) {
+      restoreSplitFocus.current = false;
+      splitOpener.current?.focus({ preventScroll: true });
+    }
+  }, [workflow.state]);
 
   // Escape abandons the shape in progress; Cmd/Ctrl+Z takes back the last one.
   useEffect(() => {
@@ -1226,7 +1240,7 @@ export default function Analyze() {
           {catalystFuture && workflow.state === "COMPARE" && (
             <CompareRealities
               open={true}
-              onClose={() => workflow.advance("REDESIGN")}
+              onClose={closeSplitComparison}
               baseMap={mapInstance}
               currentScore={catalystFuture.future.impact.baseScore}
               futureScore={catalystFuture.future.impact.projectedScore}
@@ -1234,6 +1248,7 @@ export default function Analyze() {
               futureRisk={riskLabel(catalystFuture.future.risk)}
               futureSimResult={futureSimResult}
               baseSimResult={simResult}
+              illustrativeCover={isExample}
             />
           )}
 
@@ -1938,6 +1953,7 @@ export default function Analyze() {
 
                         </details>
                         <Button
+                          ref={splitOpener}
                           disabled={!mapReady}
                           onClick={() => workflow.advance("COMPARE")}
                           className="atlas-primary mt-6 w-full h-11 text-sm font-medium gap-2"

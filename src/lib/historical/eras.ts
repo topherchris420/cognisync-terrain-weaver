@@ -106,7 +106,7 @@ export const ERAS: MapEra[] = [
     year: 1609,
     label: "1609",
     caption:
-      "The Welikia Project's block-by-block reconstruction of the island before the city.",
+      "Welikia’s reconstruction of the island’s ecology in 1609, on land inhabited by the Lenape.",
     kind: "reconstruction",
     tiles: WELIKIA_TILE_URL,
     maxzoom: 16,
@@ -450,7 +450,7 @@ export const ERAS: MapEra[] = [
     id: "today",
     year: new Date().getUTCFullYear(),
     label: "Today",
-    caption: "Live satellite imagery — the surface the analysis is run against.",
+    caption: "Recent satellite mosaic. Capture dates vary by tile.",
     kind: "live",
     agency: "Esri, Maxar and the GIS user community",
     limitations: [
@@ -579,4 +579,13 @@ export const PROVENANCE_LABEL: Record<EraProvenance, string> = {
   reconstruction: "Reconstruction",
   observed: "Observed",
   projection: "Projection",
+};
+
+/** Name the layer shown, rather than applying the same label to every projection. */
+export const ERA_LAYER_LABEL: Record<MapEra["kind"], string> = {
+  reconstruction: "Welikia reconstruction",
+  raster: "Historical aerial imagery",
+  live: "Satellite imagery",
+  projection: "NOAA sea-level scenario",
+  floodplain: "NYC floodplain projection",
 };

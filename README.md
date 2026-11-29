@@ -12,7 +12,7 @@ Built by [Vers3Dynamics](https://vers3dynamics.com), the project brings historic
 
 It is **not** a flood-warning system, a calibrated drainage model, or a claim that AI can predict where flooding will happen. Its value is in making assumptions inspectable, comparisons controlled, and conclusions challengeable.
 
-[**Explore the workflow**](#start-with-a-place) · [**Run locally**](#run-locally) · [**Review the experiments**](experiments/INDEX.md) · [**Read the scientific boundary**](#scientific-boundary)
+[**Open the live map**](https://phaseroot.vercel.app/) · [**Explore the workflow**](#start-with-a-place) · [**Run locally**](#run-locally) · [**Review the experiments**](experiments/INDEX.md) · [**Read the scientific boundary**](#scientific-boundary)
 
 ![Illustrative NOW/POSSIBLE rainwater counterfactual under identical rainfall](docs/images/bounded-counterfactual.svg)
 
@@ -33,7 +33,7 @@ It is **not** a flood-warning system, a calibrated drainage model, or a claim th
 2. Open **Overview** to inspect surface composition, provenance, score, and uncertainty.
 3. Open **Storm**, select rainfall and grid resolution, and run a one-hour event.
 4. Open **Mitigation** to explore budget and target constraints. Use **Sketch along the flow paths** for an editable bioswale starting point, or draw your own eligible interventions.
-5. Rerun the sealed event in **Compare**. Inspect both the change in runoff and **where the water moved** on the routing grid. On a phone, lower the study sheet to see the result on the map.
+5. Rerun the sealed event. The split map keeps the origin of the land cover visible even with the study sheet hidden. Inspect both the change in runoff and **where the water moved** on the routing grid. On a phone, lower the study sheet to see the result on the map.
 6. Export **experiment evidence JSON** and reopen it in the browser, or verify it through the CLI.
 
 For every analysis, ask two questions: **what changed?** and **what remained identical?** If the storm, ground model, study extent, classification, or substrate identity changes, the project will not label the pair a controlled NOW/POSSIBLE comparison.
