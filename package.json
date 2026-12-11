@@ -18,6 +18,7 @@
     "validate:routing": "vite-node scripts/experiment.ts routing",
     "validate:interventions": "vite-node scripts/experiment.ts interventions",
     "validate:substrate": "vite-node scripts/experiment.ts substrate",
+    "validate:agriculture": "vite-node scripts/experiment.ts agriculture",
     "replay": "vite-node scripts/replay.ts",
     "data:fetch": "vite-node scripts/fetch-reference-data.ts",
     "substrate:fetch": "vite-node scripts/fetch-substrate-sources.ts",
@@ -25,6 +26,8 @@
     "substrate:check": "vite-node scripts/substrate.ts check",
     "benchmark:synthetic": "vite-node scripts/synthetic-benchmark.ts",
     "eras:check": "vite-node scripts/check-era-imagery.ts",
+    "demos:fetch": "vite-node scripts/fetch-demo-fixtures.ts && vite-node scripts/derive-agri-fixture.ts",
+    "demos:derive": "vite-node scripts/derive-agri-fixture.ts",
     "preview": "vite preview"
   },
   "dependencies": {
