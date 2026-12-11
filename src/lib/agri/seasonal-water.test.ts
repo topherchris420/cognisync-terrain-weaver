@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { anomalies, climatologyAt, dayOfYear, doyDistance, evaluateRules, type IndexObservation, VINEYARD_ALERT_RULES } from "./seasonal";
-import { FAO56_WINE_GRAPES, IRRIGATION_STRATEGIES, irrigationEstimate, kcOnDay, mmToM3, seasonBalance } from "./water";
+import {
+  extraterrestrialRadiation,
+  FAO56_WINE_GRAPES,
+  hargreavesEt0,
+  kcOnDay,
+  mmToM3,
+  seasonBalance,
+} from "./water";
 import { DEMO_EVIDENCE } from "./evidence";
 
 /** Six seasons of a smooth vineyard curve with small, deterministic wiggles. */
@@ -120,16 +127,24 @@ describe("FAO-56 crop water demand", () => {
     expect(s.gapMm).toBeCloseTo(s.etcMm - 210, 9);
   });
 
-  it("converts depth to volume and widens irrigation need by unknown soil water", () => {
+  it("converts depth to volume", () => {
     expect(mmToM3(1, 1)).toBe(10);
-    const deficit = IRRIGATION_STRATEGIES.find((s) => s.id === "deficit")!;
-    const e = irrigationEstimate(300, deficit, 41.3);
-    expect(e.depthMm.low).toBeLessThan(e.depthMm.central);
-    expect(e.depthMm.central).toBeLessThan(e.depthMm.high);
-    expect(e.depthMm.central).toBeCloseTo((300 - 50) * 0.5, 9);
-    expect(e.volumeM3.central).toBeCloseTo(e.depthMm.central * 10 * 41.3, 6);
-    const rainfed = irrigationEstimate(300, IRRIGATION_STRATEGIES[0], 41.3);
-    expect(rainfed.depthMm.high).toBe(0);
+    expect(mmToM3(150, 41.3)).toBeCloseTo(61950, 6);
+  });
+});
+
+describe("temperature-based reference ET", () => {
+  it("reproduces FAO-56 Example 8: Ra at 20°S on 3 September is 32.2 MJ m⁻² day⁻¹", () => {
+    expect(extraterrestrialRadiation(-20, 246)).toBeCloseTo(32.2, 1);
+  });
+
+  it("gives plausible midsummer and midwinter values at the vineyard latitude", () => {
+    const summer = hargreavesEt0(31, 17, 41.88, 196);
+    const winter = hargreavesEt0(6, -1, 41.88, 15);
+    expect(summer).toBeGreaterThan(4);
+    expect(summer).toBeLessThan(7.5);
+    expect(winter).toBeLessThan(1.5);
+    expect(hargreavesEt0(NaN, 10, 41.88, 100)).toBeNaN();
   });
 });
 

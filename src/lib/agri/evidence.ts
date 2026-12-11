@@ -6,7 +6,7 @@
 
 import type { EvidenceStatus, ValidationLevel } from "@/lib/evidence/status";
 
-export type DemoEvidenceKind = "satellite" | "reference" | "model" | "assumption" | "hypothetical" | "illustrative";
+export type DemoEvidenceKind = "satellite" | "gauge" | "reference" | "model" | "assumption" | "hypothetical" | "illustrative";
 
 export interface DemoEvidenceMeta {
   label: string;
@@ -19,6 +19,11 @@ export const DEMO_EVIDENCE: Record<DemoEvidenceKind, DemoEvidenceMeta> = {
     label: "Satellite observation",
     status: "measured",
     means: "Measured from orbit at 10–20 m. A pixel mixes vine rows, soil and grass, and haze can lower values.",
+  },
+  gauge: {
+    label: "Gauge measurement",
+    status: "measured",
+    means: "Measured by an instrument on the ground, such as a rain gauge, at one point that may be kilometres away.",
   },
   reference: {
     label: "Reference dataset",

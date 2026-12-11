@@ -17,6 +17,11 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Auth = lazy(() => import("./pages/Auth"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
+// Guided demonstrations: no MapLibre, small chunks, data fetched from /data/demos.
+const DemosIndex = lazy(() => import("./pages/demos/DemosIndex"));
+const ParkingLotDemo = lazy(() => import("./pages/demos/ParkingLotDemo"));
+const VineyardDemo = lazy(() => import("./pages/demos/VineyardDemo"));
+const RestorationDemo = lazy(() => import("./pages/demos/RestorationDemo"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -54,6 +59,10 @@ const App = () => (
                 <Route path="/analyze" element={<Navigate to="/" replace />} />
                 <Route path="/tactical" element={<Tactical />} />
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/demos" element={<DemosIndex />} />
+                <Route path="/demos/parking-lot" element={<ParkingLotDemo />} />
+                <Route path="/demos/vineyard" element={<VineyardDemo />} />
+                <Route path="/demos/restoration" element={<RestorationDemo />} />
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
                 <Route path="*" element={<NotFound />} />

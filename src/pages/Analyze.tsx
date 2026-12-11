@@ -1,7 +1,7 @@
 import { validateLandCover } from "../../supabase/functions/_shared/land-cover";
 import { computeAbsorptionScore, classifyFloodRisk } from "@/lib/absorption";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { AppNav } from "@/components/AppNav";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -1299,6 +1299,10 @@ export default function Analyze() {
               {analysisError && <p role="alert" className="my-3 rounded border border-destructive/40 bg-destructive/10 p-3 text-xs leading-relaxed">{analysisError}</p>}
               <AnalysisLaunchPanel location={locationLabel || name} areaKm2={currentAreaKm2} mapReady={mapReady} mapUnavailable={mapAvailability === "unavailable"} onAnalyze={runAnalysis} onExample={openExample} onOpenFile={(file) => void openExperimentFile(file)} />
             </div>
+            <Link to="/demos" className="atlas-demos-link">
+              <span>New here? Try a one-minute demonstration</span>
+              <small>A parking lot in Queens, a vineyard in Georgia, a degraded hillslope.</small>
+            </Link>
             <div className="atlas-process"><span>Land cover</span><ArrowRight size={12} /><span>Rainfall</span><ArrowRight size={12} /><span>Possibilities</span></div>
           </aside>
         )}

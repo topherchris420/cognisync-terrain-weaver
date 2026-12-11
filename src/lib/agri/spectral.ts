@@ -94,13 +94,47 @@ export const INDEX_META: Record<IndexId, IndexMeta> = {
  * reflectance = DN × scale + offset. Since processing baseline 04.00
  * (25 January 2022) L2A products carry BOA_ADD_OFFSET = −1000 DN, i.e.
  * offset −0.1 with scale 0.0001; earlier products have offset 0. The offset
- * must be read per scene (Earth Search exposes it as raster:bands offset),
- * never assumed: applying it to an older scene shifts NDVI noticeably.
+ * must be decided per scene with sentinel2Offset(), never assumed: applying
+ * it to an older or already-shifted scene distorts NDVI badly.
  * DN 0 is nodata.
  */
 export function reflectance(dn: number, scale: number, offset: number): number {
   if (!Number.isFinite(dn) || dn === 0) return Number.NaN;
   return dn * scale + offset;
+}
+
+export interface OffsetDecision {
+  scale: number;
+  offset: number;
+  /** Why this offset: the metadata's, the baseline default, or already applied to the pixels. */
+  basis: "metadata" | "baseline-default" | "already-applied";
+  /** Metadata disagreed with the decision (logged in fixture provenance). */
+  metadataDisagrees: boolean;
+}
+
+/**
+ * Decides the offset to add to DN × scale for one Sentinel-2 L2A band.
+ *
+ * Earth Search v1 marks scenes whose pixels were already shifted by
+ * BOA_ADD_OFFSET with `earthsearch:boa_offset_applied: true` (reprocessed
+ * and recent items), yet still lists offset −0.1 in raster:bands. Applying it
+ * a second time drives dark red reflectance below zero, discards most
+ * vegetated pixels and inflates the surviving NDVI. Verified on
+ * S2B_38TNM_20230625: field-median red DN 503 (0.05 reflectance; −0.05 if
+ * shifted again).
+ */
+export function sentinel2Offset(
+  properties: Record<string, unknown>,
+  band: { scale?: number; offset?: number } | undefined
+): OffsetDecision {
+  const scale = band?.scale ?? 0.0001;
+  const pb = Number(properties["s2:processing_baseline"] ?? 0);
+  if (properties["earthsearch:boa_offset_applied"] === true) {
+    return { scale, offset: 0, basis: "already-applied", metadataDisagrees: (band?.offset ?? 0) !== 0 };
+  }
+  const expected = pb >= 4 ? -0.1 : 0;
+  if (band?.offset === undefined) return { scale, offset: expected, basis: "baseline-default", metadataDisagrees: false };
+  return { scale, offset: band.offset, basis: "metadata", metadataDisagrees: band.offset !== expected };
 }
 
 /**

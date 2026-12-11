@@ -13,6 +13,7 @@ import {
   quantileSorted,
   reflectance,
   savi,
+  sentinel2Offset,
   summarize,
 } from "./spectral";
 
@@ -35,6 +36,25 @@ describe("Sentinel-2 L2A reflectance", () => {
     const wrong = ndvi(reflectance(nir, 1e-4, 0), reflectance(red, 1e-4, 0));
     expect(right).toBeCloseTo((0.3 - 0.06) / (0.3 + 0.06), 12);
     expect(right - wrong).toBeGreaterThan(0.2);
+  });
+});
+
+describe("Sentinel-2 offset decision", () => {
+  const band = { scale: 0.0001, offset: -0.1 };
+
+  it("does not apply the offset twice when Earth Search already applied it", () => {
+    const d = sentinel2Offset({ "s2:processing_baseline": "05.09", "earthsearch:boa_offset_applied": true }, band);
+    expect(d.offset).toBe(0);
+    expect(d.basis).toBe("already-applied");
+    expect(d.metadataDisagrees).toBe(true);
+    // Field-median red DN 503 on S2B_38TNM_20230625 stays a valid reflectance.
+    expect(reflectance(503, d.scale, d.offset)).toBeCloseTo(0.0503, 9);
+  });
+
+  it("uses the metadata offset for unshifted PB ≥ 04.00 scenes and 0 for older ones", () => {
+    expect(sentinel2Offset({ "s2:processing_baseline": "04.00", "earthsearch:boa_offset_applied": false }, band).offset).toBe(-0.1);
+    expect(sentinel2Offset({ "s2:processing_baseline": "02.14" }, { scale: 0.0001, offset: 0 }).offset).toBe(0);
+    expect(sentinel2Offset({ "s2:processing_baseline": "04.00" }, undefined)).toMatchObject({ offset: -0.1, basis: "baseline-default" });
   });
 });
 
