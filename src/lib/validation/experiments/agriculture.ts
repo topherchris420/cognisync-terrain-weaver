@@ -6,6 +6,7 @@ import {
   FAO56_WINE_GRAPE_DEPLETION_P,
   soilWaterBalance,
   VINE_ROOT_DEPTH_M,
+  VINEYARD_RAIN_SCENARIO_MULTIPLIERS,
   VINEYARD_RUNOFF_CN_HSG_C,
   waterScenarios,
   type DailyWeather,
@@ -25,11 +26,11 @@ function median(xs: number[]): number | null {
   return xs.length ? quantile(xs, 0.5) : null;
 }
 
-function waterInputs(data: AgriSeriesData) {
+function waterInputs() {
   return {
     tawPerMetreMm: CLAY_LOAM_TAW_MM_PER_M,
     rootDepthM: VINE_ROOT_DEPTH_M,
-    rainScale: { low: 1, high: 1 / data.weather.rainCheck.ratio },
+    rainScale: VINEYARD_RAIN_SCENARIO_MULTIPLIERS,
     runoffCn: VINEYARD_RUNOFF_CN_HSG_C,
   };
 }
@@ -48,7 +49,7 @@ export const vineyardAlertRate: Experiment = {
       site: "OSM way 1053288841, near Tsinandali, Kakheti",
       seasons: "2019–2026",
       alertRule: "two consecutive clear observations May–September below the leave-one-year-out p10 and ≤ −1.5 robust z",
-      waterScenario: "central rainfed FAO-56 root-zone balance",
+      waterScenario: "central rainfed FAO-56 root-zone balance using uncorrected NASA POWER rainfall",
       overlapRule: "an alert overlaps when Ks < 1 on at least half of its days",
     },
     split: "None. No field observations exist for this block, so no alert can be scored as right or wrong.",
@@ -69,7 +70,7 @@ export const vineyardAlertRate: Experiment = {
     const years = [...new Set(measured.map((s) => Number(s.date.slice(0, 4))))].sort((a, b) => a - b);
 
     const rows = years.map((year) => {
-      const rainfed = waterScenarios(weather, year, { ...waterInputs(data), strategy: "rainfed" }).rainfed.central;
+      const rainfed = waterScenarios(weather, year, { ...waterInputs(), strategy: "rainfed" }).rainfed.central;
       const summer = series.ndvi.filter((o) => o.date.startsWith(String(year)) && SUMMER(o.date)).map((o) => o.median);
       const yearAlerts = alerts.filter((a) => a.start.startsWith(String(year)));
       const overlapping = yearAlerts.filter((a) => {
@@ -212,7 +213,7 @@ export const changeDetectorBaselines: Experiment = {
 
 /* ------------------------------------- A3 irrigation estimate sensitivity */
 
-type Factor = "root zone water" | "rain bias" | "soil water at budbreak";
+type Factor = "root zone water" | "assumed rainfall" | "soil water at budbreak";
 
 export const irrigationSensitivity: Experiment = {
   spec: {
@@ -220,14 +221,14 @@ export const irrigationSensitivity: Experiment = {
     domain: "agriculture",
     title: "Which unknown moves the vineyard irrigation estimate most?",
     question:
-      "For full-replacement irrigation on the Kakheti block, how far does the seasonal estimate swing when each unobserved input moves across its stated range with the others held central: root-zone water, reanalysis rain bias, and soil water at budbreak?",
+      "For full-replacement irrigation on the Kakheti block, how far does the seasonal estimate swing when each unobserved input moves across its stated range with the others held central: root-zone water, illustrative rainfall, and soil water at budbreak?",
     hypothesis: null,
     tier: "internal-consistency",
     inputs: [AGRI_SERIES_PATH],
     conditions: {
       strategy: "full replacement (refill at RAW)",
       rootZoneWaterMm: `${CLAY_LOAM_TAW_MM_PER_M.low * VINE_ROOT_DEPTH_M.low}–${CLAY_LOAM_TAW_MM_PER_M.high * VINE_ROOT_DEPTH_M.high} (central ${CLAY_LOAM_TAW_MM_PER_M.central * VINE_ROOT_DEPTH_M.central})`,
-      rainScale: "1 to 1 ÷ gauge ratio (central halfway)",
+      rainScale: "NASA POWER rainfall uncorrected as central; 0.75× and 1.25× are illustrative perturbations",
       initialDepletion: "0–30 % of TAW (central 15 %)",
       p: FAO56_WINE_GRAPE_DEPLETION_P,
       runoffCn: VINEYARD_RUNOFF_CN_HSG_C,
@@ -235,7 +236,8 @@ export const irrigationSensitivity: Experiment = {
     split: "None: a one-at-a-time sensitivity analysis of the model's own inputs.",
     metrics: ["swing (high − low input) in seasonal irrigation, mm, per factor and season", "median swing across seasons"],
     limitations: [
-      "One-at-a-time swings miss interactions; the demonstration's bracketing scenarios move all inputs together.",
+      "One-at-a-time swings miss interactions; the demonstration's scenarios move all inputs together.",
+      "Rainfall perturbations are illustrative, not a measured reanalysis error or a probability range.",
       "The model ignores capillary rise, cover-crop water use and canopy size, any of which can matter as much as the factors tested.",
       "Says which unknown to measure first, not what the vines actually need.",
     ],
@@ -243,11 +245,10 @@ export const irrigationSensitivity: Experiment = {
   run(load) {
     const data = load<AgriSeriesData>(AGRI_SERIES_PATH).data;
     const weather = dailyWeather(data.weather);
-    const ratio = data.weather.rainCheck.ratio;
     const tawC = CLAY_LOAM_TAW_MM_PER_M.central * VINE_ROOT_DEPTH_M.central;
     const tawLo = CLAY_LOAM_TAW_MM_PER_M.low * VINE_ROOT_DEPTH_M.low;
     const tawHi = CLAY_LOAM_TAW_MM_PER_M.high * VINE_ROOT_DEPTH_M.high;
-    const rainC = (1 + 1 / ratio) / 2;
+    const { low: rainLow, central: rainC, high: rainHigh } = VINEYARD_RAIN_SCENARIO_MULTIPLIERS;
     const run = (year: number, taw: number, rainScale: number, initialShare: number) =>
       soilWaterBalance(weather, year, { tawMm: taw, p: FAO56_WINE_GRAPE_DEPLETION_P, initialDepletionMm: initialShare * taw }, { kind: "refill" }, { runoffCn: VINEYARD_RUNOFF_CN_HSG_C, rainScale })
         .irrigationMm;
@@ -259,12 +260,12 @@ export const irrigationSensitivity: Experiment = {
       // Least irrigation at each factor's wet end, most at its dry end.
       const swing: Record<Factor, number> = {
         "root zone water": run(year, tawLo, rainC, 0.15) - run(year, tawHi, rainC, 0.15),
-        "rain bias": run(year, tawC, 1, 0.15) - run(year, tawC, 1 / ratio, 0.15),
+        "assumed rainfall": run(year, tawC, rainLow, 0.15) - run(year, tawC, rainHigh, 0.15),
         "soil water at budbreak": run(year, tawC, rainC, 0.3) - run(year, tawC, rainC, 0),
       };
       return { year, central, swing };
     });
-    const factors: Factor[] = ["root zone water", "rain bias", "soil water at budbreak"];
+    const factors: Factor[] = ["root zone water", "assumed rainfall", "soil water at budbreak"];
     // Magnitude of the swing: refilling at a threshold can make the response non-monotonic.
     const medianSwing = Object.fromEntries(factors.map((f) => [f, quantile(rows.map((r) => Math.abs(r.swing[f])), 0.5)])) as Record<Factor, number>;
     const ranked = [...factors].sort((a, b) => medianSwing[b] - medianSwing[a]);
@@ -278,13 +279,13 @@ export const irrigationSensitivity: Experiment = {
     return {
       verdict: {
         status: "descriptive",
-        statement: `Across ${rows.length} complete seasons, ${lead} against a central estimate of ${round(centralMedian, 0)} mm; soil water at budbreak barely matters (median swing ${round(medianSwing["soil water at budbreak"], 0)} mm). A rain gauge and a soil-water measurement at the block would narrow the estimate most.`,
+        statement: `Across ${rows.length} complete seasons, ${lead} against a central estimate of ${round(centralMedian, 0)} mm; soil water at budbreak barely matters (median swing ${round(medianSwing["soil water at budbreak"], 0)} mm). The model is not calibrated against local rainfall or soil-water measurements.`,
       },
       findings: {
         seasons: rows.length,
         centralIrrigationMedianMm: round(centralMedian, 0),
         swingRootZoneMm: round(medianSwing["root zone water"], 0),
-        swingRainBiasMm: round(medianSwing["rain bias"], 0),
+        swingAssumedRainfallMm: round(medianSwing["assumed rainfall"], 0),
         swingInitialSoilWaterMm: round(medianSwing["soil water at budbreak"], 0),
         dominantFactor: dominant,
         dominantNearlyTied: tied,
@@ -292,15 +293,15 @@ export const irrigationSensitivity: Experiment = {
       },
       observations: [
         `Root-zone water spans ${tawLo}–${tawHi} mm because neither rooting depth nor water holding is observed; a soil pit or probe readings would narrow it most cheaply.`,
-        `The reanalysis gave ${Math.round(ratio * 100)} % of the Telavi gauge's rain over ${data.weather.rainCheck.pairedDays.toLocaleString("en-US")} paired days; a rain gauge at the block would remove that uncertainty.`,
+        "Central rainfall is uncorrected NASA POWER reanalysis; the assumed 25% decrease/increase is a sensitivity exercise, not a local error estimate.",
         `In ${nonMonotonic} of ${rows.length} seasons at least one factor moved irrigation the "wrong" way (a negative swing in the table): refilling at a threshold makes the response step-like, so a deeper root zone can end the season with one large refill. Medians use the size of the swing.`,
         "Soil water at budbreak hardly matters here because April–May rain refills the profile in every season before demand rises; in a dry spring it would.",
       ],
       tables: [
         {
           title: "Full-replacement irrigation by season, mm",
-          columns: ["season", "central", "swing: root zone water", "swing: rain bias", "swing: soil water at budbreak"],
-          rows: rows.map((r) => [r.year, round(r.central, 0), round(r.swing["root zone water"], 0), round(r.swing["rain bias"], 0), round(r.swing["soil water at budbreak"], 0)]),
+          columns: ["season", "central", "swing: root zone water", "swing: assumed rainfall", "swing: soil water at budbreak"],
+          rows: rows.map((r) => [r.year, round(r.central, 0), round(r.swing["root zone water"], 0), round(r.swing["assumed rainfall"], 0), round(r.swing["soil water at budbreak"], 0)]),
         },
       ],
     };

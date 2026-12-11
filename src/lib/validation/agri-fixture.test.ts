@@ -68,9 +68,19 @@ describe("demonstration fixtures", () => {
     expect(w.precipMm.length).toBe(w.et0Mm.length);
     const missing = w.precipMm.filter((v) => v === null).length + w.et0Mm.filter((v) => v === null).length;
     expect(missing / (2 * w.precipMm.length)).toBeLessThan(0.01);
-    expect(w.rainCheck.pairedDays).toBeGreaterThan(1000);
-    expect(w.rainCheck.ratio).toBeGreaterThan(0.3);
-    expect(w.rainCheck.ratio).toBeLessThan(1.5);
+    expect(w.source).toBe("NASA POWER MERRA-2");
+    expect(w.precipMm.length).toBeGreaterThan(2800);
+    expect(w.precipMm.every((v) => v === null || (Number.isFinite(v) && v >= 0))).toBe(true);
+    expect(w.et0Mm.every((v) => v === null || (Number.isFinite(v) && v >= 0))).toBe(true);
+  });
+
+  it("publishes reanalysis weather only, with no foreign-station observations or aggregates", () => {
+    expect(Object.keys(vineyard.data.weather).sort()).toEqual([
+      "cellElevationM", "et0Mm", "lapseShiftC", "precipMm", "siteElevationM", "source", "start",
+    ]);
+    expect(vineyard.provenance.sources.some((s) => s.name.includes("NASA POWER"))).toBe(true);
+    expect(JSON.stringify(vineyard.provenance)).not.toMatch(/Telavi|GG000037553|GHCN-daily/i);
+    expect(JSON.stringify(deriveAgriSeries(vineyard))).not.toMatch(/Telavi|GG000037553|rainCheck|pairedDays/i);
   });
 
   it("parking rain is ten complete years", () => {

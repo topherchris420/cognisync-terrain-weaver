@@ -466,37 +466,6 @@ async function vineyard() {
     return { date: iso, precipMm: round(fill(pw.properties.parameter.PRECTOTCORR[d]), 2), et0Mm: round(hargreavesEt0(tmax, tmin, clat, dayOfYear(iso)), 2) };
   });
 
-  // Representativeness check: reanalysis rain vs the Telavi GHCN-d gauge where both exist.
-  const telaviUrl =
-    "https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=GG000037553&startDate=1981-01-01&endDate=2015-07-27&dataTypes=PRCP&format=json&units=metric";
-  const telavi = (await (await fetchWithRetry(telaviUrl, 3, { headers: UA })).json()) as Array<{ DATE: string; PRCP?: string }>;
-  const pwHist = (await (await fetchWithRetry(powerUrl("PRECTOTCORR", "1981-01-01", "2015-07-27", 45.383, 41.933), 4, { headers: UA })).json()) as {
-    properties: { parameter: { PRECTOTCORR: Record<string, number> } };
-  };
-  let gauge = 0;
-  let reanalysis = 0;
-  let paired = 0;
-  let gaugeDry = 0;
-  for (const row of telavi) {
-    if (row.PRCP === undefined || row.PRCP === "") continue;
-    const v = pwHist.properties.parameter.PRECTOTCORR[row.DATE.replaceAll("-", "")];
-    if (v === undefined || v === -999) continue;
-    gauge += Number(row.PRCP);
-    reanalysis += v;
-    paired += 1;
-    if (Number(row.PRCP) === 0) gaugeDry += 1;
-  }
-  const rainCheck = {
-    station: "GHCN-d GG000037553 Telavi (45.383 E, 41.933 N)",
-    period: "1981-01-01 to 2015-07-27, days with a gauge value",
-    pairedDays: paired,
-    gaugeDryDays: gaugeDry,
-    gaugeMmPerYear: round((gauge / paired) * 365.25, 0),
-    reanalysisMmPerYear: round((reanalysis / paired) * 365.25, 0),
-    ratio: round(reanalysis / gauge, 2),
-  };
-  console.log(`rain check: POWER/Telavi = ${rainCheck.ratio} over ${paired} days`);
-
   write(
     "kakheti-tsinandali.json",
     [
@@ -526,7 +495,6 @@ async function vineyard() {
         attribution: "NASA Langley Research Center POWER Project, funded through the NASA Earth Science / Applied Science Program",
         evidence: "reference",
       },
-      { name: "NOAA NCEI GHCN-daily, Telavi", url: "https://www.ncei.noaa.gov/access/services/data/v1", query: telaviUrl, license: "U.S. Government work", attribution: "NOAA NCEI", evidence: "measured" },
     ],
     [
       "Field boundary: OSM landuse=vineyard polygon, projected to UTM 38N with the tested Krüger series.",
@@ -543,7 +511,7 @@ async function vineyard() {
     [
       "The OSM polygon is volunteer-mapped; its boundary and current land use have not been checked on the ground. The operator was not identified or contacted.",
       "A 10 m pixel mixes vine rows, inter-row soil and cover crop; values describe the whole field surface, not vines alone.",
-      "MERRA-2 is a ~50 km reanalysis cell that includes mountains; its rain differs from the valley gauge (see rainCheck). ET0 by Hargreaves is less accurate than Penman–Monteith.",
+      "MERRA-2 is a ~50 km reanalysis cell that includes mountains; its rainfall is not validated against a local gauge. ET0 by Hargreaves is less accurate than Penman–Monteith.",
       "SoilGrids is a 250 m machine-learning prediction, not a survey of this field; the 5–95 % range is wide.",
       "SRTM (2000) is a surface model at ~30 m, smoothed by resampling; slopes on short steep sections are underestimated.",
     ],
@@ -570,7 +538,6 @@ async function vineyard() {
         start: daily[0]?.date,
         precipMm: daily.map((d) => d.precipMm),
         et0Mm: daily.map((d) => d.et0Mm),
-        rainCheck,
       },
       offsets: offsetLog,
       flags,

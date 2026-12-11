@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FAO56_WINE_GRAPES, soilWaterBalance, waterScenarios, type DailyWeather } from "./water";
+import { FAO56_WINE_GRAPES, VINEYARD_RAIN_SCENARIO_MULTIPLIERS, soilWaterBalance, waterScenarios, type DailyWeather } from "./water";
 
 /** A season of weather from a per-day function, 1 Jan–31 Dec. */
 function year(f: (doy: number, date: string) => { p: number; et0: number }, y = 2023): DailyWeather[] {
@@ -99,11 +99,14 @@ describe("FAO-56 root-zone water balance", () => {
     const s = waterScenarios(weather, 2023, {
       tawPerMetreMm: { low: 130, central: 155, high: 180 },
       rootDepthM: { low: 0.6, central: 1.0, high: 1.5 },
-      rainScale: { low: 1, high: 1 / 0.64 },
+      rainScale: VINEYARD_RAIN_SCENARIO_MULTIPLIERS,
       strategy: "deficit",
     });
     expect(s.wettest.irrigationMm).toBeLessThanOrEqual(s.central.irrigationMm);
     expect(s.central.irrigationMm).toBeLessThanOrEqual(s.driest.irrigationMm);
+    expect(s.rainScales).toEqual({ wettest: 1.25, central: 1, driest: 0.75 });
+    const observedReanalysis = soilWaterBalance(weather, 2023, s.zones.central, { kind: "none" });
+    expect(s.rainfed.central).toEqual(observedReanalysis);
     expect(s.rainfed.central.irrigationMm).toBe(0);
     expect(s.zones.driest.tawMm).toBeCloseTo(78, 9);
     expect(s.zones.wettest.tawMm).toBeCloseTo(270, 9);
