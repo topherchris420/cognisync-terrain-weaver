@@ -289,7 +289,7 @@ See [implementation evidence and remaining gaps](docs/counterfactual-instrument.
 
 ## How we test the model
 
-Fifteen experiments compare the model with analytic answers, with itself, with independent reference data and with reported outcomes (one, the synthetic diagnostic C4, has no frozen scenes yet). They run on frozen fixtures in CI, and every report states its question, inputs, result and limitations. Full list: [experiments/INDEX.md](experiments/INDEX.md). One example, end to end:
+Eighteen experiments compare the model with analytic answers, with itself, with independent reference data and with reported outcomes (one, the synthetic diagnostic C4, has no frozen scenes yet). They run on frozen fixtures in CI, and every report states its question, inputs, result and limitations. Full list: [experiments/INDEX.md](experiments/INDEX.md). One example, end to end:
 
 | Step | Routed hotspots against reported street flooding |
 |---|---|
