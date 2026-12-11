@@ -1,0 +1,133 @@
+# Guided demonstrations
+
+Route: `/demos`. No account, no AI call, no live network request beyond the
+page and its frozen data file, so a first result appears in seconds.
+
+Each demonstration follows the same three steps (Understand → Transform →
+Compare) and answers the same five questions in order:
+
+1. What's the problem?
+2. What can you change?
+3. What does the model estimate?
+4. How reliable is this?
+5. What decision does this support?
+
+Every number carries a shape-coded stamp: gauge or satellite (measured),
+reference dataset, model estimate, assumption, hypothetical change, or
+illustrative. None of these stamps means "validated": no output of the
+demonstrations has been checked against field outcomes. A "Demonstration"
+flag under every title says so: use it to decide what to look at next, not
+as a finding.
+
+
+## Data: frozen, real and dated
+
+`npm run demos:fetch` downloads each fixture once, records its sources, method,
+caveats and a content hash, and writes it to `public/data/demos/`. The pages
+read only those files. `npm run demos:derive` rebuilds the validation
+fixture from them, and a test fails if the committed copy drifts.
+
+| Fixture | Sources (licence) | Retrieved |
+|---|---|---|
+| `flushing-parking-field.json` | OpenStreetMap way 546943598 (ODbL); NOAA GHCN-daily Central Park USW00094728, 2015–2024 (U.S. Government work) | 2026-12-11 |
+| `kakheti-tsinandali.json` | OpenStreetMap way 1053288841 (ODbL); Sentinel-2 L2A via Element 84 Earth Search, 2019–2026 (Copernicus terms); AWS Terrain Tiles, SRTM (public domain); SoilGrids 2.0 (CC BY 4.0); NASA POWER daily (open); NOAA GHCN-daily Telavi | 2026-12-11 |
+
+## 1. Parking lot → green infrastructure
+
+**Place.** Flushing #2 Municipal Parking Field, Queens: 2,652 m² of asphalt,
+87 mapped spaces (OpenStreetMap; not checked on site).
+
+
+| Question | Answer in the page |
+|---|---|
+| Problem | Asphalt sheds almost all rain. In much of New York that runoff goes to combined sewers. Whether this lot does is stated as **not checked**. |
+| What you can change | Four presets plus sliders: bioretention share and the asphalt draining to it, permeable paving share, tree-trench share. Four design storms: a typical rain day (median wet day, 7.1 mm), the first inch (25.4 mm, the depth in NYC's 2010 Green Infrastructure Plan), a heavy day (95th percentile, 38.7 mm) and the wettest day of 2015–2024 (181 mm). |
+| Model estimate | Runoff today and with the retrofit for the chosen storm; share kept out over ten real years replayed day by day; construction cost; cost per m³ a year; parking spaces given up. |
+| Reliability | Asphalt runoff (CN 98) is solid. Storage per practice is a published-design range. Soil infiltration under the lot is unknown. Rain is 11 km away and daily. Costs come from other U.S. cities. No built retrofit has been monitored. |
+| Decision | Whether the lot deserves a feasibility study and which mix to study first. |
+
+**Default result** ("Planted edges": 6 % bioretention, 10:1 loading, first inch):
+
+- 53 m³ of runoff today. About two-thirds (66 %) of that is kept out under every
+  storage assumption, because only the asphalt draining to the basins can be
+  captured. The page says this in words rather than showing "66 % to 66 %".
+- Over a typical year, 51–61 % of runoff is kept out (about 1,200–1,450 m³ a year).
+- Construction about $31,000 (range $17,000 to $69,000), "not a quote".
+
+**Sources.** USDA TR-55 (CN 98, Ia = 0.2S). Unit costs: Headwaters Economics
+(2022), $18/ft² for bioretention and $18.25/ft² for permeable pavement; City of
+Wentzville, MO, $10–40/ft²; Wisconsin Sea Grant, porous asphalt $5.32/ft² and pavers
+$9.05/ft²; Georgia coastal factsheet, $11.28–57.35/ft² for permeable; UNM GARDB tree trench
+$10–15/ft² plus $850 per tree. All sources are listed in the page footer.
+
+## 2. Vineyard vegetation and water
+
+**Place.** A 41-hectare block mapped as vineyard in OpenStreetMap near
+Tsinandali village, Kakheti, Georgia (way 1053288841), at 651–719 m on the right
+bank of the Alazani. Tsinandali gives its name to a protected appellation
+(registered 2005), but whether this block lies inside the registered area
+was not checked. The operator was **not identified or contacted**. It is a
+publicly mapped location, not a customer.
+
+
+| Question | Answer in the page |
+|---|---|
+| Problem | Nobody can walk 41 ha every week. When is a change unusual enough to justify a walk, and how do slope and soil shape water and erosion risk? |
+| What you can change | Season (2019–2026); map layer (true colour, NDVI, NDMI); inter-row management (five covers × rows downhill, across the slope or terraced); irrigation (rainfed, regulated deficit at 50 % of demand, full replacement). |
+| Model estimate | The season against the field's own range from the other years; alerts with what they could and could not know; soil loss relative to bare, tilled, downhill rows; vine water demand, the rain range, runoff and drainage losses, the first date rainfed vines run short, and irrigation in mm and m³ under three bracketing scenarios. |
+| Reliability | Canopy signals are measured but mix vines, soil and grass in 10 m pixels. Alerts are unscored. Reanalysis rain is 64 % of the Telavi gauge. Root depth and soil water holding are assumptions. Soil loss is a ratio only. |
+| Decision | Where and when to walk; whether a cover-crop trial is worth discussing; a first estimate of seasonal water and when it is likely to be needed. A pressure chamber, probes or an agronomist decide what to do. |
+
+**What the page refuses to say.** A low canopy signal is described as
+lower than this field's usual range, never as a diagnosis. The alert card
+lists six possible causes on an equal footing (water stress; hedging, topping
+or leaf removal; mowing or drying of the inter-row cover; hail or storm damage;
+earlier harvest or vine removal; pests or disease). It also says what the
+satellite cannot tell, and that the next step is to walk the lowest-reading part and record
+what is seen before any treatment. Confidence is never higher than
+"moderate" (enforced in the type). The modelled water condition at the
+time is shown as context, not as a cause.
+
+**How often it alerts.** In 4 of 8 seasons, with 9 alerts in total
+([A1](../../experiments/agriculture/A1-kakheti-alert-rate/REPORT.md)). The
+page shows this and says it is too often to send to a grower without
+calibration against their records.
+
+**Irrigation estimate** (full replacement, central scenario, median over 8
+seasons: 178 mm). The swing between scenarios is about as large from the
+rain-bias assumption as from the root-zone assumption (median 73 mm vs 68 mm;
+[A3](../../experiments/agriculture/A3-irrigation-sensitivity/REPORT.md)). That
+is why the page shows a range and the three scenarios in a table.
+
+## 3. Restoration strategies
+
+**Place.** An **illustrative** overgrazed hillslope, labelled as such
+everywhere. It is invented so the method can be explained without implying a
+real site's outcome.
+
+
+| Question | Answer in the page |
+|---|---|
+| Problem | Bare, compacted ground loses soil and sheds rain; funders ask which approach to take and why. |
+| What you can change | Five strategies (continue grazing; rest; rest and seed natives; rest, seed and contour structures; rest and plant shrubs and trees), hydrologic soil group A–D, and storm size. |
+| Model estimate | Soil loss relative to continued grazing (USDA Handbook 537 cover factors); storm runoff by TR-55 curve numbers under two initial-abstraction conventions; years to establish; cost class; risks. |
+| Reliability | The slope is invented. Cover after recovery, years and cost classes are broad assumptions. Gullies, landslides and wind erosion are not modelled. Shrubs are credited only for ground cover, and curve numbers do not credit bunds. Both limits are stated next to the charts. |
+| Decision | Which two or three strategies deserve a field trial or a costed plan, and what to measure to tell them apart: ground cover each spring and sediment caught behind a silt fence. |
+
+## Accessibility and performance
+
+- Every chart has a table view and a text summary. Direct labels sit at least
+  14 px apart. The hypothetical line is dashed and purple, so it never relies on
+  colour alone. Stamps differ by shape as well as colour.
+- Controls are native radios and range inputs with visible labels and focus
+  rings. Pages work at 390 px width.
+- Demonstration routes are lazy-loaded and do not pull in MapLibre. Bundle
+  sizes are in the PR.
+
+## What would make these demonstrations evidence rather than illustration
+
+| Demo | Next step that would change its evidence level |
+|---|---|
+| Parking lot | Infiltration test and drainage survey at one real lot, then monitor a built retrofit through a season |
+| Vineyard | A grower's scouting log and irrigation records for one or more blocks, to score alerts (precision and recall) and the water-balance timing against soil-moisture probes |
+| Restoration | Replace the invented slope with a real site that has before-and-after cover measurements |

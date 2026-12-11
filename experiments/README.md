@@ -12,7 +12,7 @@ reconsider.
 
 ```bash
 npm run experiment                    # run everything, rewrite reports
-npm run validate:routing              # one domain: classification | hydrology | routing | interventions | substrate
+npm run validate:routing              # one domain: classification | hydrology | routing | interventions | substrate | agriculture
 npm run experiment -- routing/R1      # one experiment (any unique id fragment)
 npm run validate                      # CI: fail if any committed result or the published substrate no longer reproduces
 npm run replay -- study.json          # verify (substrate tiles included) and re-run an exported NOW/POSSIBLE experiment
@@ -85,6 +85,7 @@ substrate:compile` (see [docs/urban-substrate.md](../docs/urban-substrate.md)).
 | `rain-central-park.json` | NOAA GHCN daily, Central Park | measured |
 | `areas.json` | named areas + seeded sample over NYC land | reference |
 | `substrate/nyc-lower-manhattan/*.json` | NYC Open Data (footprints, PLUTO, CSCL, hydrography, shoreline, parks, trees), NLCD 2021, Terrarium, frozen for the urban substrate | measured / reported / reference |
+| `agri/kakheti-series.json` | derived by `npm run demos:derive` from the vineyard demonstration fixture: Sentinel-2 L2A field statistics 2019–2026 (Earth Search), NASA POWER daily weather, Telavi GHCN-d rain check | measured / reference |
 | `synthetic/*.json` | rendered scenes with known composition and classifier predictions (empty until scenes are ingested) | synthetic |
 
 ## Calibration and validation
@@ -93,6 +94,8 @@ Calibration data may change the model; validation data may only judge it.
 Where evidence volume allowed, a split was declared in advance (R4
 development events vs the R5 holdout event). Where it did not (C1, C2), the
 report says the result is descriptive. Nothing was tuned on a holdout.
+Agriculture A2's detection target was written after an exploratory run of the
+same benchmark; its report says so, and it is not a preregistered test.
 
 ## Adding an experiment
 

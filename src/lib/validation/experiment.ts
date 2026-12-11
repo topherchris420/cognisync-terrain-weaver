@@ -14,7 +14,7 @@ import { LOCAL_HYDROLOGY_MODEL } from "@/lib/hydrology/types";
 import { STORM_PROVENANCE } from "@/lib/paired-storm";
 import { SUBSTRATE_COMPILER, SUBSTRATE_SCHEMA_VERSION } from "@/lib/urban-substrate/config";
 
-export type ExperimentDomain = "classification" | "hydrology" | "routing" | "interventions" | "substrate";
+export type ExperimentDomain = "classification" | "hydrology" | "routing" | "interventions" | "substrate" | "agriculture";
 
 /**
  * What the comparison is against. Ordered from weakest to strongest; a result

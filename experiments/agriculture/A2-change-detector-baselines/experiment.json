@@ -1,0 +1,45 @@
+{
+  "spec": {
+    "id": "agriculture/A2-change-detector-baselines",
+    "domain": "agriculture",
+    "title": "How well do conventional detectors find a known canopy decline at a matched false-alarm rate?",
+    "question": "On synthetic vineyard NDVI series with Sentinel-2-like revisits, cloud gaps and noise, how often do a lower CUSUM on seasonal residuals and a Pettitt test locate a persistent drop in seasonal amplitude, when both are held to the same false-alarm rate on independent stable series?",
+    "hypothesis": "At a 10 % false-alarm rate set on independent stable series, the lower CUSUM detects at least 80 % of 0.12 NDVI amplitude declines after they happen.",
+    "tier": "synthetic-diagnostic",
+    "inputs": [],
+    "conditions": {
+      "seriesPerSet": 200,
+      "calibrationSeries": 200,
+      "targetFalseAlarmRate": 0.1,
+      "historyYears": 3,
+      "changeAtDay": 1640,
+      "amplitudeDeltas": "-0.12, -0.06",
+      "cusumK": 0.5,
+      "monitoredDoy": "121–273",
+      "revisitDays": 5,
+      "noiseSd": 0.03,
+      "interannualSd": 0.03
+    },
+    "split": "Thresholds set on calibration seeds only; detection and false alarms counted on disjoint fresh seeds.",
+    "metrics": [
+      "detection rate (alarm after the change, or located within tolerance)",
+      "false-alarm rate on fresh stable series",
+      "misplaced alarms",
+      "median delay"
+    ],
+    "limitations": [
+      "Synthetic series know nothing about real management events, phenology shifts or a baseline that drifts as a vineyard matures (see A1).",
+      "Detection here means finding a persistent amplitude drop; it says nothing about what caused it.",
+      "These numbers are the bar any new detector, DRR included, must clear on the same series at the same false-alarm rate before a performance claim. They are not a claim about real fields.",
+      "Not preregistered: the 80 % target was written after an exploratory run of this same benchmark, so the verdict confirms a known result rather than testing a prediction."
+    ]
+  },
+  "inputs": [],
+  "modelVersions": {
+    "score": "urban-absorption:fnv1a64:489acc5fd4bfe2ea",
+    "bulkBudget": "land-budget-v1",
+    "routing": "mannahatta-d8-local-v2",
+    "assumptions": "2026-10-02.1",
+    "substrateCompiler": "mannahatta-urban-substrate-compiler@1.0.0 (mannahatta-substrate/1)"
+  }
+}

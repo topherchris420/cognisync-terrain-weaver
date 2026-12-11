@@ -1,0 +1,49 @@
+{
+  "spec": {
+    "id": "agriculture/A1-kakheti-alert-rate",
+    "domain": "agriculture",
+    "title": "How often does the vineyard alert fire on a real field, and does it line up with modelled water shortage?",
+    "question": "On eight seasons of Sentinel-2 field statistics for one Kakheti vineyard block, how many seasons trigger the canopy or canopy-water alert, and how many alerts fall in periods the rainfed water balance marks as short of water?",
+    "hypothesis": null,
+    "tier": "internal-consistency",
+    "inputs": [
+      "agri/kakheti-series.json"
+    ],
+    "conditions": {
+      "site": "OSM way 1053288841, near Tsinandali, Kakheti",
+      "seasons": "2019–2026",
+      "alertRule": "two consecutive clear observations May–September below the leave-one-year-out p10 and ≤ −1.5 robust z",
+      "waterScenario": "central rainfed FAO-56 root-zone balance",
+      "overlapRule": "an alert overlaps when Ks < 1 on at least half of its days"
+    },
+    "split": "None. No field observations exist for this block, so no alert can be scored as right or wrong.",
+    "metrics": [
+      "seasons with at least one alert",
+      "alerts per index",
+      "alerts overlapping modelled shortage",
+      "Spearman ρ of year vs June–August median NDVI"
+    ],
+    "limitations": [
+      "No ground truth: precision and recall of the alert are unknown, and this experiment cannot estimate them.",
+      "Agreement with the water balance is agreement between two parts of the instrument, which share the same reanalysis weather. It is not evidence that either is right.",
+      "A 10 m pixel mixes vines, inter-row soil and cover; management (mowing, tillage, hedging) moves the signal as much as stress does.",
+      "The block's outline and land use come from OpenStreetMap and were not checked on the ground."
+    ]
+  },
+  "inputs": [
+    {
+      "path": "agri/kakheti-series.json",
+      "contentHash": "fnv1a64:243c6d4eb19e92e0",
+      "source": "Kakheti vineyard demonstration fixture: Sentinel-2 L2A field statistics, NASA POWER daily weather, Telavi GHCN-d rain check",
+      "retrievedAt": "2026-12-11T15:18:47.195Z",
+      "evidence": "measured (satellite field statistics) and reference (reanalysis weather)"
+    }
+  ],
+  "modelVersions": {
+    "score": "urban-absorption:fnv1a64:489acc5fd4bfe2ea",
+    "bulkBudget": "land-budget-v1",
+    "routing": "mannahatta-d8-local-v2",
+    "assumptions": "2026-10-02.1",
+    "substrateCompiler": "mannahatta-urban-substrate-compiler@1.0.0 (mannahatta-substrate/1)"
+  }
+}

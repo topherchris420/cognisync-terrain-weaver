@@ -49,6 +49,11 @@
 .atlas-primary { border-radius: 5px; box-shadow: none; transition: background 180ms, transform 180ms; }
 .atlas-primary:active { transform: translateY(1px); }
 .atlas-example-link { padding-block: 19px 0; margin-top: 20px; border-top: 1px solid hsl(var(--border)); }
+.atlas-demos-link { display: grid; gap: 3px; min-height: 44px; padding: 12px 14px; border: 1px dashed hsl(var(--border)); border-radius: 6px; transition: border-color 180ms; }
+.atlas-demos-link span { font-size: 13px; color: hsl(var(--foreground)); }
+.atlas-demos-link small { font-size: 11px; line-height: 1.5; color: hsl(var(--muted-foreground)); }
+.atlas-demos-link:hover { border-color: hsl(var(--primary) / .6); }
+.atlas-demos-link:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
 .atlas-process { display: flex; justify-content: space-between; align-items: center; color: hsl(var(--muted-foreground)); font-size: 10px; border-top: 1px solid hsl(var(--border)); padding-top: 17px; }
 .atlas-map-heading { position: absolute; bottom: 84px; left: 24px; z-index: 15; pointer-events: none; padding: 13px 16px 12px; border: 1px solid hsl(var(--border)); background: hsl(var(--background) / .9); backdrop-filter: blur(16px); border-radius: 5px; max-width: min(19rem, calc(100% - 48px)); }
 .atlas-workspace--docked .atlas-map-heading { left: calc(var(--dock-width) + 24px); }

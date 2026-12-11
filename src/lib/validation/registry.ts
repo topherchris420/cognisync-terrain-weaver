@@ -4,6 +4,7 @@ import { crossModelConsistency, curveNumberBenchmark } from "./experiments/hydro
 import { complaintAssociationDevelopment, complaintAssociationHoldout, demSourceSensitivity, resolutionSensitivity, syntheticRouting } from "./experiments/routing";
 import { bioswaleHypothesis, planRobustness, uncertaintyPropagation } from "./experiments/interventions";
 import { substrateDeterminism } from "./experiments/substrate";
+import { changeDetectorBaselines, irrigationSensitivity, vineyardAlertRate } from "./experiments/agriculture";
 
 /** Every registered experiment, in reporting order. */
 export const EXPERIMENTS: Experiment[] = [
@@ -22,6 +23,9 @@ export const EXPERIMENTS: Experiment[] = [
   planRobustness,
   uncertaintyPropagation,
   substrateDeterminism,
+  vineyardAlertRate,
+  changeDetectorBaselines,
+  irrigationSensitivity,
 ];
 
 export function findExperiment(query: string): Experiment[] {

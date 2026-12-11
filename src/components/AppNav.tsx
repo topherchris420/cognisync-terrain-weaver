@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { Layers, Map as MapIcon, LineChart, Github, Radio } from "lucide-react";
+import { Layers, Map as MapIcon, LineChart, Github, Radio, Compass } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
 import { SITE } from "@/lib/site";
@@ -7,6 +7,7 @@ import { NavOpticsControls } from "./tactical/NavOpticsControls";
 
 const links = [
   { to: "/", label: "Map", icon: MapIcon, end: true },
+  { to: "/demos", label: "Demos", icon: Compass },
   { to: "/dashboard", label: "Study index", icon: LineChart },
 ];
 
@@ -17,6 +18,7 @@ const PREFETCH: Record<string, () => void> = {
   "/": () => void import("@/pages/Analyze"),
   "/tactical": () => void import("@/pages/Tactical"),
   "/dashboard": () => void import("@/pages/Dashboard"),
+  "/demos": () => void import("@/pages/demos/DemosIndex"),
 };
 
 export function AppNav() {
