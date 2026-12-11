@@ -396,17 +396,17 @@
     "tier": "internal-consistency",
     "verdict": {
       "status": "descriptive",
-      "statement": "Across 8 complete seasons, rain bias and root zone water move full-replacement irrigation about equally (median swings 73 and 68 mm) against a central estimate of 178 mm; soil water at budbreak barely matters (median swing 0 mm). A rain gauge and a soil-water measurement at the block would narrow the estimate most."
+      "statement": "Across 8 complete seasons, assumed rainfall moves full-replacement irrigation most (median swing 72 mm) against a central estimate of 213 mm; soil water at budbreak barely matters (median swing 0 mm). The model is not calibrated against local rainfall or soil-water measurements."
     },
     "findings": {
       "seasons": 8,
-      "centralIrrigationMedianMm": 178,
-      "swingRootZoneMm": 68,
-      "swingRainBiasMm": 73,
+      "centralIrrigationMedianMm": 213,
+      "swingRootZoneMm": 41,
+      "swingAssumedRainfallMm": 72,
       "swingInitialSoilWaterMm": 0,
-      "dominantFactor": "rain bias",
-      "dominantNearlyTied": true,
-      "nonMonotonicSeasons": 2
+      "dominantFactor": "assumed rainfall",
+      "dominantNearlyTied": false,
+      "nonMonotonicSeasons": 1
     }
   }
 }

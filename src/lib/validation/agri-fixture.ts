@@ -33,10 +33,10 @@ export function deriveAgriSeries(demo: DemoFixture<VineyardData>): Fixture<AgriS
   };
   return {
     provenance: {
-      source: "Kakheti vineyard demonstration fixture: Sentinel-2 L2A field statistics, NASA POWER daily weather, Telavi GHCN-d rain check",
+      source: "Kakheti vineyard demonstration fixture: Sentinel-2 L2A field statistics, NASA POWER daily reanalysis weather",
       url: "https://earth-search.aws.element84.com/v1",
       retrievedAt: demo.provenance.retrievedAt,
-      license: "Contains modified Copernicus Sentinel data; NASA POWER open data; NOAA NCEI (U.S. Government work); OpenStreetMap ODbL 1.0",
+      license: "Contains modified Copernicus Sentinel data; NASA POWER open data; OpenStreetMap ODbL 1.0",
       evidence: "measured (satellite field statistics) and reference (reanalysis weather)",
       contentHash: stableHash(data),
       caveats: demo.provenance.caveats,

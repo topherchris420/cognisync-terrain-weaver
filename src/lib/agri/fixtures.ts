@@ -81,7 +81,6 @@ export interface VineyardData {
     start: string;
     precipMm: Array<number | null>;
     et0Mm: Array<number | null>;
-    rainCheck: { station: string; period: string; pairedDays: number; gaugeDryDays: number; gaugeMmPerYear: number; reanalysisMmPerYear: number; ratio: number };
   };
   offsets: { alreadyApplied: number; metadata: number; baselineDefault: number; metadataDisagreed: number };
   flags: string[];

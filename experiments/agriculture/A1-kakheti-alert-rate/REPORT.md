@@ -23,14 +23,14 @@ None. This is a descriptive measurement.
 
 | season | clear scenes | Jun–Aug median NDVI | NDVI alerts | NDMI alerts | alert spans | alerts in modelled shortage | rainfed short days (central) | first short day |
 |---|---|---|---|---|---|---|---|---|
-| 2019 | 30 | 0.492 | 1 | 1 | NDVI 07-26→08-10; NDMI 07-26→08-10 | 2 | 101 | 2019-07-19 |
-| 2020 | 26 | 0.454 | 1 | 1 | NDVI 06-25→07-25; NDMI 06-25→07-25 | 2 | 132 | 2020-06-17 |
-| 2021 | 28 | 0.64 | 0 | 0 | – | 0 | 89 | 2021-07-02 |
-| 2022 | 26 | 0.554 | 1 | 1 | NDVI 08-24→09-28; NDMI 08-29→09-28 | 2 | 100 | 2022-07-20 |
-| 2023 | 25 | 0.622 | 0 | 0 | – | 0 | 21 | 2023-08-19 |
-| 2024 | 28 | 0.66 | 0 | 0 | – | 0 | 71 | 2024-07-17 |
-| 2025 | 36 | 0.644 | 0 | 0 | – | 0 | 106 | 2025-07-14 |
-| 2026 | 35 | 0.589 | 1 | 2 | NDVI 05-17→06-29; NDMI 05-17→05-20; NDMI 06-19→06-29 | 0 | 0 | – |
+| 2019 | 30 | 0.492 | 1 | 1 | NDVI 07-26→08-10; NDMI 07-26→08-10 | 2 | 114 | 2019-07-06 |
+| 2020 | 26 | 0.454 | 1 | 1 | NDVI 06-25→07-25; NDMI 06-25→07-25 | 2 | 135 | 2020-06-15 |
+| 2021 | 28 | 0.64 | 0 | 0 | – | 0 | 96 | 2021-06-27 |
+| 2022 | 26 | 0.554 | 1 | 1 | NDVI 08-24→09-28; NDMI 08-29→09-28 | 2 | 101 | 2022-07-19 |
+| 2023 | 25 | 0.622 | 0 | 0 | – | 0 | 73 | 2023-07-29 |
+| 2024 | 28 | 0.66 | 0 | 0 | – | 0 | 102 | 2024-07-12 |
+| 2025 | 36 | 0.644 | 0 | 0 | – | 0 | 112 | 2025-07-08 |
+| 2026 | 35 | 0.589 | 1 | 2 | NDVI 05-17→06-29; NDMI 05-17→05-20; NDMI 06-19→06-29 | 0 | 54 | 2026-08-08 |
 
 ## Headline findings (machine-readable)
 
@@ -57,7 +57,7 @@ None. No field observations exist for this block, so no alert can be scored as r
 - site: OSM way 1053288841, near Tsinandali, Kakheti
 - seasons: 2019–2026
 - alertRule: two consecutive clear observations May–September below the leave-one-year-out p10 and ≤ −1.5 robust z
-- waterScenario: central rainfed FAO-56 root-zone balance
+- waterScenario: central rainfed FAO-56 root-zone balance using uncorrected NASA POWER rainfall
 - overlapRule: an alert overlaps when Ks < 1 on at least half of its days
 
 ## Limitations
@@ -73,11 +73,11 @@ None. No field observations exist for this block, so no alert can be scored as r
 npm run experiment -- agriculture/A1-kakheti-alert-rate
 ```
 
-Inputs are frozen fixtures; no network access is needed. Result hash `fnv1a64:fb0c878f82e04842`. CI re-runs this experiment and fails if the committed result no longer matches the code.
+Inputs are frozen fixtures; no network access is needed. Result hash `fnv1a64:2cd8968947e379bd`. CI re-runs this experiment and fails if the committed result no longer matches the code.
 
 | input | evidence | source | retrieved | content hash |
 |---|---|---|---|---|
-| agri/kakheti-series.json | measured (satellite field statistics) and reference (reanalysis weather) | Kakheti vineyard demonstration fixture: Sentinel-2 L2A field statistics, NASA POWER daily weather, Telavi GHCN-d rain check | 2026-12-11 | `fnv1a64:243c6d4eb19e92e0` |
+| agri/kakheti-series.json | measured (satellite field statistics) and reference (reanalysis weather) | Kakheti vineyard demonstration fixture: Sentinel-2 L2A field statistics, NASA POWER daily reanalysis weather | 2026-12-11 | `fnv1a64:a27783748e69dc32` |
 
 | model component | version |
 |---|---|
@@ -87,4 +87,4 @@ Inputs are frozen fixtures; no network access is needed. Result hash `fnv1a64:fb
 | assumptions | `2026-10-02.1` |
 | substrateCompiler | `mannahatta-urban-substrate-compiler@1.0.0 (mannahatta-substrate/1)` |
 
-Run at 2026-12-11T15:24:14.000Z from commit `2bb557f` with uncommitted changes (the commit that adds this report contains them) on Node v24.24.0.
+Run at 2026-12-11T15:37:08.013Z from commit `ef9a8fe` with uncommitted changes (the commit that adds this report contains them) on Node v24.24.0.

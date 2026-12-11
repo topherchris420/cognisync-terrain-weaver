@@ -148,6 +148,9 @@ export const CLAY_LOAM_TAW_MM_PER_M: FactorRange = { low: 130, central: 155, hig
  */
 export const VINE_ROOT_DEPTH_M: FactorRange = { low: 0.6, central: 1.0, high: 1.5 };
 
+/** Illustrative ±25% perturbation around uncorrected NASA POWER rain, not a measured or probabilistic interval. */
+export const VINEYARD_RAIN_SCENARIO_MULTIPLIERS = { low: 0.75, central: 1, high: 1.25 } as const;
+
 /** TR-55 Table 2-2b: row crops, straight rows, good condition, hydrologic soil group C. */
 export const VINEYARD_RUNOFF_CN_HSG_C = curveNumber("row-straight-good", "C");
 
@@ -197,7 +200,7 @@ export interface WaterBalanceOptions {
   crop?: CropCoefficients;
   /** TR-55 curve number for daily runoff; omit to let all rain infiltrate. */
   runoffCn?: number;
-  /** Multiplier on daily rain, e.g. to correct a reanalysis towards a gauge. */
+  /** Multiplier on daily rain, for an assumed rainfall scenario. */
   rainScale?: number;
 }
 
@@ -290,7 +293,7 @@ export interface WaterScenarioInputs {
   /** Plant-available water per metre of soil, mm/m. */
   tawPerMetreMm: FactorRange;
   rootDepthM: FactorRange;
-  /** Rain multipliers: low = as recorded, high = corrected towards a gauge. */
+  /** Assumed low and high rainfall multipliers; the central scenario uses their midpoint. */
   rainScale: { low: number; high: number };
   strategy: IrrigationStrategy["id"];
   p?: number;
@@ -303,10 +306,9 @@ type Trio<T> = { wettest: T; central: T; driest: T };
 /**
  * Three internally consistent scenarios that bracket the irrigation answer:
  * the wettest pairs the deepest, most retentive root zone, a full profile at
- * budbreak and gauge-corrected rain; the driest pairs the shallowest root
- * zone, a profile 30 % depleted (still short of the stress threshold) and
- * uncorrected rain. They bound the answer for
- * the stated inputs; they are not a probability interval.
+ * budbreak and the higher assumed rainfall; the driest pairs the shallowest
+ * root zone, a profile 30 % depleted, and the lower assumed rainfall. These are
+ * selected scenarios, not guaranteed bounds or a probability interval.
  */
 export function waterScenarios(
   weather: DailyWeather[],

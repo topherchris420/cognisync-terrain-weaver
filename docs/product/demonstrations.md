@@ -30,7 +30,7 @@ fixture from them, and a test fails if the committed copy drifts.
 | Fixture | Sources (licence) | Retrieved |
 |---|---|---|
 | `flushing-parking-field.json` | OpenStreetMap way 546943598 (ODbL); NOAA GHCN-daily Central Park USW00094728, 2015–2024 (U.S. Government work) | 2026-12-11 |
-| `kakheti-tsinandali.json` | OpenStreetMap way 1053288841 (ODbL); Sentinel-2 L2A via Element 84 Earth Search, 2019–2026 (Copernicus terms); AWS Terrain Tiles, SRTM (public domain); SoilGrids 2.0 (CC BY 4.0); NASA POWER daily (open); NOAA GHCN-daily Telavi | 2026-12-11 |
+| `kakheti-tsinandali.json` | OpenStreetMap way 1053288841 (ODbL); Sentinel-2 L2A via Element 84 Earth Search, 2019–2026 (Copernicus terms); AWS Terrain Tiles, SRTM (public domain); SoilGrids 2.0 (CC BY 4.0); NASA POWER daily reanalysis (open) | 2026-12-11 |
 
 ## 1. Parking lot → green infrastructure
 
@@ -75,8 +75,8 @@ publicly mapped location, not a customer.
 | Problem | Nobody can walk 41 ha every week. When is a change unusual enough to justify a walk, and how do slope and soil shape water and erosion risk? |
 | What you can change | Season (2019–2026); map layer (true colour, NDVI, NDMI); inter-row management (five covers × rows downhill, across the slope or terraced); irrigation (rainfed, regulated deficit at 50 % of demand, full replacement). |
 | Model estimate | The season against the field's own range from the other years; alerts with what they could and could not know; soil loss relative to bare, tilled, downhill rows; vine water demand, the rain range, runoff and drainage losses, the first date rainfed vines run short, and irrigation in mm and m³ under three bracketing scenarios. |
-| Reliability | Canopy signals are measured but mix vines, soil and grass in 10 m pixels. Alerts are unscored. Reanalysis rain is 64 % of the Telavi gauge. Root depth and soil water holding are assumptions. Soil loss is a ratio only. |
-| Decision | Where and when to walk; whether a cover-crop trial is worth discussing; a first estimate of seasonal water and when it is likely to be needed. A pressure chamber, probes or an agronomist decide what to do. |
+| Reliability | Canopy signals are measured but mix vines, soil and grass in 10 m pixels. Alerts are unscored. Reanalysis rainfall is not calibrated to a local gauge; the ±25 % perturbation is illustrative. Root depth and soil water holding are assumptions. Soil loss is a ratio only. |
+| Decision | Which assumptions matter in the illustration and what observations would help check them. Not for scheduling irrigation, diagnosing crop stress, or choosing a treatment. |
 
 **What the page refuses to say.** A low canopy signal is described as
 lower than this field's usual range, never as a diagnosis. The alert card
@@ -94,10 +94,11 @@ page shows this and says it is too often to send to a grower without
 calibration against their records.
 
 **Irrigation estimate** (full replacement, central scenario, median over 8
-seasons: 178 mm). The swing between scenarios is about as large from the
-rain-bias assumption as from the root-zone assumption (median 73 mm vs 68 mm;
-[A3](../../experiments/agriculture/A3-irrigation-sensitivity/REPORT.md)). That
-is why the page shows a range and the three scenarios in a table.
+seasons: 213 mm under uncorrected NASA POWER rainfall). The deliberately
+hypothetical ±25 % rainfall change moves it by a median 72 mm, versus 41 mm
+for root-zone water ([A3](../../experiments/agriculture/A3-irrigation-sensitivity/REPORT.md)).
+The three scenarios illustrate sensitivity; they are not a probability range
+or irrigation advice.
 
 ## 3. Restoration strategies
 

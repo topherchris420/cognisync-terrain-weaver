@@ -1,24 +1,24 @@
 {
-  "resultHash": "fnv1a64:ff5eee4d5e2024b9",
+  "resultHash": "fnv1a64:874eb277dc32ba63",
   "result": {
     "verdict": {
       "status": "descriptive",
-      "statement": "Across 8 complete seasons, rain bias and root zone water move full-replacement irrigation about equally (median swings 73 and 68 mm) against a central estimate of 178 mm; soil water at budbreak barely matters (median swing 0 mm). A rain gauge and a soil-water measurement at the block would narrow the estimate most."
+      "statement": "Across 8 complete seasons, assumed rainfall moves full-replacement irrigation most (median swing 72 mm) against a central estimate of 213 mm; soil water at budbreak barely matters (median swing 0 mm). The model is not calibrated against local rainfall or soil-water measurements."
     },
     "findings": {
       "seasons": 8,
-      "centralIrrigationMedianMm": 178,
-      "swingRootZoneMm": 68,
-      "swingRainBiasMm": 73,
+      "centralIrrigationMedianMm": 213,
+      "swingRootZoneMm": 41,
+      "swingAssumedRainfallMm": 72,
       "swingInitialSoilWaterMm": 0,
-      "dominantFactor": "rain bias",
-      "dominantNearlyTied": true,
-      "nonMonotonicSeasons": 2
+      "dominantFactor": "assumed rainfall",
+      "dominantNearlyTied": false,
+      "nonMonotonicSeasons": 1
     },
     "observations": [
       "Root-zone water spans 78–270 mm because neither rooting depth nor water holding is observed; a soil pit or probe readings would narrow it most cheaply.",
-      "The reanalysis gave 64 % of the Telavi gauge's rain over 4,980 paired days; a rain gauge at the block would remove that uncertainty.",
-      "In 2 of 8 seasons at least one factor moved irrigation the \"wrong\" way (a negative swing in the table): refilling at a threshold makes the response step-like, so a deeper root zone can end the season with one large refill. Medians use the size of the swing.",
+      "Central rainfall is uncorrected NASA POWER reanalysis; the assumed 25% decrease/increase is a sensitivity exercise, not a local error estimate.",
+      "In 1 of 8 seasons at least one factor moved irrigation the \"wrong\" way (a negative swing in the table): refilling at a threshold makes the response step-like, so a deeper root zone can end the season with one large refill. Medians use the size of the swing.",
       "Soil water at budbreak hardly matters here because April–May rain refills the profile in every season before demand rises; in a dry spring it would."
     ],
     "tables": [
@@ -28,64 +28,64 @@
           "season",
           "central",
           "swing: root zone water",
-          "swing: rain bias",
+          "swing: assumed rainfall",
           "swing: soil water at budbreak"
         ],
         "rows": [
           [
             2019,
-            214,
-            135,
-            142,
+            285,
+            40,
+            70,
             0
           ],
           [
             2020,
-            214,
-            -26,
-            74,
+            288,
+            41,
+            70,
             0
           ],
           [
             2021,
-            143,
-            103,
-            73,
-            0
+            214,
+            138,
+            142,
+            -1
           ],
           [
             2022,
-            220,
-            14,
-            5,
+            219,
+            53,
+            74,
             0
           ],
           [
             2023,
-            70,
-            113,
+            144,
+            20,
             74,
             0
           ],
           [
             2024,
-            141,
-            23,
-            72,
-            0
+            142,
+            24,
+            68,
+            70
           ],
           [
             2025,
-            214,
-            98,
-            -1,
-            0
+            212,
+            17,
+            71,
+            76
           ],
           [
             2026,
-            0,
-            38,
             72,
+            109,
+            142,
             0
           ]
         ]

@@ -3,7 +3,7 @@
     "id": "agriculture/A3-irrigation-sensitivity",
     "domain": "agriculture",
     "title": "Which unknown moves the vineyard irrigation estimate most?",
-    "question": "For full-replacement irrigation on the Kakheti block, how far does the seasonal estimate swing when each unobserved input moves across its stated range with the others held central: root-zone water, reanalysis rain bias, and soil water at budbreak?",
+    "question": "For full-replacement irrigation on the Kakheti block, how far does the seasonal estimate swing when each unobserved input moves across its stated range with the others held central: root-zone water, illustrative rainfall, and soil water at budbreak?",
     "hypothesis": null,
     "tier": "internal-consistency",
     "inputs": [
@@ -12,7 +12,7 @@
     "conditions": {
       "strategy": "full replacement (refill at RAW)",
       "rootZoneWaterMm": "78–270 (central 155)",
-      "rainScale": "1 to 1 ÷ gauge ratio (central halfway)",
+      "rainScale": "NASA POWER rainfall uncorrected as central; 0.75× and 1.25× are illustrative perturbations",
       "initialDepletion": "0–30 % of TAW (central 15 %)",
       "p": 0.45,
       "runoffCn": 85
@@ -23,7 +23,8 @@
       "median swing across seasons"
     ],
     "limitations": [
-      "One-at-a-time swings miss interactions; the demonstration's bracketing scenarios move all inputs together.",
+      "One-at-a-time swings miss interactions; the demonstration's scenarios move all inputs together.",
+      "Rainfall perturbations are illustrative, not a measured reanalysis error or a probability range.",
       "The model ignores capillary rise, cover-crop water use and canopy size, any of which can matter as much as the factors tested.",
       "Says which unknown to measure first, not what the vines actually need."
     ]
@@ -31,8 +32,8 @@
   "inputs": [
     {
       "path": "agri/kakheti-series.json",
-      "contentHash": "fnv1a64:243c6d4eb19e92e0",
-      "source": "Kakheti vineyard demonstration fixture: Sentinel-2 L2A field statistics, NASA POWER daily weather, Telavi GHCN-d rain check",
+      "contentHash": "fnv1a64:a27783748e69dc32",
+      "source": "Kakheti vineyard demonstration fixture: Sentinel-2 L2A field statistics, NASA POWER daily reanalysis weather",
       "retrievedAt": "2026-12-11T15:18:47.195Z",
       "evidence": "measured (satellite field statistics) and reference (reanalysis weather)"
     }

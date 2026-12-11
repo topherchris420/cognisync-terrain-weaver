@@ -15,6 +15,7 @@ import {
   FAO56_WINE_GRAPES,
   IRRIGATION_STRATEGIES,
   VINE_ROOT_DEPTH_M,
+  VINEYARD_RAIN_SCENARIO_MULTIPLIERS,
   VINEYARD_RUNOFF_CN_HSG_C,
   waterScenarios,
   type IrrigationStrategy,
@@ -98,19 +99,18 @@ const VineyardDemo = () => {
   }, [series, index, shownYear]);
 
   const weather = useMemo(() => (data ? dailyWeather(data.weather) : []), [data]);
-  const ratio = data?.weather.rainCheck.ratio ?? 1;
   const water = useMemo(
     () =>
       weather.length
         ? waterScenarios(weather, shownYear, {
             tawPerMetreMm: CLAY_LOAM_TAW_MM_PER_M,
             rootDepthM: VINE_ROOT_DEPTH_M,
-            rainScale: { low: 1, high: 1 / ratio },
+            rainScale: VINEYARD_RAIN_SCENARIO_MULTIPLIERS,
             strategy,
             runoffCn: VINEYARD_RUNOFF_CN_HSG_C,
           })
         : null,
-    [weather, shownYear, ratio, strategy]
+    [weather, shownYear, strategy]
   );
 
   if (!data || !series || !water || !water.central.days.length) {
@@ -149,7 +149,8 @@ const VineyardDemo = () => {
   const rainHigh = wettest.precipMm;
   const lost = [wettest, central, driest].map((b) => b.runoffMm + b.drainageMm);
   const lostShare = (central.runoffMm + central.drainageMm) / Math.max(1, central.precipMm);
-  const irrigation = { low: wettest.irrigationMm, central: central.irrigationMm, high: driest.irrigationMm };
+  const irrigationOutputs = [wettest.irrigationMm, central.irrigationMm, driest.irrigationMm];
+  const irrigation = { low: Math.min(...irrigationOutputs), central: central.irrigationMm, high: Math.max(...irrigationOutputs) };
   const coverage = central.days.length;
   const seasonLength = FAO56_WINE_GRAPES.stages.reduce((a, b) => a + b, 0);
   const shortFrom = rainfed.central.firstStressDate;
@@ -326,12 +327,12 @@ const VineyardDemo = () => {
             label={`Water the vines can use in the root zone through ${shownYear}, rainfed${strategy === "rainfed" ? "" : ` and with ${strat.label.toLowerCase()} irrigation`}, central scenario`}
           />
           <p className="demo-chart-key">
-            Central scenario: {formatSig(central.tawMm, 3)} mm of usable water in a {formatSig(VINE_ROOT_DEPTH_M.central, 2)} m root zone, gauge-corrected rain halfway. Rain the soil cannot hold drains away, so
+            Central scenario: {formatSig(central.tawMm, 3)} mm of usable water in a {formatSig(VINE_ROOT_DEPTH_M.central, 2)} m root zone, using uncorrected NASA POWER reanalysis rainfall. Rain the soil cannot hold drains away, so
             a wet spring does not water the vines in August.
           </p>
           <dl className="demo-figures">
             <Figure label="Vine water demand" value={`${formatSig(central.etcMm, 2)} mm`} detail="unstressed FAO-56 wine grapes, Hargreaves reference ET" kind="model" />
-            <Figure label="Rain in the season" value={`${formatSig(rainLow, 2)}–${formatSig(rainHigh, 2)} mm`} detail={`reanalysis, up to reanalysis ÷ ${ratio} for the gauge bias`} kind="reference" />
+            <Figure label="Rain in the season" value={`${formatSig(rainLow, 2)}–${formatSig(rainHigh, 2)} mm`} detail="NASA POWER rainfall varied by an illustrative ±25%; not a measured range" kind="assumption" />
             <Figure
               label="Rain that ran off or drained past the roots"
               value={formatPercent(lostShare)}
@@ -388,16 +389,15 @@ const VineyardDemo = () => {
               <Evidence kind="model" /> Alerts compare a season with the field’s other seasons. They have not been checked against what growers saw in these rows.
             </li>
             <li>
-              <Evidence kind="reference" /> Rain comes from a reanalysis about 50 km across that includes mountains. On days with gauge readings at Telavi, about 15 km away, it gave{" "}
-              {Math.round(ratio * 100)} % of the gauge total ({data.weather.rainCheck.pairedDays.toLocaleString("en-US")} days, {data.weather.rainCheck.period.slice(0, 4)}–2015). The range above carries that bias.
+              <Evidence kind="reference" /> Rain comes from NASA POWER reanalysis on a grid about 50 km across that includes mountains. It is not a measurement at the block, and no local gauge calibration is applied.
             </li>
             <li>
               <Evidence kind="assumption" /> Vine water demand uses FAO-56 crop coefficients for unstressed wine grapes and a temperature-only reference ET. Canopy size, row spacing and cover crops change real
               demand.
             </li>
             <li>
-              <Evidence kind="assumption" /> How much water the soil holds for the vines is the largest unknown. Root depth ({VINE_ROOT_DEPTH_M.low}–{VINE_ROOT_DEPTH_M.high} m) and the soil’s water holding are
-              taken from FAO-56 tables, not measured, and the profile’s state at budbreak is guessed. The scenarios bracket these guesses; they are not a probability range.
+              <Evidence kind="assumption" /> The soil’s actual water storage is unknown. Root depth ({VINE_ROOT_DEPTH_M.low}–{VINE_ROOT_DEPTH_M.high} m) and the soil’s water holding are
+              taken from FAO-56 tables, not measured, and the profile’s state at budbreak is guessed. The scenario inputs are illustrative, not a probability range.
             </li>
             <li>
               <Evidence kind="assumption" /> Soil loss is shown only as a ratio: cover factors come from published vineyard studies with wide ranges. Tonnes per hectare would need a local rainfall erosivity this
@@ -411,8 +411,7 @@ const VineyardDemo = () => {
 
         <Question ask="What decision does this support?">
           <p>
-            Where and when to walk the block, whether a cover-crop trial on the steeper rows is worth discussing, and a first estimate of seasonal water to budget and when it is likely to be needed. A pressure chamber, soil-moisture probes or a
-            visit from an agronomist decide what to actually do.
+            This demonstration shows which assumptions can move the modeled result and what local information would be needed to check it. Do not use it to schedule irrigation, diagnose crop stress, or choose a treatment.
           </p>
           {data.flags.length > 0 && (
             <p className="demo-note">
