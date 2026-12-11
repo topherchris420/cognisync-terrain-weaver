@@ -60,6 +60,18 @@ The held-out September 29, 2023 street-flooding test found **AUC 0.50** for rout
 
 These are research findings, not embarrassing details to hide. The interface and experiments preserve them so that a persuasive map cannot outrun its evidence.
 
+### Guided demonstrations (new, exploratory)
+
+[`/demos`](https://phaseroot.vercel.app/demos) offers three one-minute cases that need no account and no live classification:
+
+| Case | What you can change | Evidence |
+|---|---|---|
+| **A municipal parking lot in Queens** | Share of the lot given to bioretention, permeable paving or tree trenches | OSM outline, ten years of Central Park daily rain, published U.S. unit-cost ranges; a storage-capture screening model, not a design |
+| **A vineyard in Kakheti, Georgia** | Season, spectral index (NDVI or NDMI), inter-row cover, row direction and irrigation strategy | Sentinel-2 L2A field statistics compared with the field's own history, a FAO-56 soil-water balance on reanalysis weather, RUSLE as a relative erosion index |
+| **A degraded hillslope** | Restoration strategy, storm size, slope and soil group | Illustrative only; it stands for no real place |
+
+Every number is stamped as an observation, reference dataset, model estimate, assumption or hypothetical change, and each case ends with *how reliable is this?* and *what decision could this support?* None is independently validated. Vegetation stress is never presented as a diagnosis: on the real vineyard the alert fired in 4 of 8 seasons, too often to send to a grower without calibration, and the page says so. Design, method and commercial notes are in [docs/product](docs/product/README.md); the agriculture experiments are A1–A3 in [experiments/INDEX.md](experiments/INDEX.md).
+
 ## Find your way around
 
 - **Using the instrument:** [Study workflow](#start-with-a-place) · [Guided flow-path sketch](#a-starting-sketch-not-a-site-plan) · [Historical view](#explore-and-share-a-historical-view) · [Three evidence frames](#three-questions-different-evidence)
@@ -269,6 +281,8 @@ npm run validate:routing # regenerate only routing experiment reports (writes ou
 npm run validate:classification # regenerate only classification reports (writes outputs)
 npm run substrate:check # check the compiled urban substrate
 npm run experiment      # intentionally re-run and rewrite experiment reports
+npm run validate:agriculture # regenerate only the agriculture reports (writes outputs)
+npm run demos:fetch     # opt-in, needs network: re-freeze the demo data, then derive the agriculture series
 ```
 
 See [implementation evidence and remaining gaps](docs/counterfactual-instrument.md), [source ledger and validation protocol](docs/validation-protocol.md), [calibration](docs/absorption-calibration.md), and [prior delivery evidence](docs/elevation-delivery.md).

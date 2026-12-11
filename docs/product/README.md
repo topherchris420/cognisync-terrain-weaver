@@ -3,7 +3,7 @@
 Status: working notes for Christopher's review, December 2026. Nothing here has
 been decided, priced, launched or shown to customers.
 
-These documents cover what was built on branch `james/adoring-bohr-005u37` and
+These documents cover what was built on branch `claude/mannahatta-product` and
 why: three guided demonstrations, an exploratory agricultural module with a
 real Kakheti vineyard, agriculture experiments in the validation harness, and
 the product and commercial thinking behind them.

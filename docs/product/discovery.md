@@ -22,7 +22,6 @@
 
 ### What the live app is like (evidence, from <https://phaseroot.vercel.app/>, December 2026)
 
-![Live app before this branch](screenshots/before-live-desktop.jpg)
 
 - A well-made, map-first workstation with a historical timeline and an example
   study. The first screen asks "Could this place absorb more rain?" and offers

@@ -19,7 +19,6 @@ demonstrations has been checked against field outcomes. A "Demonstration"
 flag under every title says so: use it to decide what to look at next, not
 as a finding.
 
-![Demonstrations hub](screenshots/after-demos-hub.jpg)
 
 ## Data: frozen, real and dated
 
@@ -38,7 +37,6 @@ fixture from them, and a test fails if the committed copy drifts.
 **Place.** Flushing #2 Municipal Parking Field, Queens: 2,652 m² of asphalt,
 87 mapped spaces (OpenStreetMap; not checked on site).
 
-![Parking lot demonstration](screenshots/after-parking-lot.jpg)
 
 | Question | Answer in the page |
 |---|---|
@@ -71,7 +69,6 @@ bank of the Alazani. Tsinandali gives its name to a protected appellation
 was not checked. The operator was **not identified or contacted**. It is a
 publicly mapped location, not a customer.
 
-![Vineyard demonstration](screenshots/after-vineyard.jpg)
 
 | Question | Answer in the page |
 |---|---|
@@ -108,7 +105,6 @@ is why the page shows a range and the three scenarios in a table.
 everywhere. It is invented so the method can be explained without implying a
 real site's outcome.
 
-![Restoration demonstration](screenshots/after-restoration.jpg)
 
 | Question | Answer in the page |
 |---|---|
