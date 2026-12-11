@@ -1,0 +1,95 @@
+{
+  "resultHash": "fnv1a64:ff5eee4d5e2024b9",
+  "result": {
+    "verdict": {
+      "status": "descriptive",
+      "statement": "Across 8 complete seasons, rain bias and root zone water move full-replacement irrigation about equally (median swings 73 and 68 mm) against a central estimate of 178 mm; soil water at budbreak barely matters (median swing 0 mm). A rain gauge and a soil-water measurement at the block would narrow the estimate most."
+    },
+    "findings": {
+      "seasons": 8,
+      "centralIrrigationMedianMm": 178,
+      "swingRootZoneMm": 68,
+      "swingRainBiasMm": 73,
+      "swingInitialSoilWaterMm": 0,
+      "dominantFactor": "rain bias",
+      "dominantNearlyTied": true,
+      "nonMonotonicSeasons": 2
+    },
+    "observations": [
+      "Root-zone water spans 78–270 mm because neither rooting depth nor water holding is observed; a soil pit or probe readings would narrow it most cheaply.",
+      "The reanalysis gave 64 % of the Telavi gauge's rain over 4,980 paired days; a rain gauge at the block would remove that uncertainty.",
+      "In 2 of 8 seasons at least one factor moved irrigation the \"wrong\" way (a negative swing in the table): refilling at a threshold makes the response step-like, so a deeper root zone can end the season with one large refill. Medians use the size of the swing.",
+      "Soil water at budbreak hardly matters here because April–May rain refills the profile in every season before demand rises; in a dry spring it would."
+    ],
+    "tables": [
+      {
+        "title": "Full-replacement irrigation by season, mm",
+        "columns": [
+          "season",
+          "central",
+          "swing: root zone water",
+          "swing: rain bias",
+          "swing: soil water at budbreak"
+        ],
+        "rows": [
+          [
+            2019,
+            214,
+            135,
+            142,
+            0
+          ],
+          [
+            2020,
+            214,
+            -26,
+            74,
+            0
+          ],
+          [
+            2021,
+            143,
+            103,
+            73,
+            0
+          ],
+          [
+            2022,
+            220,
+            14,
+            5,
+            0
+          ],
+          [
+            2023,
+            70,
+            113,
+            74,
+            0
+          ],
+          [
+            2024,
+            141,
+            23,
+            72,
+            0
+          ],
+          [
+            2025,
+            214,
+            98,
+            -1,
+            0
+          ],
+          [
+            2026,
+            0,
+            38,
+            72,
+            0
+          ]
+        ]
+      }
+    ]
+  }
+}

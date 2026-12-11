@@ -1,0 +1,77 @@
+{
+  "resultHash": "fnv1a64:27dac6873ada0da1",
+  "result": {
+    "verdict": {
+      "status": "supported",
+      "statement": "At a 10.5 % false-alarm rate, lower CUSUM found 94.5 % of 0.12 declines (median 65 days late); halving the decline to 0.06 cut detection to 55 %. This is the baseline a new detector must beat on synthetic data; it says nothing about real fields."
+    },
+    "findings": {
+      "cusumDetection": 0.945,
+      "cusumFalseAlarm": 0.105,
+      "cusumMedianDelayDays": 65,
+      "cusumThresholdSigma": 22.24,
+      "pettittDetection": 0.935,
+      "pettittFalseAlarm": 0.1,
+      "cusumDetectionHalfDecline": 0.55,
+      "pettittDetectionHalfDecline": 0.475,
+      "cusumMedianDelayHalfDeclineDays": 349
+    },
+    "observations": [
+      "Thresholds were set on stable series that never enter the evaluation, so the false-alarm rate is measured, not assumed.",
+      "A small decline (0.06) is found far less often and much later; a season of monitoring is often not enough.",
+      "Pettitt locates a single break after the fact; CUSUM alarms online. They answer different questions, so neither number replaces the other."
+    ],
+    "tables": [
+      {
+        "title": "Detectors at a matched false-alarm rate",
+        "columns": [
+          "amplitude change",
+          "detector",
+          "threshold",
+          "detection",
+          "false alarms",
+          "misplaced",
+          "median delay, days"
+        ],
+        "rows": [
+          [
+            -0.12,
+            "cusum",
+            22.24,
+            0.945,
+            0.105,
+            0.045,
+            65
+          ],
+          [
+            -0.12,
+            "pettitt",
+            829.1,
+            0.935,
+            0.1,
+            0.01,
+            null
+          ],
+          [
+            -0.06,
+            "cusum",
+            22.24,
+            0.55,
+            0.105,
+            0.045,
+            349
+          ],
+          [
+            -0.06,
+            "pettitt",
+            829.1,
+            0.475,
+            0.1,
+            0.035,
+            null
+          ]
+        ]
+      }
+    ]
+  }
+}
