@@ -23,7 +23,7 @@ export function ParkingFieldBrief({ areaM2, storm, mappedCapacity }: {
       </div>
       <section aria-labelledby="field-brief-comparison">
         <h3 id="field-brief-comparison">Two options under the same storm</h3>
-        <p><strong>{storm.label}, {volume.format(storm.mm)} mm.</strong> {storm.detail}. Untreated lot: {volume.format(baseline)} m³ of modeled runoff.</p>
+        <p><strong>{storm.label}, {volume.format(storm.mm)} mm.</strong> Rainfall basis: {storm.detail}. Untreated lot: {volume.format(baseline)} m³ of modeled runoff.</p>
         <table>
           <caption>Modeled runoff remaining, in cubic meters</caption>
           <thead><tr><th scope="col">Scenario</th><th scope="col">Central</th><th scope="col">Storage range</th></tr></thead>
