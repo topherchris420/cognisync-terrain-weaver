@@ -4,6 +4,8 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { CaseShell, Choice, Evidence, EvidenceKey, Figure, FixtureMessage, Question, Slider, Sources, Step } from "@/components/demos/DemoKit";
 import { useFixture } from "@/components/demos/useDemo";
 import { RangeBars, TableView } from "@/components/demos/DemoCharts";
+import { ParkingFieldBrief } from "@/components/demos/ParkingFieldBrief";
+import { PARKING_FIELD_OPTIONS } from "@/lib/agri/parkingFieldBrief";
 import { LotPlate } from "@/components/demos/LotPlate";
 import { PARKING_FIXTURE_URL, type ParkingData } from "@/lib/agri/fixtures";
 import { GI_PRACTICES, longTermCapture, NYC_FIRST_INCH_MM, retrofitCost, stormCapture, type GiAllocation } from "@/lib/agri/gi";
@@ -27,8 +29,8 @@ interface Design {
 }
 
 const PRESETS: Record<Exclude<PresetId, "custom">, { label: string; detail: string; design: Design }> = {
-  edges: { label: "Planted edges", detail: "Bioretention along the edges", design: { bio: 0.06, bioRatio: 10, permeable: 0, trees: 0 } },
-  permeable: { label: "Permeable stalls", detail: "Repave a third of the stalls", design: { bio: 0, bioRatio: 10, permeable: 0.3, trees: 0 } },
+  edges: { label: "Planted edges", detail: "Bioretention along the edges", design: { bio: PARKING_FIELD_OPTIONS[0].allocation.footprintShare, bioRatio: PARKING_FIELD_OPTIONS[0].allocation.loadingRatio, permeable: 0, trees: 0 } },
+  permeable: { label: "Permeable stalls", detail: "Repave a third of the stalls", design: { bio: 0, bioRatio: 10, permeable: PARKING_FIELD_OPTIONS[1].allocation.footprintShare, trees: 0 } },
   trees: { label: "Trees and edges", detail: "A tree trench plus some bioretention", design: { bio: 0.04, bioRatio: 10, permeable: 0, trees: 0.03 } },
   all: { label: "All three", detail: "A mix of every practice", design: { bio: 0.05, bioRatio: 10, permeable: 0.2, trees: 0.02 } },
 };
@@ -36,7 +38,7 @@ const PRESETS: Record<Exclude<PresetId, "custom">, { label: string; detail: stri
 function allocationsFor(d: Design): GiAllocation[] {
   const out: GiAllocation[] = [];
   if (d.bio > 0) out.push({ practice: "bioretention", footprintShare: d.bio, loadingRatio: d.bioRatio });
-  if (d.permeable > 0) out.push({ practice: "permeable", footprintShare: d.permeable, loadingRatio: 1.5 });
+  if (d.permeable > 0) out.push({ practice: "permeable", footprintShare: d.permeable, loadingRatio: PARKING_FIELD_OPTIONS[1].allocation.loadingRatio });
   if (d.trees > 0) out.push({ practice: "tree-trench", footprintShare: d.trees, loadingRatio: 6 });
   return out;
 }
@@ -106,10 +108,13 @@ const ParkingLotDemo = () => {
       place="Flushing, Queens, New York City"
       title="Could this parking lot keep its rain out of the sewer?"
       lede={
+        <>
         <p>
           {data ? data.site.name : "A municipal parking field"} is about {data ? formatSig(area, 2) : "2,700"} m² of asphalt. Almost every drop that lands on it runs off. Try replacing part of it with planted
           basins, permeable paving or trees, and see how much rain it could hold back, at what cost, and how sure we can be.
         </p>
+        {results && <a className="field-brief-jump" href="#field-brief">Open the printable field brief ↓</a>}
+        </>
       }
       plate={plate}
     >
@@ -117,6 +122,7 @@ const ParkingLotDemo = () => {
         <FixtureMessage state={state} />
       ) : (
         <>
+          <ParkingFieldBrief areaM2={area} storm={storm} mappedCapacity={results.capacity} />
           <Step n={1} name="Understand">
             <Question ask="What’s the problem?">
               <p>
@@ -227,9 +233,9 @@ const ParkingLotDemo = () => {
                 />
                 {Number.isFinite(results.spacesLost) && (
                   <Figure
-                    label="Parking spaces given up"
+                    label="Equivalent painted spaces, by area"
                     value={`about ${formatSig(results.spacesLost, 1)}`}
-                    detail={`of ${results.capacity} mapped; permeable paving keeps its spaces`}
+                    detail={`Based on ${results.capacity} mapped spaces; not a confirmed stall count or layout.`}
                     kind="assumption"
                   />
                 )}

@@ -1,0 +1,69 @@
+.parking-field-brief {
+  margin: 0 0 36px;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  background: var(--plate);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+  scroll-margin-top: 24px;
+}
+.parking-field-brief :is(h2, h3, th, strong) { color: var(--ink); }
+.parking-field-brief h2 { font: 400 28px/1.15 Lora, Georgia, serif; margin-block: 4px; }
+.parking-field-brief h3 { font-size: 15px; font-weight: 650; margin-bottom: 5px; }
+.parking-field-brief p, .parking-field-brief li { color: var(--ink-2); }
+.parking-field-brief a, .field-brief-jump { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+.parking-field-brief :is(section, footer, .field-brief-context) { margin-top: 16px; }
+.field-brief-context p + p { margin-top: 6px; }
+.field-brief-kicker { font-size: 12px; }
+.parking-field-brief table { width: 100%; margin: 8px 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.parking-field-brief caption { text-align: left; font-size: 12px; }
+.parking-field-brief :is(td, th) { padding: 6px 4px; border-bottom: 1px solid var(--rule-strong); text-align: left; }
+.parking-field-brief td { white-space: nowrap; }
+.parking-field-brief th small { display: block; font-weight: 400; color: var(--ink-2); }
+.parking-field-brief ul { padding-left: 18px; list-style: square; }
+.parking-field-brief .field-brief-print {
+  min-height: 44px;
+  margin-top: 8px;
+  padding-inline: 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  font-weight: 600;
+}
+.field-brief-print:hover { background: var(--ground); }
+.field-brief-print:focus-visible, .field-brief-jump:focus-visible, .parking-field-brief:focus-visible {
+  outline: 2px solid var(--water);
+  outline-offset: 3px;
+}
+.field-brief-jump { display: inline-flex; align-items: center; min-height: 44px; }
+.parking-field-brief .field-brief-notes { display: none; }
+
+@media print {
+  @page field-brief-page { margin: 14mm; }
+  body:has(.parking-field-brief) { page: field-brief-page; }
+  body:has(.parking-field-brief) :is(.atlas-app > :not(.demo-case), .demo-case-head, .demo-plate-col, .demo-book > :not(.parking-field-brief), .field-brief-print) {
+    display: none !important;
+  }
+  body:has(.parking-field-brief) :is(.atlas-app, .demo-case, .demo-case-body, .demo-book) {
+    display: block;
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: white;
+  }
+  .parking-field-brief {
+    --ink: #17221e;
+    --ink-2: #23342c;
+    --rule-strong: #87938c;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: white;
+    font-size: 10pt;
+    line-height: 1.45;
+  }
+  .parking-field-brief :is(section, table, .field-brief-context) { break-inside: avoid; }
+  .parking-field-brief .field-brief-notes { display: block; margin-top: 10px; }
+}
