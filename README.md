@@ -70,6 +70,8 @@ These are research findings, not embarrassing details to hide. The interface and
 | **A vineyard in Kakheti, Georgia** | Season, spectral index (NDVI or NDMI), inter-row cover, row direction and irrigation strategy | Sentinel-2 L2A field statistics compared with the field's own history, a FAO-56 soil-water balance on reanalysis weather, RUSLE as a relative erosion index |
 | **A degraded hillslope** | Restoration strategy, storm size, slope and soil group | Illustrative only; it stands for no real place |
 
+**Before a site visit in Queens:** [Read the one-page Flushing field brief (PDF)](docs/product/flushing-field-brief.pdf). It compares two retrofit scenarios under the same one-inch storm, flags conflicting parking counts, and gives a checklist for field verification. It is not a drainage design.
+
 Every number is stamped as an observation, reference dataset, model estimate, assumption or hypothetical change, and each case ends with *how reliable is this?* and *what decision could this support?* None is independently validated. Vegetation stress is never presented as a diagnosis: on the real vineyard the alert fired in 4 of 8 seasons, too often to send to a grower without calibration, and the page says so. Design, method and commercial notes are in [docs/product](docs/product/README.md); the agriculture experiments are A1–A3 in [experiments/INDEX.md](experiments/INDEX.md).
 
 ## Find your way around

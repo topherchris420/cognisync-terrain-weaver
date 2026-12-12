@@ -8,6 +8,10 @@ assumptions. Neither a separated range nor either count establishes which layout
 fits. The map outline stays sourced to OpenStreetMap; the city's parking
 inventory is separate and includes accessible and fast-charging spaces.
 
+[Read or download the one-page sample (PDF)](flushing-field-brief.pdf). This
+snapshot uses the default 25.4 mm storm; the interactive brief changes with the
+selected storm.
+
 ## Five-minute test with three practitioners
 
 Recruit three people who prepare initial landscape or stormwater site visits.
