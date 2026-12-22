@@ -38,6 +38,14 @@ export function SiteFooter() {
           <li>
             <a href={SITE.repoUrl}>Source code</a>
           </li>
+          <li>
+            <a href={SITE.feedbackUrl} aria-describedby="feedback-note">
+              Send feedback
+            </a>
+            <p id="feedback-note" className="site-foot-note">
+              Opens a public GitHub issue. You’ll need an account there.
+            </p>
+          </li>
         </ul>
       </nav>
       <p className="site-foot-limits">

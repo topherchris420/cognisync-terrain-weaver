@@ -27,6 +27,7 @@
 .site-foot nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .site-foot nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; text-decoration: underline; text-decoration-color: #5b6063; text-decoration-thickness: 1px; text-underline-offset: 6px; transition: text-decoration-color 120ms; }
 .site-foot nav a:hover { text-decoration-color: #ffc814; }
+.site-foot-note { max-width: 24ch; font-size: 14.5px; line-height: 1.45; color: #b4babd; }
 .site-foot a:focus-visible { outline: 2px solid #ffc814; outline-offset: 3px; }
 .site-foot-limits { grid-column: 1 / -1; max-width: 76ch; padding-top: 24px; font-size: 14.5px; line-height: 1.6; color: #b4babd; }
 
@@ -43,4 +44,5 @@
   .site-foot { grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 56px 18px 32px; }
   .site-foot nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
 }
+@media (max-width: 359px) { .site-nav nav a { padding: 0 8px; white-space: nowrap; } .site-nav nav a[aria-current]::after { inset-inline: 8px; } }
 @media print { .site-nav, .site-foot { display: none !important; } }

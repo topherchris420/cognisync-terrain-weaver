@@ -12,4 +12,6 @@ export const SITE = {
   /** Where the app itself is served; printed on briefs and exports so they can be reopened. */
   appUrl: "https://phaseroot.vercel.app",
   repoUrl: "https://github.com/topherchris420/cognisync-terrain-weaver",
+  /** A public issue, so it carries nothing from the page: a brief's address holds the lot's outline. */
+  feedbackUrl: "https://github.com/topherchris420/cognisync-terrain-weaver/issues/new?template=feedback.md",
 } as const;

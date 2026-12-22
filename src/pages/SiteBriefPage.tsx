@@ -5,6 +5,7 @@ import { AppNav } from "@/components/AppNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BriefWorkbench } from "@/components/brief/BriefWorkbench";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { SITE } from "@/lib/site";
 import { findGauge, MAX_GAUGE_KM, readGauge, type GaugeRecord } from "@/lib/agri/gaugeRain";
 import { readGrade, readSoil, type Lookup } from "@/lib/agri/groundRecords";
 import { formatArea } from "@/lib/agri/parkingFieldBrief";
@@ -145,7 +146,8 @@ function OutlineStep({ initial, find, onDone }: { initial: OwnSite | null; find:
           </button>
         </form>
         <p className="outline-privacy">
-          No account. The outline lives in the link, and a lot is kept on this device only if you save it to Sites. Searches go to OpenStreetMap and imagery comes from Esri. To make the brief, the outline goes to USDA and its position to USGS for soil and slope, and an approximate location goes to the NOAA regional climate centers for rain.
+          No account. The outline lives in the link, and a lot is kept on this device only if you save it to Sites. Searches go to OpenStreetMap and imagery comes from Esri. To make the brief, the outline goes to USDA and its position to USGS for soil and slope, and an approximate location goes to the NOAA regional climate centers for rain.{" "}
+          <a href={SITE.feedbackUrl}>Send feedback</a> if you get stuck. It opens a public GitHub issue.
         </p>
       </div>
       <Suspense fallback={<div className="outline-map"><p className="outline-map-note">Loading the map…</p></div>}>
