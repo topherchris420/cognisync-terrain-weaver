@@ -54,6 +54,28 @@ fixture from them, and a test fails if the committed copy drifts.
 - Over a typical year, 51–61 % of runoff is kept out (about 1,200–1,450 m³ a year).
 - Construction about $31,000 (range $17,000 to $69,000), "not a quote".
 
+### Field brief
+
+`/demos/parking-lot/brief` compares two of the options above, a rain garden and
+permeable paving, against the lot today under one storm. The sheet on screen is
+the sheet that prints, so there is one set of numbers.
+
+| Part | Where it comes from |
+|---|---|
+| Lot area and outline | OpenStreetMap way 546943598. All of it is treated as asphalt, TR-55 CN 98 |
+| Storm | The same four as above. Changing an option never changes the storm or the untreated lot |
+| Runoff kept out | Runoff leaving today minus runoff leaving with the option, from `stormCapture` in `src/lib/agri/gi.ts` |
+| Storage range | The published low and high storage depths. At the first inch it does not move the result, because storage has room for everything sent to it. The page says that this is not certainty |
+| Cost | Footprint times the published unit-cost range, from `retrofitCost`. Construction only |
+| Lot area treated | Footprint plus the asphalt assumed to drain to it, at 10:1 for the rain garden and 1.5:1 for paving. When this reaches the whole lot, the page warns that real runoff would bypass |
+| Spaces by area | The rain garden's share times each published count (NYC DOT 82, OpenStreetMap 87). Neither is treated as correct |
+| Drawings | The mapped outline in local metres, each practice at its true share. Placement is illustrative |
+
+A visitor can give the rain garden 1–15 % of the lot and paving 5–50 %. The
+link in the footer reopens the scenario. If the storm, area, outline, source
+date or a share is missing or out of range, the page lists what is wrong, shows
+no numbers and disables printing.
+
 **Sources.** USDA TR-55 (CN 98, Ia = 0.2S). Unit costs: Headwaters Economics
 (2022), $18/ft² for bioretention and $18.25/ft² for permeable pavement; City of
 Wentzville, MO, $10–40/ft²; Wisconsin Sea Grant, porous asphalt $5.32/ft² and pavers
