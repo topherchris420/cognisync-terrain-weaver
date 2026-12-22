@@ -36,6 +36,7 @@ Flows worth driving:
 - Keys 1–6, H and Ctrl+K act in the Map studio only, and the display modes filter the map, not the page.
 - On either brief, the view switch: "Aerial to mark up" (print is disabled until the photograph loads) and "The math" (downloads an .xlsx). "Your own depth" withholds the brief until a depth is typed.
 - `/analyze`: preset chips fly the map; after `moveend` the URL syncs to `?lat=&lng=&zoom=` (flyTo animation takes ~5s — wait for it). Deep links restore the view; garbage params fall back to Manhattan default.
+- `/analyze` place search: typing must send nothing to Nominatim (its policy bans search-as-you-type); Enter or Search sends one request, and the same words again send none.
 - Copy-link button needs `permissions: ["clipboard-read", "clipboard-write"]` on the context.
 - `/dashboard`: skeletons → cards, or error+Retry state.
 - Reopen an experiment: export a study (Export → Experiment evidence JSON), then

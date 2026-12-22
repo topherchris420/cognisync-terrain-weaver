@@ -2,10 +2,17 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import type { FormEvent } from "react";
 import { LocationSearch } from "@/components/LocationSearch";
+import { forgetLookups } from "@/lib/geocode";
+
+const submit = async () => {
+  fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+  await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+};
 
 describe("LocationSearch", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn());
+    forgetLookups();
   });
 
   afterEach(() => {
@@ -13,25 +20,69 @@ describe("LocationSearch", () => {
     vi.useRealTimers();
   });
 
-  it("does not call fetch before the 400ms debounce elapses, then calls it after", async () => {
+  // OpenStreetMap's policy forbids search-as-you-type and bans sites that do it.
+  it("sends nothing while someone types, however long they pause", async () => {
     vi.useFakeTimers();
-    vi.mocked(fetch).mockResolvedValue({
-      ok: true,
-      json: async () => [],
-    } as Response);
-
     render(<LocationSearch onSelect={vi.fn()} />);
     const input = screen.getByRole("combobox");
-
-    fireEvent.change(input, { target: { value: "berlin" } });
+    fireEvent.focus(input);
+    for (const value of ["b", "ber", "berlin"]) {
+      fireEvent.change(input, { target: { value } });
+      await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+    }
+    fireEvent.blur(input);
+    fireEvent.focus(input);
     expect(fetch).not.toHaveBeenCalled();
+    expect(screen.queryByText(/no matches|searching/i)).not.toBeInTheDocument();
+  });
 
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(400);
-    });
-
+  it.each(["Enter", "the Search button"])("sends one request on %s", async (how) => {
+    vi.useFakeTimers();
+    vi.mocked(fetch).mockResolvedValue({ ok: true, json: async () => [{ display_name: "Berlin, Germany", lat: "52.52", lon: "13.405" }] } as Response);
+    render(<LocationSearch onSelect={vi.fn()} />);
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "berlin" } });
+    if (how === "Enter") await submit();
+    else {
+      fireEvent.click(screen.getByRole("button", { name: "Search" }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    }
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain("berlin");
+    expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain("q=berlin");
+    expect(screen.getByRole("option", { name: "Berlin, Germany" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "OpenStreetMap contributors" })).toHaveAttribute("href", "https://www.openstreetmap.org/copyright");
+  });
+
+  it("sends one request however many times Enter is pressed while it waits", async () => {
+    vi.useFakeTimers();
+    vi.mocked(fetch).mockImplementation(() => new Promise(() => {}));
+    render(<LocationSearch onSelect={vi.fn()} />);
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "berlin" } });
+    await submit();
+    await submit();
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not pick a place nobody has seen when Enter is held down", async () => {
+    vi.useFakeTimers();
+    vi.mocked(fetch).mockResolvedValue({ ok: true, json: async () => [{ display_name: "Berlin, Germany", lat: "52.52", lon: "13.405" }] } as Response);
+    const onSelect = vi.fn();
+    render(<LocationSearch onSelect={onSelect} />);
+    const input = screen.getByRole("combobox");
+    fireEvent.change(input, { target: { value: "berlin" } });
+    await submit();
+    fireEvent.keyDown(input, { key: "Enter", repeat: true });
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole("option", { name: "Berlin, Germany" })).toBeInTheDocument();
+  });
+
+  it("leaves Enter to the keyboard while a word is still being composed", async () => {
+    vi.useFakeTimers();
+    render(<LocationSearch onSelect={vi.fn()} />);
+    const input = screen.getByRole("combobox");
+    fireEvent.change(input, { target: { value: "とうきょう" } });
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("shows the five presets when the empty input is focused", () => {
@@ -90,9 +141,7 @@ describe("LocationSearch", () => {
     const input = screen.getByRole("combobox");
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: "berlin" } });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(400);
-    });
+    await submit();
 
     fireEvent.click(screen.getByText("Berlin, Germany"));
 
@@ -117,7 +166,7 @@ describe("LocationSearch", () => {
     });
   });
 
-  it("selects the top hit on Enter with no option highlighted", async () => {
+  it("selects the top hit on a second Enter with no option highlighted", async () => {
     vi.useFakeTimers();
     vi.mocked(fetch).mockResolvedValue({
       ok: true,
@@ -132,11 +181,11 @@ describe("LocationSearch", () => {
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: "berlin" } });
 
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(400);
-    });
+    await submit();
 
-    // No ArrowDown first -- typing then Enter should still take the first hit,
+    expect(onSelect).not.toHaveBeenCalled();
+
+    // No ArrowDown first -- Enter again should still take the first hit,
     // adding the default zoom the map flies to.
     fireEvent.keyDown(input, { key: "Enter" });
 
@@ -205,9 +254,7 @@ describe("LocationSearch", () => {
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: "zzzzzzzz" } });
 
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(400);
-    });
+    await submit();
 
     expect(screen.getByText(/no matches/i)).toBeInTheDocument();
   });
@@ -242,9 +289,7 @@ describe("LocationSearch", () => {
     expect(screen.queryByRole("button", { name: /clear location search/i })).not.toBeInTheDocument();
 
     fireEvent.change(input, { target: { value: "berlin" } });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(400);
-    });
+    await submit();
 
     const clearBtn = screen.getByRole("button", { name: /clear location search/i });
     expect(clearBtn).toBeInTheDocument();
@@ -270,9 +315,7 @@ describe("LocationSearch", () => {
 
     // Start a search to populate results
     fireEvent.change(input, { target: { value: "cope" } });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(400);
-    });
+    await submit();
 
     // Now highlight an option
     fireEvent.keyDown(input, { key: "ArrowDown" });
@@ -282,31 +325,44 @@ describe("LocationSearch", () => {
     fireEvent.change(input, { target: { value: "jak" } });
 
     // The effect that resets activeIndex on results change fires immediately when state updates
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(400);
-    });
+    await submit();
 
     expect(input).not.toHaveAttribute("aria-activedescendant");
   });
 
-  it("never selects an old place while a replacement query is loading", async () => {
+  it("never offers or selects a place found for an earlier query", async () => {
     vi.useFakeTimers();
-    vi.mocked(fetch).mockResolvedValue({ ok: true, json: async () => [
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => [
       { display_name: "Berlin, Germany", lat: "52.52", lon: "13.405" },
-    ] } as Response);
+    ] } as Response).mockImplementationOnce(() => new Promise(() => {}));
     const onSelect = vi.fn();
     render(<LocationSearch onSelect={onSelect} />);
     const input = screen.getByRole("combobox");
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: "berlin" } });
-    await act(async () => { await vi.advanceTimersByTimeAsync(400); });
+    await submit();
     expect(screen.getByRole("option", { name: "Berlin, Germany" })).toBeInTheDocument();
     fireEvent.change(input, { target: { value: "jakarta" } });
     expect(screen.queryByRole("option")).not.toBeInTheDocument();
+    await submit();
     expect(input).toHaveAttribute("aria-busy", "true");
     expect(screen.getByRole("status")).toHaveTextContent(/searching/i);
-    fireEvent.keyDown(input, { key: "Enter" });
+    await submit();
     expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("drops an answer that arrives after the query changed", async () => {
+    vi.useFakeTimers();
+    let finish: (response: Response) => void;
+    vi.mocked(fetch).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    render(<LocationSearch onSelect={vi.fn()} />);
+    const input = screen.getByRole("combobox");
+    fireEvent.change(input, { target: { value: "berlin" } });
+    await submit();
+    fireEvent.change(input, { target: { value: "berlin wi" } });
+    await act(async () => { finish({ ok: true, json: async () => [{ display_name: "Late result", lat: "1", lon: "1" }] } as Response); });
+    expect(screen.queryByRole("option")).not.toBeInTheDocument();
+    expect(input).toHaveAttribute("aria-busy", "false");
   });
 
   it("offers a retry after a service failure and renders the recovered results", async () => {
@@ -316,11 +372,11 @@ describe("LocationSearch", () => {
     } as Response);
     render(<LocationSearch onSelect={vi.fn()} />);
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "berlin" } });
-    await act(async () => { await vi.advanceTimersByTimeAsync(400); });
+    await submit();
     expect(screen.getByRole("status")).toHaveTextContent(/search is unavailable/i);
     expect(screen.queryByText(/no matches/i)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Try search again" }));
-    await act(async () => { await vi.advanceTimersByTimeAsync(400); });
+    await submit();
     expect(screen.getByRole("option", { name: "Berlin, Germany" })).toBeInTheDocument();
   });
 
@@ -330,6 +386,7 @@ describe("LocationSearch", () => {
     vi.mocked(fetch).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
     render(<LocationSearch onSelect={vi.fn()} />);
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "berlin" } });
+    await submit();
     await act(async () => { await vi.advanceTimersByTimeAsync(8_400); });
     expect(screen.getByRole("button", { name: "Try search again" })).toBeInTheDocument();
     await act(async () => { finish({ ok: true, json: async () => [{ display_name: "Late result", lat: "1", lon: "1" }] } as Response); });

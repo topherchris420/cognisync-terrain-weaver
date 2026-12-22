@@ -8,59 +8,56 @@ interface Props {
   onSelect: (result: GeocodeResult & { zoom?: number }) => void;
 }
 
-// Nominatim's usage policy caps callers at 1 request/second.
-const DEBOUNCE_MS = 400;
+type Status = "idle" | "searching" | "found" | "unavailable";
 
+/**
+ * Looks a place up only when someone submits it: OpenStreetMap's search service
+ * forbids search-as-you-type. Not a <form>, because the scan panel can be one.
+ */
 export function LocationSearch({ onSelect }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<GeocodeResult[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const [unavailable, setUnavailable] = useState(false);
-  const [retry, setRetry] = useState(0);
-  const abortRef = useRef<AbortController | null>(null);
+  const request = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const loading = status === "searching";
 
-  useEffect(() => {
-    const trimmed = query.trim();
+  const cancel = () => {
+    request.current?.abort();
+    request.current = null;
+  };
+  useEffect(() => cancel, []);
+
+  // Anything found belongs to the words it was found for.
+  const changeQuery = (next: string) => {
+    cancel();
+    setQuery(next);
     setResults([]);
-    setUnavailable(false);
-    if (!trimmed) {
-      setLoading(false);
-      return;
-    }
+    setStatus("idle");
+  };
 
-    let active = true;
-    let requestTimeout: ReturnType<typeof setTimeout> | undefined;
-    setLoading(true);
-    const timer = setTimeout(async () => {
-      abortRef.current?.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
-      requestTimeout = setTimeout(() => {
-        if (!active) return;
-        controller.abort();
-        setUnavailable(true);
-        setLoading(false);
-      }, 8_000);
-
-      const found = await lookupLocations(trimmed, controller.signal);
-      clearTimeout(requestTimeout);
-      if (active && !controller.signal.aborted) {
-        setResults(found.results);
-        setUnavailable(found.status === "unavailable");
-        setLoading(false);
-      }
-    }, DEBOUNCE_MS);
-
-    return () => {
-      active = false;
-      clearTimeout(timer);
-      clearTimeout(requestTimeout);
-      abortRef.current?.abort();
-    };
-  }, [query, retry]);
+  const search = async () => {
+    const text = query.trim();
+    if (!text || loading) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setResults([]);
+    setStatus("searching");
+    setOpen(true);
+    const timer = setTimeout(() => {
+      if (request.current !== controller) return;
+      cancel();
+      setStatus("unavailable");
+    }, 8_000);
+    const found = await lookupLocations(text, controller.signal);
+    clearTimeout(timer);
+    if (request.current !== controller) return;
+    request.current = null;
+    setResults(found.results);
+    setStatus(found.status === "unavailable" ? "unavailable" : "found");
+  };
 
   // A highlighted index that survives a query/result change points at a
   // since-replaced option, so drop it every time the underlying list does.
@@ -80,14 +77,12 @@ export function LocationSearch({ onSelect }: Props) {
 
   const trimmedQuery = query.trim();
   // Arrow keys walk this single flat list, whether it holds the blank-query
-  // presets or the live search results -- one code path serves both.
-  const options: Array<GeocodeResult & { zoom?: number }> =
-    trimmedQuery === "" ? PRESETS : loading ? [] : results;
+  // presets or the places found -- one code path serves both.
+  const options: Array<GeocodeResult & { zoom?: number }> = trimmedQuery === "" ? PRESETS : results;
 
   const choose = (r: GeocodeResult & { zoom?: number }) => {
     onSelect(r);
-    setQuery("");
-    setResults([]);
+    changeQuery("");
     setOpen(false);
     setActiveIndex(-1);
   };
@@ -99,6 +94,8 @@ export function LocationSearch({ onSelect }: Props) {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Enter here accepts a word from a Japanese or Chinese keyboard, not the search.
+    if (e.nativeEvent.isComposing) return;
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
@@ -114,12 +111,14 @@ export function LocationSearch({ onSelect }: Props) {
         break;
       case "Enter":
         e.preventDefault();
+        if (e.repeat) return;
+        if (trimmedQuery !== "" && (status === "idle" || status === "unavailable")) { void search(); return; }
         if (!open) { setOpen(true); return; }
         if (activeIndex >= 0) {
           selectOption(activeIndex);
         } else if (trimmedQuery !== "" && options.length > 0) {
-          // Type a place and hit Enter: take the top hit. Requiring an arrow
-          // key first made Enter silently do nothing.
+          // The places are listed: Enter again takes the top one. Requiring an
+          // arrow key first made Enter silently do nothing.
           selectOption(0);
         }
         break;
@@ -133,9 +132,8 @@ export function LocationSearch({ onSelect }: Props) {
     }
   };
 
-  // The effect above clears `results` whenever the query goes blank, so any
-  // further condition here reduces to `open` in every reachable state.
-  const showDropdown = open;
+  // Nothing to list between typing a place and searching for it.
+  const showDropdown = open && (trimmedQuery === "" || status !== "idle");
 
   const optionClassName = (i: number) =>
     cn(
@@ -147,42 +145,56 @@ export function LocationSearch({ onSelect }: Props) {
     <div className="relative" onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
     }}>
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          id="location-search"
-          ref={inputRef}
-          value={query}
-          onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
-          onFocus={() => setOpen(true)}
-          onKeyDown={handleKeyDown}
-          placeholder="Search any city or address…"
-          className="pl-9 pr-11"
-          role="combobox"
-          aria-label="Search for a city or address"
-          aria-expanded={showDropdown}
-          aria-controls="location-search-listbox"
-          aria-autocomplete="list"
-          aria-busy={loading}
-          autoComplete="off"
-          aria-activedescendant={open && activeIndex >= 0 ? `location-option-${activeIndex}` : undefined}
-        />
-        {query !== "" && (
-          <button
-            type="button"
-            aria-label="Clear location search"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => {
-              setQuery("");
-              setResults([]);
-              setActiveIndex(-1);
-              inputRef.current?.focus();
-            }}
-            className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        )}
+      <div className="flex gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            id="location-search"
+            ref={inputRef}
+            value={query}
+            onChange={(e) => { changeQuery(e.target.value); setOpen(true); }}
+            onFocus={() => setOpen(true)}
+            onKeyDown={handleKeyDown}
+            placeholder="City or address"
+            enterKeyHint="search"
+            className="pl-9 pr-11"
+            role="combobox"
+            aria-label="Search for a city or address"
+            aria-expanded={showDropdown}
+            aria-controls="location-search-listbox"
+            aria-autocomplete="none"
+            aria-busy={loading}
+            autoComplete="off"
+            aria-activedescendant={showDropdown && activeIndex >= 0 ? `location-option-${activeIndex}` : undefined}
+          />
+          {query !== "" && (
+            <button
+              type="button"
+              aria-label="Clear location search"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                changeQuery("");
+                setActiveIndex(-1);
+                inputRef.current?.focus();
+              }}
+              className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            inputRef.current?.focus();
+            if (status === "found") setOpen(true);
+            else void search();
+          }}
+          className="shrink-0 rounded-xs border border-border px-4 text-[15px] font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Search
+        </button>
       </div>
 
       {showDropdown && (
@@ -235,11 +247,16 @@ export function LocationSearch({ onSelect }: Props) {
             </div>
           )}
           </div>
+          {trimmedQuery !== "" && options.length > 0 && (
+            <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
+              Places © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">OpenStreetMap contributors</a>
+            </p>
+          )}
           {loading && <p role="status" className="flex items-center gap-2 px-3 py-3 text-sm text-muted-foreground"><Loader2 size={16} className="animate-spin" aria-hidden="true" />Searching for places…</p>}
           {trimmedQuery !== "" && !loading && options.length === 0 && (
             <div className="px-3 py-3 text-sm text-muted-foreground">
-              <p role="status">{unavailable ? "Place search is unavailable. You can still pan and zoom the map." : "No matches. Try a city and country, or pan and zoom the map directly."}</p>
-              {unavailable && <button type="button" className="mt-2 min-h-11 font-medium text-primary" onMouseDown={(e) => e.preventDefault()} onClick={() => setRetry((value) => value + 1)}>Try search again</button>}
+              <p role="status">{status === "unavailable" ? "Place search is unavailable. You can still pan and zoom the map." : "No matches. Try a city and country, or pan and zoom the map directly."}</p>
+              {status === "unavailable" && <button type="button" className="mt-2 min-h-11 font-medium text-primary" onMouseDown={(e) => e.preventDefault()} onClick={() => void search()}>Try search again</button>}
             </div>
           )}
         </div>
