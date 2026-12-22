@@ -70,7 +70,7 @@ These are research findings, not embarrassing details to hide. The interface and
 | **A vineyard in Kakheti, Georgia** | Season, spectral index (NDVI or NDMI), inter-row cover, row direction and irrigation strategy | Sentinel-2 L2A field statistics compared with the field's own history, a FAO-56 soil-water balance on reanalysis weather, RUSLE as a relative erosion index |
 | **A degraded hillslope** | Restoration strategy, storm size, slope and soil group | Illustrative only; it stands for no real place |
 
-**Before a site visit:** the [front page](https://phaseroot.vercel.app/) takes any U.S. address to a [field brief](https://phaseroot.vercel.app/brief): outline the lot, compare two retrofit options under the same storm, print one page. The [Queens brief](https://phaseroot.vercel.app/demos/parking-lot/brief) uses the lot above and keeps its conflicting parking counts visible ([sample PDF](product/flushing-field-brief.pdf)). [How it is calculated](product/demonstrations.md#field-brief). It is not a drainage design.
+**Before a site visit:** the [front page](https://phaseroot.vercel.app/) takes any U.S. address to a [field brief](https://phaseroot.vercel.app/brief): outline the lot, compare two retrofit options under the same storm, print one page. A scaled aerial for marking up and the full calculation, with a spreadsheet, sit beside it. The [Queens brief](https://phaseroot.vercel.app/demos/parking-lot/brief) uses the lot above and keeps its conflicting parking counts visible ([sample PDF](product/flushing-field-brief.pdf)). [How it is calculated](product/demonstrations.md#field-brief). It is not a drainage design.
 
 | Route | What it is |
 |---|---|

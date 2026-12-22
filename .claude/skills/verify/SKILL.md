@@ -29,8 +29,9 @@ chromium.launch({ executablePath: "/opt/pw-browsers/chromium-1194/chrome-linux/c
 
 Flows worth driving:
 - `/` and a reopened `/brief?outline=…`: the maplibre vendor chunk should not load (code splitting).
-- `/brief?find=<address>` → click corners on the map → Compare options → print. Check `page.pdf({ preferCSSPageSize: true })` is one Letter page and its text matches the sheet. Needs Nominatim, ACIS (`data.rcc-acis.org`) and Esri through `page.route` as below. One Nominatim request a second at most.
-- `/demos/parking-lot/brief`: same sheet from the committed fixture, no network.
+- `/brief?find=<address>` → click corners on the map → Compare options → print. Check `page.pdf({ preferCSSPageSize: true })` is one Letter page and its text matches the sheet. Needs Nominatim, ACIS (`data.rcc-acis.org`), Esri (tiles and `/tilemap/`), USDA (`sdmdataaccess.sc.egov.usda.gov`, POST) and USGS (`elevation.nationalmap.gov`, `epqs.nationalmap.gov`) through `page.route` as below. USGS takes 5–25 s and sometimes answers 502; the brief must still print. One Nominatim request a second at most.
+- `/demos/parking-lot/brief`: same sheet from the committed fixture, no network except imagery on "Aerial to mark up".
+- On either brief, the view switch: "Aerial to mark up" (print is disabled until the photograph loads) and "The math" (downloads an .xlsx). "Your own depth" withholds the brief until a depth is typed.
 - `/analyze`: preset chips fly the map; after `moveend` the URL syncs to `?lat=&lng=&zoom=` (flyTo animation takes ~5s — wait for it). Deep links restore the view; garbage params fall back to Manhattan default.
 - Copy-link button needs `permissions: ["clipboard-read", "clipboard-write"]` on the context.
 - `/dashboard`: skeletons → cards, or error+Retry state.

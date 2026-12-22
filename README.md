@@ -11,14 +11,14 @@ Outline any parking lot in the United States. Mannahatta compares a rain garden 
 ## From address to site visit
 
 1. **Find the lot** and mark its corners on satellite imagery.
-2. **Compare** it today with two options: runoff, cost range, parking given up. Change one and the storm stays fixed. Rain days come from the nearest complete NOAA gauge.
-3. **Print** the page. It says what was assumed, what is unknown and what to check on foot, and its link reopens the same scenario.
+2. **Compare** it today with two options: runoff, cost range, parking given up. Rain days come from the nearest complete NOAA gauge, or type your own design storm and unit costs.
+3. **Take it to the site.** One page with the mapped soil and slope, what is unknown and what to check on foot. Beside it, an aerial at an engineer's scale to mark up, and the whole calculation as a spreadsheet.
 
-Free, with no account. Sample briefs: [Queens, where two published parking counts disagree](docs/product/flushing-field-brief.pdf), and [Kingston, NY, outlined by hand](docs/product/kingston-field-brief.pdf).
+Free, with no account. Samples: a [Queens brief](docs/product/flushing-field-brief.pdf), where two published parking counts disagree, and [its calculation](docs/product/flushing-calculation.xlsx); a [Kingston, NY brief](docs/product/kingston-field-brief.pdf), outlined by hand, and [its mark-up sheet](docs/product/kingston-mark-up-sheet.pdf).
 
 ## What it can't tell you
 
-This is pre-feasibility screening. It is not a drainage design, a flood prediction, a code-compliance determination or an infiltration guarantee. An outline drawn on imagery is not a survey, costs are published U.S. ranges, and no built retrofit has been monitored to check the numbers.
+This is pre-feasibility screening. It is not a drainage design, a flood prediction, a code-compliance determination or an infiltration guarantee. An outline drawn on imagery is not a survey, mapped soil and slope change no number, costs are published U.S. ranges unless you enter yours, and no built retrofit has been monitored to check the numbers.
 
 The wider project also routes water over terrain. Tested on a held-out storm, that model **did not beat simple low elevation** at locating reported street flooding ([R5 report](experiments/routing/R5-311-association-holdout/REPORT.md)). The brief does not use it.
 

@@ -32,6 +32,7 @@
 .home-sheet .demo-slider input { accent-color: #6b2fa0; }
 .home-sheet .demo-hint { font-size: 14px !important; color: var(--ink-2) !important; }
 .home-sheet > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; margin-top: 14px; font-size: 13.5px; color: var(--ink-2); }
+.home-sheet > footer p { flex: 1 1 220px; }
 .home-sheet > footer a { font-weight: 600; }
 
 .home :is(.home-steps, .home-limits, .home-more) { padding: 56px 0; border-top: 1px solid #2a3734; }

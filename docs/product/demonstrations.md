@@ -64,18 +64,45 @@ the sheet that prints, so there is one set of numbers. U.S. units come first.
 | Part | Where it comes from |
 |---|---|
 | Lot area and outline | OpenStreetMap way 546943598. All of it is treated as asphalt, TR-55 CN 98 |
-| Storm | The same four as above. Changing an option never changes the storm or the untreated lot |
+| Storm | The same four as above, or a depth the preparer types (0.1–20 in) with its source, printed as entered and not checked. Changing an option never changes the storm or the untreated lot |
 | Runoff kept out | Runoff leaving today minus runoff leaving with the option, from `stormCapture` in `src/lib/agri/gi.ts` |
 | Storage range | The published low and high storage depths. At the first inch it does not move the result, because storage has room for everything sent to it. The page says that this is not certainty |
-| Cost | Footprint times the published unit-cost range, from `retrofitCost`. Construction only |
+| Cost | Footprint times the published unit-cost range, from `retrofitCost`, or times a unit cost the preparer types ($1–500/ft²). Construction only |
+| Storage depth | The published range for each practice, printed in inches of water held |
+| Soil and slope | [Public records](#soil-and-slope), printed as untested. They change no runoff or cost figure |
 | Lot area treated | Footprint plus the asphalt assumed to drain to it, at 10:1 for the rain garden and 1.5:1 for paving. When this reaches the whole lot, the page warns that real runoff would bypass |
 | Spaces by area | The rain garden's share times each published count (NYC DOT 82, OpenStreetMap 87). Neither is treated as correct |
-| Drawings | The mapped outline in local metres, each practice at its true share. Placement is illustrative |
+| Drawings | The mapped outline in local metres, each practice at its true share. Placement is illustrative. Where lidar shows a clear fall, an arrow marks it and the garden is drawn on the low side |
 
 A visitor can give the rain garden 1–15 % of the lot and paving 5–50 %. The
 link in the footer reopens the scenario. If the storm, area, outline, source
 date or a share is missing or out of range, the page lists what is wrong, shows
 no numbers and disables printing.
+
+Two more pages sit beside the brief, from the same inputs:
+
+- **Aerial to mark up.** The outline on Esri World Imagery at a standard
+  engineer's scale (10 to 1,000 ft to the inch), with a 3-inch scale bar, a
+  north arrow, the high and low corners in lidar and a key of symbols
+  ([sample](kingston-mark-up-sheet.pdf)). It is not a survey or a construction
+  drawing. Check the bar with a ruler, since printers rescale.
+- **The math.** Every step from rain to cost, with its method
+  (`src/lib/agri/briefMath.ts`). The spreadsheet has working formulas
+  ([sample](flushing-calculation.xlsx)), and a test recalculates them against
+  the model.
+
+### Soil and slope
+
+`src/lib/agri/groundRecords.ts` reads both when a lot is outlined. The Queens
+values are stored, so that page needs no network.
+
+| Record | Method |
+|---|---|
+| Soil | USDA Soil Data Access: the map unit covering most of the outline, its share, and its hydrologic group, drainage class, water table and bedrock depth where USDA gives them. Paved lots are often mapped as "Urban land" with no group, and the brief says so |
+| Slope | USGS 3DEP elevation on a 48 × 48 grid. A plane is fitted to the cells inside the outline. A direction is given only when the fall is at least 0.5 % and the plane explains at least half of the variation. Cells coarser than 3 m are not used |
+
+Neither is a soil test or a survey. When a service does not answer, the brief
+says so, leaves the record out and still prints.
 
 ### Your own lot
 
@@ -99,11 +126,12 @@ local rule may differ. If no gauge qualifies, or the service does not answer,
 that is the only storm offered. A link names its gauge, and a reopened brief
 uses that gauge or none.
 
-There is no account and the app stores nothing. The outline, name and settings
-are in the link, so anyone with the link can read them, and like any link it
+There is no account and the app stores nothing. The outline, name, typed storm
+and costs are in the link, so anyone with the link can read them, and like any link it
 reaches the web host when it is opened. The address
 goes to OpenStreetMap's Nominatim, map tiles come from Esri, and the gauge
-search sends a box rounded to 0.01 degree, about 1 km.
+search sends a box rounded to 0.01 degree, about 1 km. The outline goes to USDA
+for the soil map, and the box around it to USGS for elevation.
 
 **Sources.** USDA TR-55 (CN 98, Ia = 0.2S). Unit costs: Headwaters Economics
 (2022), $18/ft² for bioretention and $18.25/ft² for permeable pavement; City of

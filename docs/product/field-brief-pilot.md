@@ -4,17 +4,21 @@ Start at the [front page](https://phaseroot.vercel.app/) with an address, mark
 the lot's corners, compare, and print. How the numbers are made is in
 [demonstrations.md](demonstrations.md#field-brief).
 
-Two samples: [Flushing #2, Queens (PDF)](flushing-field-brief.pdf), from a mapped
+Samples: [Flushing #2, Queens (PDF)](flushing-field-brief.pdf), from a mapped
 outline under the first inch, and
 [Thomas Street, Kingston NY (PDF)](kingston-field-brief.pdf), outlined by hand
-under a heavy day from the nearest gauge. Neither lot's owner took part.
+under a heavy day from the nearest gauge, with its
+[mark-up sheet](kingston-mark-up-sheet.pdf). The
+[Queens calculation](flushing-calculation.xlsx) is a spreadsheet. Neither lot's
+owner took part.
 
 ## Five-minute test with three practitioners
 
 Recruit three people who prepare initial landscape or stormwater site visits.
 Ask each to bring one lot they have already visited, so they can judge the brief
-against what they found. An address goes to OpenStreetMap and the outline stays
-in the link, so for a confidential site ask for a similar public lot.
+against what they found. An address goes to OpenStreetMap, the outline goes to
+USDA and USGS, and it stays in the link, so for a confidential site ask for a
+similar public lot.
 
 1. Show the front page without a tour. Ask them to spend up to five minutes
    getting to a printed brief for their lot, then to explain the decision they'd
@@ -23,7 +27,10 @@ in the link, so for a confidential site ask for a similar public lot.
    before recommending either option. Note where they hesitate while outlining,
    whether they find the print action, and whether they mistake the result for an
    as-built layout.
-3. Ask which check they would otherwise have missed, if any. Capture only
+3. Ask them to type the design storm and unit costs their office uses, then open
+   the math. Note any step they'd do differently: that is the feedback most
+   likely to change the model. Ask whether they'd carry the mark-up sheet.
+4. Ask which check they would otherwise have missed, if any. Capture only
    consented anonymous notes: time, first action, what the brief got wrong about
    the lot, what changed on the checklist, and any unsupported conclusion.
 
@@ -34,10 +41,8 @@ validation or a claim of practitioner adoption. No interviews have been run.
 
 ## Follow-ups, not built
 
-1. **Local storm depths.** The first inch comes from New York's plan. Let a firm
-   enter the depth its own rule uses, and print the source it names.
-2. **Local unit costs.** Let a firm replace the published ranges with its own
-   and print which were used.
-3. **Field results back in.** Record the counts, inlets and infiltration tests
+1. **Design storms looked up.** A firm can type its own depth and source. Reading
+   NOAA Atlas 14 for the lot would save the step.
+2. **Field results back in.** Record the counts, inlets and infiltration tests
    from the visit, so the second brief shows what the first one got wrong. This
    is also the only route to checking the numbers.
