@@ -1,5 +1,6 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { AerialAssembly } from "./AerialAssembly";
 import { Slider } from "@/components/demos/DemoKit";
 import { useFixture } from "@/components/demos/useDemo";
 import { PARKING_FIXTURE_URL, type ParkingData } from "@/lib/agri/fixtures";
@@ -81,42 +82,6 @@ function LotDrawing({ brief, option }: { brief: FieldBrief; option: FieldOptionI
   );
 }
 
-/**
- * Decorative survey plate. Its grid and ticks are not terrain measurements.
- * The true lot outline, grade and runoff are drawn separately by LotDrawing.
- */
-function SurveyPlate() {
-  const grid = useId();
-  return (
-    <div className="story-survey" aria-hidden="true">
-      <svg viewBox="0 0 800 640" preserveAspectRatio="xMidYMid slice" focusable="false">
-        <defs>
-          <pattern id={grid} width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M40 0H0v40" fill="none" stroke="currentColor" strokeOpacity=".25" />
-            <circle cx="0" cy="0" r="2" fill="currentColor" />
-          </pattern>
-        </defs>
-        <rect width="800" height="640" fill={`url(#${grid})`} />
-        <g className="story-survey-contours" fill="none" stroke="currentColor">
-          <path d="M-60 205C77 72 175 292 321 190S588 29 850 164" />
-          <path d="M-60 250C77 108 181 327 329 229S588 68 850 209" />
-          <path d="M-60 297C77 147 188 359 335 270S592 112 850 252" />
-          <path d="M-60 344C83 187 200 393 345 310S603 158 850 299" />
-          <path d="M-60 391C91 234 207 434 352 351S612 207 850 348" />
-          <path d="M-60 443C91 278 217 482 364 393S619 258 850 400" />
-          <path d="M-60 497C96 329 225 533 376 438S628 301 850 450" />
-        </g>
-        <g fill="none" stroke="currentColor" strokeWidth="1.5">
-          <path d="M348 277v-22h22m92 22v-22h-22m-92 84v22h22m92-22v22h-22" />
-          <path d="M385 308h40m-20-20v40" />
-          <circle cx="405" cy="308" r="72" strokeOpacity=".45" strokeDasharray="2 7" />
-        </g>
-      </svg>
-      <span className="story-survey-label">01 / FLUSHING, QUEENS<br />AERIAL STUDY</span>
-    </div>
-  );
-}
-
 /** The opening: a real lot, and the brief being drawn on it as you read. `children` is the first screen. */
 export function LotStory({ children }: { children: ReactNode }) {
   const state = useFixture<ParkingData>(PARKING_FIXTURE_URL);
@@ -124,6 +89,8 @@ export function LotStory({ children }: { children: ReactNode }) {
   const [scenario, setScenario] = useState(REFERENCE_SCENARIO);
   const [stage, setStage] = useState(0);
   const steps = useRef<HTMLDivElement>(null);
+  const first = useRef<HTMLDivElement>(null);
+  const photo = useRef<HTMLImageElement>(null);
   const result = useMemo(() => (state.status === "ready" ? buildFieldBrief(state.fixture, scenario) : null), [state, scenario]);
   const brief = result?.ok ? result.brief : null;
   const ready = brief !== null;
@@ -154,17 +121,17 @@ export function LotStory({ children }: { children: ReactNode }) {
             <source media="(max-width: 860px)" type="image/avif" srcSet="/images/queens-aerial-2016-phone.avif" />
             <source media="(max-width: 860px)" type="image/webp" srcSet="/images/queens-aerial-2016-phone.webp" />
             <source type="image/avif" srcSet="/images/queens-aerial-2016.avif" />
-            <img src="/images/queens-aerial-2016.webp" alt="A city parking lot in Flushing, Queens, from above: bare asphalt, nearly full of cars." {...{ fetchpriority: "high" }} />
+            <img ref={photo} src="/images/queens-aerial-2016.webp" alt="A city parking lot in Flushing, Queens, from above: bare asphalt, nearly full of cars." {...{ fetchpriority: "high" }} />
           </picture>
           {brief && <LotDrawing brief={brief} option={option} />}
         </div>
-        <SurveyPlate />
+        <AerialAssembly photo={photo} first={first} />
         <p className="story-credit">
           Aerial: <a href={AERIAL_CREDIT.href}>{AERIAL_CREDIT.text}</a>, <a href={AERIAL_CREDIT.licenceHref}>{AERIAL_CREDIT.licence}</a>. Outline © OpenStreetMap contributors.
         </p>
       </div>
       <div className="story-steps" ref={steps}>
-        <div className="story-step story-step--first">
+        <div className="story-step story-step--first" ref={first}>
           {children}
           {ready && <a className="story-scroll" href="#story-outline">See the Queens lot <span aria-hidden="true">↓</span></a>}
         </div>
