@@ -3,14 +3,16 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { PageLoader } from "@/components/PageLoader";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { SensorOpticsProvider } from "@/lib/sensor-optics-context";
 import { useIsMobile } from "@/hooks/use-mobile";
 // Route-level code splitting: Analyze pulls in MapLibre GL (~800 kB) and
-// Dashboard pulls in the feed UI — neither should weigh down the landing page.
+// Dashboard pulls in the feed UI — neither should weigh down the front page.
+const Home = lazy(() => import("./pages/Home"));
+const SiteBriefPage = lazy(() => import("./pages/SiteBriefPage"));
 const Analyze = lazy(() => import("./pages/Analyze"));
 const Tactical = lazy(() => import("./pages/Tactical"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -45,6 +47,13 @@ function Notifications() {
   return <Sonner theme="dark" position={isMobile ? "top-center" : "bottom-center"} offset={isMobile ? 12 : 20} />;
 }
 
+/** The map lived at "/" until the front page took its place; shared map links still open the map. */
+export function FrontDoor() {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  return params.has("lat") && params.has("lng") ? <Navigate to={`/analyze${search}`} replace /> : <Home />;
+}
+
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
@@ -56,8 +65,9 @@ const App = () => (
             <ScrollToTop />
             <Suspense fallback={<PageLoader />}>
               <Routes>
-                <Route path="/" element={<Analyze />} />
-                <Route path="/analyze" element={<Navigate to="/" replace />} />
+                <Route path="/" element={<FrontDoor />} />
+                <Route path="/brief" element={<SiteBriefPage />} />
+                <Route path="/analyze" element={<Analyze />} />
                 <Route path="/tactical" element={<Tactical />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/demos" element={<DemosIndex />} />

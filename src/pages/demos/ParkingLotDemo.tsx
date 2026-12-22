@@ -278,7 +278,7 @@ const ParkingLotDemo = () => {
                 Planning a visit? <Link to={`/demos/parking-lot/brief?storm=${stormId}`}>Create a field brief</Link> from two of these options.
               </p>
               <p>
-                For a whole neighbourhood, open the <Link to="/">map workstation</Link> and draw your own area.
+                For another lot, <Link to="/brief">outline your own</Link>. For a whole neighbourhood, open the <Link to="/analyze">map studio</Link>.
               </p>
             </Question>
           </Step>

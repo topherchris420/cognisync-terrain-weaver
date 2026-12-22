@@ -22,6 +22,10 @@
 .field-reset:focus-visible { outline: 2px solid var(--water); outline-offset: 3px; }
 .field-print { margin-top: 22px; }
 .field-print .demo-button { width: 100%; }
+.field-copy { width: 100%; min-height: 44px; margin-top: 6px; font-size: 14px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.field-copy:disabled { color: var(--ink-3); text-decoration: none; }
+.field-copy:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
+.field-page-head p a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .field-print p { margin-top: 8px; font-size: 13px; color: var(--ink-2); }
 .field-print--end { display: none; }
 .field-page-sheet .demo-sources { margin-top: 28px; }
@@ -42,7 +46,7 @@
 .field-sheet a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .field-sheet a:focus-visible { outline: 2px solid #0b6d88; outline-offset: 2px; }
 .field-sheet h3 { margin-bottom: 3px; font-size: 13px; font-weight: 700; }
-.field-sheet small { font-size: 0.95em; color: var(--paper-ink-2); }
+.field-sheet small { font-size: 0.95em; font-weight: 400; color: var(--paper-ink-2); }
 .field-sheet-head { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px 28px; }
 .field-sheet-head > div { grid-column: 1 / -1; }
 .field-sheet-head h2 { font: 400 27px/1.15 Lora, Georgia, serif; letter-spacing: -0.015em; }
@@ -50,15 +54,15 @@
 .field-sheet-head dd strong { font-size: 1.12em; }
 .field-sheet-boundary { margin-top: 12px; padding: 7px 10px; border: 1.5px solid var(--paper-ink); }
 
-.lot-plan { display: block; width: 100%; margin-bottom: 4px; height: auto; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.lot-plan { display: block; width: 100%; max-height: 210px; margin-bottom: 4px; height: auto; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .lot-plan-asphalt { fill: #d9dedb; }
-.lot-plan-outline { fill: none; stroke: #16201c; stroke-width: 0.5; stroke-linejoin: round; }
+.lot-plan-outline { fill: none; stroke: #16201c; stroke-linejoin: round; }
 .lot-plan-garden { fill: #6b2fa0; }
 .lot-plan-paving { fill: #fff; }
-.lot-plan-hatch { stroke: #6b2fa0; stroke-width: 1.5; }
-.lot-plan-band { stroke: #6b2fa0; stroke-width: 0.5; }
-.lot-plan-key path { fill: none; stroke: #3d4a45; stroke-width: 0.45; }
-.lot-plan-key text { font-size: 4.4px; fill: #3d4a45; }
+.lot-plan-hatch { stroke: #6b2fa0; }
+.lot-plan-band { stroke: #6b2fa0; }
+.lot-plan-key path { fill: none; stroke: #3d4a45; }
+.lot-plan-key text { fill: #3d4a45; }
 .field-sheet-note { margin-top: 6px; font-size: 0.94em; color: var(--paper-ink-2); }
 
 .field-sheet table { width: 100%; margin-top: 14px; border-collapse: collapse; table-layout: fixed; }
@@ -77,13 +81,15 @@
 .field-sheet-checks ul { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 26px; }
 .field-sheet-checks li { position: relative; padding-left: 18px; }
 .field-sheet-checks li::before { content: ""; position: absolute; left: 0; top: 0.22em; width: 10px; height: 10px; border: 1.2px solid var(--paper-ink); }
-.field-sheet-lines { height: 58px; margin-top: 8px; border-bottom: 1px solid var(--paper-rule); background: linear-gradient(var(--paper-rule), var(--paper-rule)) 0 28px / 100% 1px no-repeat; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.field-sheet-lines { position: relative; height: 60px; margin-top: 8px; overflow: hidden; }
+.field-sheet-lines div { position: absolute; inset: 0 0 auto; }
+.field-sheet-lines i { display: block; height: 28px; border-bottom: 1px solid var(--paper-rule); }
 .field-sheet footer { margin-top: 10px; font-size: 0.9em; color: var(--paper-ink-2); overflow-wrap: anywhere; }
 
 @media screen and (max-width: 1100px) {
   .field-page-body { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .field-controls { position: static; max-width: 560px; }
-  .field-print--end { display: block; }
+  .field-print--end { display: block; max-width: 560px; }
 }
 @media screen and (max-width: 640px) {
   .field-page { padding: 16px 16px 72px; }
@@ -103,17 +109,21 @@
 }
 
 @media print {
-  @page field-brief-page { size: letter; margin: 10mm 13mm; }
+  @page field-brief-page { size: letter; margin: 8mm 13mm; }
   body:has(.field-page) { page: field-brief-page; }
   body:has(.field-page), body:has(.field-page) :is(#root, .atlas-app) { background: #fff; }
   body:has(.field-page) :is(.atlas-app > :not(.field-page), .field-page-head, .field-controls, .field-print, .demo-sources) { display: none !important; }
   body:has(.field-page) :is(.atlas-app, .field-page, .field-page-body, .field-page-sheet) { display: block; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; }
-  .field-sheet { padding: 0; font-size: 8.4pt; line-height: 1.34; break-inside: avoid; }
+  /* Notes take whatever the page has left. Letter less the margins is 263 mm. */
+  .field-sheet { display: flex; flex-direction: column; min-height: 262mm; padding: 0; font-size: 8.4pt; line-height: 1.34; break-inside: avoid; }
+  .field-sheet-checks { display: flex; flex: 1; flex-direction: column; }
+  .field-sheet-head h2 { font-size: 17pt; }
   .field-sheet h3 { margin-bottom: 1px; font-size: 9.2pt; }
   .field-sheet tbody :is(th, td) { padding-block: 2px; }
   .field-sheet :is(.field-sheet-boundary, .field-sheet-tradeoff, .field-sheet-columns, .field-sheet-checks, table) { margin-top: 9px; }
   .field-sheet-boundary { padding: 4px 8px; }
-  .field-sheet .lot-plan { width: 82%; }
-  .field-sheet-lines { height: 42px; margin-top: 4px; background-position-y: 20px; }
+  .field-sheet .lot-plan { width: 82%; max-height: 30mm; }
+  .field-sheet-lines { flex: 1; height: auto; min-height: 24px; }
+  .field-sheet-lines i { height: 24px; }
   .field-withheld, .field-withheld :is(h2, p, li) { color: #000; }
 }

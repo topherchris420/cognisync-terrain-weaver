@@ -2,8 +2,11 @@ import { useId, useMemo } from "react";
 import { lotPlan } from "@/lib/agri/lotPlan";
 import type { GiPracticeId } from "@/lib/agri/gi";
 
-const PAD = 3;
-const SCALE_M = 20;
+const M_PER_FT = 0.3048;
+/** Scale bars offered, feet. The longest that stays under a third of the drawing is used. */
+const BARS_FT = [20, 50, 100, 200, 500];
+/** Lettering and line weights were set for a lot about this many metres across; other lots scale them. */
+const REFERENCE_M = 62;
 
 /**
  * A schematic plan of the lot from its mapped outline, with one practice drawn
@@ -18,21 +21,26 @@ export function LotPlan({ ring, practice, share = 0, label }: { ring: Array<[num
   const band = practice === "permeable" ? plan.centralBand(share) : null;
   const strip = practice === "bioretention" ? plan.sideStrip(share) : null;
   const reach = w + h;
-  const left = x - PAD;
-  const base = y + h + PAD + 3;
+  const u = Math.max(w, h) / REFERENCE_M;
+  const pad = 3 * u;
+  const left = x - pad;
+  const base = y + h + pad + 3 * u;
+  const barFt = BARS_FT.filter((ft) => ft * M_PER_FT <= Math.max(w, h) / 3).pop() ?? BARS_FT[0];
+  const bar = barFt * M_PER_FT;
+  const hatch = 2.4 * u;
   return (
-    <svg className="lot-plan" viewBox={`${left} ${y - PAD} ${w + 2 * PAD} ${h + 2 * PAD + 8}`} role="img" aria-label={label}>
+    <svg className="lot-plan" viewBox={`${left} ${y - pad} ${Math.max(w, bar + 24 * u) + 2 * pad} ${h + 2 * pad + 8 * u}`} preserveAspectRatio="xMinYMax meet" role="img" aria-label={label}>
       <defs>
         <clipPath id={`lot-${uid}`}>
           <polygon points={points} />
         </clipPath>
-        <pattern id={`hatch-${uid}`} width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="2.4" height="2.4" className="lot-plan-paving" />
-          <line x1="0" y1="0" x2="0" y2="2.4" className="lot-plan-hatch" />
+        <pattern id={`hatch-${uid}`} width={hatch} height={hatch} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width={hatch} height={hatch} className="lot-plan-paving" />
+          <line x1="0" y1="0" x2="0" y2={hatch} className="lot-plan-hatch" strokeWidth={1.5 * u} />
         </pattern>
       </defs>
       <polygon points={points} className="lot-plan-asphalt" />
-      <g clipPath={`url(#lot-${uid})`}>
+      <g clipPath={`url(#lot-${uid})`} strokeWidth={0.5 * u}>
         {strip && <rect x={strip.cx - reach} y={strip.cy - reach} width={2 * reach} height={reach + strip.depthM} transform={`rotate(${strip.deg} ${strip.cx} ${strip.cy})`} className="lot-plan-garden" />}
         {band && (
           <rect
@@ -46,12 +54,14 @@ export function LotPlan({ ring, practice, share = 0, label }: { ring: Array<[num
           />
         )}
       </g>
-      <polygon points={points} className="lot-plan-outline" />
-      <g className="lot-plan-key" aria-hidden="true">
-        <path d={`M${left + 1},${base - 1.2} v2.4 M${left + 1},${base} h${SCALE_M} M${left + 1 + SCALE_M},${base - 1.2} v2.4`} />
-        <text x={left + SCALE_M + 3.5} y={base + 1.6}>{SCALE_M} m</text>
-        <path d={`M${x + w - 1},${base + 2.6} v-6.4 m-1.7,2.2 l1.7,-2.2 l1.7,2.2`} />
-        <text x={x + w - 6.4} y={base + 1.6}>N</text>
+      <polygon points={points} className="lot-plan-outline" strokeWidth={0.5 * u} />
+      <g className="lot-plan-key" aria-hidden="true" strokeWidth={0.45 * u} fontSize={4.4 * u}>
+        <path d={`M${left + u},${base - 1.2 * u} v${2.4 * u} M${left + u},${base} h${bar} M${left + u + bar},${base - 1.2 * u} v${2.4 * u}`} />
+        <text x={left + bar + 3.5 * u} y={base + 1.6 * u}>{barFt} ft</text>
+        <g transform={`translate(${left + bar + 21 * u} ${base + 2.6 * u}) scale(${u})`}>
+          <path d="M0,0 v-6.4 m-1.7,2.2 l1.7,-2.2 l1.7,2.2" strokeWidth={0.45} />
+          <text x={2.8} y={-1} fontSize={4.4}>N</text>
+        </g>
       </g>
     </svg>
   );

@@ -134,6 +134,10 @@ describe("analysesToCSV", () => {
     expect(lines[2]).toContain("def-456");
   });
 
+  it("links back to the app, not the company site", () => {
+    expect(analysesToCSV([record({})])).toMatch(/https:\/\/phaseroot\.vercel\.app\/analyze\?lat=/);
+  });
+
   it("escapes fields containing commas and quotes", () => {
     const csv = analysesToCSV([
       record({ name: 'Pier 40, the "big" one' }),

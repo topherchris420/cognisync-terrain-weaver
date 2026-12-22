@@ -7,7 +7,8 @@
 type Point = [number, number];
 
 const EARTH_RADIUS_M = 6378137;
-const CELL_M = 0.5;
+/** Cells the lot is divided into to measure shares, whatever its size. */
+const CELLS = 20_000;
 
 export interface LotPlanGeometry {
   /** Outline in metres, x east and y south, for direct use in SVG. */
@@ -34,9 +35,11 @@ export function lotPlan(ring: Point[]): LotPlanGeometry {
   const axis = Math.atan2(to[1] - from[1], to[0] - from[0]);
   const normal: Point = [-Math.sin(axis), Math.cos(axis)];
 
+  const areaM2 = Math.abs(sides.reduce((sum, [a, b]) => sum + a[0] * b[1] - b[0] * a[1], 0)) / 2;
+  const cell = Math.sqrt(areaM2 / CELLS);
   const cells: Point[] = [];
-  for (let y = bounds.y + CELL_M / 2; y < bounds.y + bounds.h; y += CELL_M)
-    for (let x = bounds.x + CELL_M / 2; x < bounds.x + bounds.w; x += CELL_M) {
+  for (let y = bounds.y + cell / 2; y < bounds.y + bounds.h; y += cell)
+    for (let x = bounds.x + cell / 2; x < bounds.x + bounds.w; x += cell) {
       let inside = false;
       for (const [[ax, ay], [bx, by]] of sides) if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
       if (inside) cells.push([x, y]);

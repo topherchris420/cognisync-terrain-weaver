@@ -12,6 +12,6 @@ export function usePageTitle(page?: string) {
   useEffect(() => {
     document.title = page
       ? `${page} · ${SITE.name}`
-      : `${SITE.name} — ${SITE.tagline}`;
+      : `${SITE.name}: ${SITE.tagline.toLowerCase()}`;
   }, [page]);
 }

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Fixture, ParkingData } from "@/lib/agri/fixtures";
 import { formatUsd } from "@/lib/agri/format";
 import { retrofitCost, stormCapture } from "@/lib/agri/gi";
-import { PARKING_FIELD_OPTIONS, percent } from "@/lib/agri/parkingFieldBrief";
+import { formatVolume, PARKING_FIELD_OPTIONS, percent } from "@/lib/agri/parkingFieldBrief";
 import ParkingFieldBriefPage from "./ParkingFieldBriefPage";
 import ParkingLotDemo from "./ParkingLotDemo";
 
@@ -51,17 +51,19 @@ describe("Create a field brief", () => {
     const area = fixture.data.site.areaM2;
     const allocation = { ...PARKING_FIELD_OPTIONS[0].allocation, footprintShare: 0.08 };
     const model = stormCapture(area, 25.4, [allocation]);
-    const kept = Math.round(model.baselineRunoffM3 - model.retrofitRunoffM3);
+    const ft3 = (m3: number) => formatVolume({ baseline: model.baselineRunoffM3 }, m3);
+    const kept = ft3(model.baselineRunoffM3 - model.retrofitRunoffM3);
+    expect(kept).toBe(new Intl.NumberFormat("en-US").format(Math.round(((model.baselineRunoffM3 - model.retrofitRunoffM3) * 35.3147) / 10) * 10));
     const cost = formatUsd(retrofitCost(area, [allocation]).total.central);
 
     const leaving = row(brief, "Runoff leaving");
     expect(leaving[0]).toBe(todayBefore);
     expect(leaving[2]).toBe(pavingBefore);
-    expect(leaving[1]).toContain(`${Math.round(model.retrofitRunoffM3)} m³`);
-    expect(row(brief, "Runoff kept out")[1]).toBe(`${kept} m³ ${percent(model.reductionShare)} of today’s`);
+    expect(leaving[1]).toBe(`${ft3(model.retrofitRunoffM3)} ft³ ${Math.round(model.retrofitRunoffM3)} m³`);
+    expect(row(brief, "Runoff kept out")[1]).toBe(`${kept} ft³ ${percent(model.reductionShare)} of today’s`);
     expect(row(brief, "Construction cost")[1]).toContain(cost);
     // The line beside the slider repeats the sheet, not a second calculation.
-    expect(slider(/Rain garden/)).toHaveAccessibleDescription(`Keeps out ${kept} of ${Math.round(model.baselineRunoffM3)} m³, for about ${cost}.`);
+    expect(slider(/Rain garden/)).toHaveAccessibleDescription(`Keeps out ${kept} of ${ft3(model.baselineRunoffM3)} ft³, for about ${cost}.`);
     expect(slider(/Rain garden/)).toHaveAttribute("aria-valuetext", expect.stringContaining("8%"));
 
     fireEvent.click(screen.getAllByRole("button", { name: "Print or save as PDF" })[0]);
@@ -88,7 +90,7 @@ describe("Create a field brief", () => {
     expect(brief).toHaveTextContent("Pre-feasibility screening only. Not a drainage design, flood prediction, code-compliance determination, or infiltration guarantee.");
     expect(brief).toHaveTextContent(/Parking counts disagree\. NYC DOT lists 82 spaces, with 4 accessible and 8 fast-charging \(checked December 11, 2026\)\. OpenStreetMap, which supplies the outline, lists 87 \(retrieved December 11, 2026\)/);
     expect(brief).toHaveTextContent("Schematic, not surveyed.");
-    for (const group of ["Model estimates", "Assumptions", "Hypothetical change"]) expect(within(brief).getByRole("rowheader", { name: group })).toBeInTheDocument();
+    for (const group of ["Model estimates each figure rounded on its own", "Assumptions", "Hypothetical change"]) expect(within(brief).getByRole("rowheader", { name: group })).toBeInTheDocument();
     expect(within(within(brief).getByRole("region", { name: "Check on site" })).getAllByRole("listitem")).toHaveLength(6);
   });
 
@@ -96,7 +98,7 @@ describe("Create a field brief", () => {
     open(query);
     expect(await screen.findByRole("alert")).toHaveTextContent("No brief for this scenario");
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
-    expect(document.querySelector(".field-page")!.textContent).not.toMatch(/m³,|kept out \d/);
+    expect(document.querySelector(".field-page")!.textContent).not.toMatch(/\d (ft³|m³)/);
     for (const b of screen.getAllByRole("button", { name: "Print or save as PDF" })) expect(b).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Reset to the reference options" }));
     expect(await sheet()).toBeInTheDocument();

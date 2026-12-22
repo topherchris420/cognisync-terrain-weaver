@@ -1,27 +1,31 @@
-import { Link, NavLink } from "react-router-dom";
-import { Layers, Map as MapIcon, LineChart, Github, Radio, Compass } from "lucide-react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { Map as MapIcon, LineChart, Github, Compass, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
 import { SITE } from "@/lib/site";
 import { NavOpticsControls } from "./tactical/NavOpticsControls";
 
 const links = [
-  { to: "/", label: "Map", icon: MapIcon, end: true },
-  { to: "/demos", label: "Demos", icon: Compass },
-  { to: "/dashboard", label: "Study index", icon: LineChart },
+  { to: "/brief", label: "Field brief", icon: FileText },
+  { to: "/demos", label: "Examples", icon: Compass },
+  { to: "/analyze", label: "Map studio", icon: MapIcon },
+  { to: "/dashboard", label: "Studies", icon: LineChart },
 ];
 
 // Routes are lazy-loaded (Analyze alone pulls ~800 kB of MapLibre), so start
 // fetching the chunk on hover/focus instead of after the click. Vite dedupes
 // these against the lazy() imports in App.tsx — same module, same chunk.
 const PREFETCH: Record<string, () => void> = {
-  "/": () => void import("@/pages/Analyze"),
+  "/brief": () => void import("@/pages/SiteBriefPage"),
+  "/analyze": () => void import("@/pages/Analyze"),
   "/tactical": () => void import("@/pages/Tactical"),
   "/dashboard": () => void import("@/pages/Dashboard"),
   "/demos": () => void import("@/pages/demos/DemosIndex"),
 };
 
 export function AppNav() {
+  // Display modes, the HUD and the command palette act on the studio's map only.
+  const inStudio = useLocation().pathname === "/analyze";
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-xl">
       {/* Keyboard users get a shortcut past the nav; invisible until focused. */}
@@ -39,21 +43,13 @@ export function AppNav() {
               Mannahatta
             </span>
           </Link>
-
-          <span className="hidden md:block h-5 w-px bg-border" />
-
-          <div className="hidden md:flex items-center gap-2">
-            <span className="signal-dot" aria-hidden />
-            <span className="hud-label">Counterfactual urban resilience</span>
-          </div>
         </div>
 
         <nav className="hidden md:flex items-center gap-0 border-x border-border">
-          {links.map(({ to, label, icon: Icon, end }) => (
+          {links.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
-              end={end}
               onPointerEnter={PREFETCH[to]}
               onFocus={PREFETCH[to]}
               className={({ isActive }) =>
@@ -72,7 +68,7 @@ export function AppNav() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <NavOpticsControls />
+          {inStudio && <NavOpticsControls />}
           <a
             href={SITE.repoUrl}
             target="_blank"
@@ -87,21 +83,19 @@ export function AppNav() {
 
       {/* Mobile nav */}
       <nav className="md:hidden border-t border-border flex">
-        {links.map(({ to, label, icon: Icon, end }) => (
+        {links.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
-            end={end}
             className={({ isActive }) =>
               cn(
-                "flex-1 flex items-center justify-center gap-1.5 border-r border-border py-2 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors last:border-r-0",
+                "flex-1 flex items-center justify-center whitespace-nowrap border-r border-border py-2 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors last:border-r-0",
                 isActive
                   ? "text-primary bg-primary/10"
                   : "text-muted-foreground hover:text-foreground"
               )
             }
           >
-            <Icon className="h-3.5 w-3.5" />
             {label}
           </NavLink>
         ))}

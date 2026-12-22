@@ -35,7 +35,7 @@ const NotFound = () => {
             <Button asChild className="atlas-primary h-11 gap-2 px-5">
               <Link to="/">
                 <ArrowLeft className="h-4 w-4" />
-                Back to the atlas
+                Back to the start
               </Link>
             </Button>
             <Button asChild variant="ghost" className="h-11 gap-1.5 px-4 text-muted-foreground hover:text-foreground">

@@ -1,36 +1,48 @@
 import { LotPlan } from "@/components/demos/LotPlan";
 import { formatUsd } from "@/lib/agri/format";
-import { SQ_FT_PER_M2 } from "@/lib/agri/gi";
 import {
+  briefQuery,
   describeTradeoff,
-  FLUSHING_PARKING_RECORD as record,
-  formatCubicFeet,
+  formatArea,
+  formatCubicMetres,
+  formatSquareMetres,
   formatStormDepth,
   formatVolume,
   keptOut,
   percent,
-  scenarioQuery,
   spacesByArea,
   unitCostPerSqFt,
   type FieldBrief,
+  type Statement,
 } from "@/lib/agri/parkingFieldBrief";
 import { SITE } from "@/lib/site";
 import "@/styles/parking-field-brief.css";
 
-const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const day = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 const BUILD = ((import.meta.env?.VITE_GIT_COMMIT as string | undefined) || "unrecorded").slice(0, 7);
+
+function Sentence({ parts }: { parts: Statement }) {
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (typeof part === "string") return part;
+        if (part.href) return <a key={i} href={part.href}>{part.text}</a>;
+        return part.strong ? <strong key={i}>{part.text}</strong> : part.text;
+      })}
+    </>
+  );
+}
 
 /**
  * The one-page brief. The sheet on screen is the sheet that prints: there is
  * no second rendering to fall out of step with it.
  */
 export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: FieldBrief; preparedOn?: Date }) {
-  const { site, storm, options, mappedSpaces } = brief;
-  const m3 = (v: number) => formatVolume(brief, v);
+  const { site, storm, options } = brief;
+  const ft3 = (v: number) => formatVolume(brief, v);
   const kept = options.map((o) => keptOut(brief, o));
-  const retrieved = day(new Date(`${brief.retrievedOn}T12:00:00`));
-  const reopen = `${SITE.appUrl}/demos/parking-lot/brief?${scenarioQuery(brief.scenario)}`;
+  const reopen = `${SITE.appUrl}${site.path}?${briefQuery(site, brief.scenario)}`;
+  const spaces = spacesByArea(brief, options[0].allocation.footprintShare);
   const spanCollapsed = kept.some((k) => k.span === null);
   return (
     <article className="field-sheet" aria-labelledby="field-sheet-title">
@@ -42,10 +54,10 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
         <dl>
           <dt>Site</dt>
           <dd>
-            <strong>{record.address}</strong>
+            <strong>{site.location}</strong>
           </dd>
           <dd>
-            {whole.format(site.areaM2)} m² ({whole.format(site.areaM2 * SQ_FT_PER_M2)} ft²) inside the OpenStreetMap outline.
+            {formatArea(site.areaM2)} ({formatSquareMetres(site.areaM2)}) {site.outlineBasis}.
           </dd>
         </dl>
         <dl>
@@ -69,7 +81,7 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
         <caption className="sr-only">The lot today and two retrofit options under the same storm</caption>
         <thead>
           <tr>
-            <td className="field-sheet-note">Schematic, not surveyed. Areas are to scale on the mapped outline; placement is illustrative.</td>
+            <td className="field-sheet-note">Schematic, not surveyed. Areas are to scale on the outline; placement is illustrative.</td>
             <th scope="col">
               <LotPlan ring={site.ring} label="Plan of the lot today, all asphalt." />
               Today
@@ -93,7 +105,7 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
             <td>None</td>
             {options.map((o) => (
               <td key={o.id}>
-                <b>{percent(o.allocation.footprintShare)}</b> <small>of the lot, {whole.format(o.footprintM2)} m²</small>
+                <b>{percent(o.allocation.footprintShare)}</b> <small>of the lot, {formatArea(o.footprintM2)}</small>
               </td>
             ))}
           </tr>
@@ -101,14 +113,14 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
         <tbody>
           <tr className="field-sheet-group">
             <th scope="rowgroup" colSpan={4}>
-              Model estimates
+              Model estimates <small>each figure rounded on its own</small>
             </th>
           </tr>
           <tr>
             <th scope="row">Runoff leaving the lot</th>
             {[brief.baseline, ...options.map((o) => o.central)].map((v, i) => (
               <td key={i}>
-                <b>{m3(v)} m³</b> <small>{formatCubicFeet(v)} ft³</small>
+                <b>{ft3(v)} ft³</b> <small>{formatCubicMetres(brief, v)} m³</small>
               </td>
             ))}
           </tr>
@@ -117,7 +129,7 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
             <td>Baseline</td>
             {options.map((o, i) => (
               <td key={o.id}>
-                <b>{m3(kept[i].central)} m³</b> <small>{percent(kept[i].share)} of today’s</small>
+                <b>{ft3(kept[i].central)} ft³</b> <small>{percent(kept[i].share)} of today’s</small>
               </td>
             ))}
           </tr>
@@ -125,7 +137,7 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
             <th scope="row">Kept out, storage range</th>
             <td>–</td>
             {options.map((o, i) => (
-              <td key={o.id}>{kept[i].span ? `${kept[i].span} m³` : "No change*"}</td>
+              <td key={o.id}>{kept[i].span ? `${kept[i].span} ft³` : "No change*"}</td>
             ))}
           </tr>
         </tbody>
@@ -167,7 +179,7 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
             <th scope="row">Parking area given up</th>
             <td>None</td>
             {options.map((o) => (
-              <td key={o.id}>{o.id === "edges" ? `About ${spacesByArea(brief, o.allocation.footprintShare)} spaces by area` : "Assumed none; unverified"}</td>
+              <td key={o.id}>{o.id === "permeable" ? "Assumed none; unverified" : spaces ? `About ${spaces} by area` : `${formatArea(o.footprintM2)}; no count supplied`}</td>
             ))}
           </tr>
         </tbody>
@@ -192,21 +204,14 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
         <section aria-labelledby="field-sheet-observed">
           <h3 id="field-sheet-observed">Observed or published</h3>
           <ul>
-            <li>
-              <strong>{mappedSpaces === null ? "One parking count." : mappedSpaces === record.total ? "Parking counts match." : "Parking counts disagree."}</strong> <a href={record.dotUrl}>NYC DOT</a> lists {record.total} spaces, with {record.accessible} accessible and {record.fastCharging} fast-charging (checked {record.checked}).{" "}
-              {mappedSpaces === null ? (
-                <>
-                  <a href={record.osmUrl}>OpenStreetMap</a> has no usable count to compare; its outline was retrieved {retrieved}.
-                </>
-              ) : (
-                <>
-                  <a href={record.osmUrl}>OpenStreetMap</a>, which supplies the outline, lists {mappedSpaces} (retrieved {retrieved}).
-                </>
-              )}
-            </li>
-            {storm.basis === "gauge" && (
+            {site.records.map((parts, i) => (
+              <li key={i}>
+                <Sentence parts={parts} />
+              </li>
+            ))}
+            {storm.basis === "gauge" && site.rain && (
               <li>
-                Rain: <a href="https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00094728&startDate=2015-01-01&endDate=2024-12-31&dataTypes=PRCP&format=json&units=metric">NOAA gauge USW00094728</a>, Central Park, about 11 km away, retrieved {retrieved}.
+                <Sentence parts={site.rain.statement} />
               </li>
             )}
             <li>Unit costs: published U.S. ranges, not local bids.</li>
@@ -215,7 +220,7 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
         <section aria-labelledby="field-sheet-unknown">
           <h3 id="field-sheet-unknown">Assumed or unknown</h3>
           <ul>
-            <li>The whole outline is treated as asphalt (TR-55 CN 98).</li>
+            <li>The whole outline is treated as asphalt (TR-55 CN 98). Runoff and cost scale with its area.</li>
             <li>Storage starts empty and runoff reaches it freely.</li>
             <li>Unknown: soil and infiltration, grades, inlets and where they discharge, utilities, and the current stall layout.</li>
             <li>Ranges cover storage and unit cost only, not rain or soil.</li>
@@ -245,7 +250,14 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
             <strong>Soil:</strong> flag feasible places for infiltration tests.
           </li>
         </ul>
-        <p className="field-sheet-lines">Notes</p>
+        <div className="field-sheet-lines">
+          <p>Notes</p>
+          <div aria-hidden="true">
+            {Array.from({ length: 16 }, (_, i) => (
+              <i key={i} />
+            ))}
+          </div>
+        </div>
       </section>
 
       <footer>
@@ -253,7 +265,7 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
           Prepared {day(preparedOn)}. Reopen this scenario: <a href={reopen}>{reopen.replace("https://", "")}</a>
         </p>
         <p>
-          Site data {brief.retrievedOn}, {brief.contentHash}. Build {BUILD}. Outline © OpenStreetMap contributors.
+          Site data {brief.retrievedOn}, {site.contentHash}. Build {BUILD}. {site.credit}
         </p>
       </footer>
     </article>

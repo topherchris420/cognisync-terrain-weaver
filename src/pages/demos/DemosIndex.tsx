@@ -95,7 +95,8 @@ const DemosIndex = () => {
         <section className="demo-index-foot">
           <h2>Using your own place</h2>
           <p>
-            The <Link to="/">map workstation</Link> runs the urban analysis anywhere: search a place or draw an area, read today’s absorption, test interventions and export a report. Agricultural analysis of your own
+            For a parking lot in the United States, <Link to="/brief">outline it and make a field brief</Link>. For a neighbourhood anywhere, the <Link to="/analyze">map studio</Link> reads today’s absorption, tests
+            interventions and exports a report. Agricultural analysis of your own
             fields is not built yet; the vineyard demonstration shows what it would involve.
           </p>
         </section>

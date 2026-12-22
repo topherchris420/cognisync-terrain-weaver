@@ -25,7 +25,7 @@ export default function TacticalPage() {
         </p>
         <Link
           className="inline-flex min-h-11 items-center border border-primary px-5 text-primary"
-          to="/"
+          to="/analyze"
         >
           Open the resilience workstation
         </Link>

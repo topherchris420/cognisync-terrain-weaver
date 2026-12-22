@@ -222,7 +222,7 @@ export default function Dashboard() {
             </p>
           </div>
           <Button asChild className="atlas-primary h-11 gap-2 px-5">
-            <Link to="/">
+            <Link to="/analyze">
               Analyze a place
               <ArrowRight className="h-4 w-4" />
             </Link>
@@ -392,7 +392,7 @@ export default function Dashboard() {
             <h2>No analyses yet</h2>
             <p>Be the first to scan a site and populate the public feed.</p>
             <Button asChild className="atlas-primary mt-5">
-              <Link to="/">Run first analysis</Link>
+              <Link to="/analyze">Run first analysis</Link>
             </Button>
           </div>
         )}

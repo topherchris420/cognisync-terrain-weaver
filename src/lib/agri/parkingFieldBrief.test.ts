@@ -5,6 +5,9 @@ import { longTermCapture, retrofitCost, stormCapture } from "./gi";
 import {
   buildFieldBrief,
   describeTradeoff,
+  flushingSite,
+  formatArea,
+  formatCubicMetres,
   formatVolume,
   keptOut,
   PARKING_FIELD_OPTIONS,
@@ -131,9 +134,9 @@ describe("missing and invalid inputs", () => {
     for (const capacity of [undefined, "", "many", "0"]) {
       const fixture = load();
       Object.assign(fixture.data.site.osmTags, { capacity });
-      expect(ready({}, fixture).mappedSpaces).toBeNull();
+      expect(ready({}, fixture).site.counts).toEqual([82]);
     }
-    expect(ready().mappedSpaces).toBe(87);
+    expect(ready().site.counts).toEqual([82, 87]);
   });
 });
 
@@ -151,34 +154,43 @@ describe("shared links", () => {
 describe("what the brief says", () => {
   it("rounds volumes one way, and never rounds a remainder down to nothing", () => {
     const brief = ready();
-    expect(formatVolume(brief, brief.baseline)).toBe("53");
-    expect(brief.options.map((o) => [formatVolume(brief, o.central), formatVolume(brief, keptOut(brief, o).central)])).toEqual([
-      ["18", "35"],
-      ["13", "40"],
+    expect([formatVolume(brief, brief.baseline), formatCubicMetres(brief, brief.baseline)]).toEqual(["1,880", "53"]);
+    expect(brief.options.map((o) => [formatVolume(brief, o.central), formatVolume(brief, keptOut(brief, o).central), formatCubicMetres(brief, o.central)])).toEqual([
+      ["640", "1,240", "18"],
+      ["470", "1,410", "13"],
     ]);
-    expect(formatVolume(brief, 0.3)).toBe("under 1");
-    expect(formatVolume(brief, 0)).toBe("0");
-    expect(formatVolume(ready({ stormId: "typical" }), 2.93)).toBe("2.9");
+    expect([formatVolume(brief, 0.1), formatCubicMetres(brief, 0.3)]).toEqual(["under 10", "under 1"]);
+    expect([formatVolume(brief, 0), formatCubicMetres(brief, 0)]).toEqual(["0", "0"]);
+    const small = ready({ stormId: "typical" });
+    expect([formatVolume(small, 2.93), formatCubicMetres(small, 2.93)]).toEqual(["103", "2.9"]);
+    expect(formatArea(2652)).toBe("28,500 ft²");
   });
   it("reports no storage spread as such, and a spread where one exists", () => {
     const span = (stormId: string) => ready({ stormId }).options.map((o) => keptOut(ready({ stormId }), o).span);
     expect(span("inch")).toEqual([null, null]);
-    expect(span("heavy")).toEqual(["37–58", "59–66"]);
+    const { site, storm } = ready({ stormId: "heavy" });
+    const kept = (i: number, storage: "low" | "high") => {
+      const r = stormCapture(site.areaM2, storm.mm, [PARKING_FIELD_OPTIONS[i].allocation], storage);
+      return (Math.round(((r.baselineRunoffM3 - r.retrofitRunoffM3) * 35.3147) / 10) * 10).toLocaleString("en-US");
+    };
+    expect(span("heavy")).toEqual([0, 1].map((i) => `${kept(i, "low")}–${kept(i, "high")}`));
   });
   it("warns when the model treats the whole lot, and when the method is weak", () => {
     expect(ready({ edgesPct: 12 }).cautions.join(" ")).toMatch(/whole lot to the rain garden\. Real grades/);
-    expect(ready({ stormId: "typical" }).cautions.join(" ")).toMatch(/less accurate below 12\.7 mm/);
+    expect(ready({ stormId: "typical" }).cautions.join(" ")).toMatch(/less accurate below 0\.50 in/);
   });
   it("states the tradeoff without choosing", () => {
-    expect(describeTradeoff(ready()).join(" ")).toMatch(/Permeable paving keeps out more runoff in this storm \(40 against 35 m³\).*under these assumptions only/);
+    expect(describeTradeoff(ready()).join(" ")).toMatch(/Permeable paving keeps out more runoff in this storm \(1,410 against 1,240 ft³\).*under these assumptions only/);
     expect(describeTradeoff(ready({ edgesPct: 9 })).join(" ")).toMatch(/The rain garden keeps out more/);
-    expect(describeTradeoff(ready({ edgesPct: 12, permeablePct: 45 })).join(" ")).toMatch(/Both options keep out about 53 m³/);
+    expect(describeTradeoff(ready({ edgesPct: 12, permeablePct: 45 })).join(" ")).toMatch(/Both options keep out about 1,880 ft³/);
     expect(describeTradeoff(ready({ stormId: "max" })).join(" ")).toMatch(/storage ranges overlap/);
   });
   it("carries both parking counts into the area estimate", () => {
     const brief = ready();
-    expect(spacesByArea(brief, 0.06)).toBe("5");
-    expect(spacesByArea(brief, 0.15)).toBe("12–13");
+    expect(spacesByArea(brief, 0.06)).toBe("5 spaces");
+    expect(spacesByArea(brief, 0.15)).toBe("12–13 spaces");
+    expect(spacesByArea({ site: { ...flushingSite(load()), counts: [10] } }, 0.06)).toBe("1 space");
+    expect(spacesByArea({ site: { ...flushingSite(load()), counts: [] } }, 0.06)).toBeNull();
   });
   it("prints the published unit costs", () => {
     expect(ready().options.map(unitCostPerSqFt)).toEqual(["$18/ft² ($10–40)", "$18.25/ft² ($5.32–57.35)"]);
