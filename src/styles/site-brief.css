@@ -26,6 +26,8 @@
 .outline-state button { min-height: 44px; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 .outline-state button:disabled { color: var(--ink-3); text-decoration: none; }
 .outline-panel .outline-privacy { font-size: 13px; }
+.outline-privacy a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.outline-privacy a:hover { text-decoration-color: var(--stripe); }
 .outline-broken { padding: 12px 26px; border-bottom: 1px dashed var(--ochre); font-size: 14.5px; }
 
 .outline-map { position: relative; min-height: 0; background: var(--plate-deep); }

@@ -39,6 +39,10 @@ at least one additional concrete site check, and do not infer that the model
 guarantees a viable layout. Treat this as formative feedback, not statistical
 validation or a claim of practitioner adoption. No interviews have been run.
 
+People who find the site on their own can use **Send feedback**, in the footer and
+beside the map while they outline. It opens a public GitHub issue with a few short
+questions, needs a GitHub account and asks them to leave out client and site details. It carries nothing from the page.
+
 ## Follow-ups, not built
 
 1. **Design storms looked up.** A firm can type its own depth and source. Reading
