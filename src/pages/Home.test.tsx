@@ -35,6 +35,15 @@ describe("front page", () => {
     expect(screen.getByTestId("where")).toHaveTextContent("/brief?find=12+Main+St%2C+Kingston+NY");
   });
 
+  it("keeps the survey art decorative and provides a direct path to the lot", async () => {
+    open();
+    const jump = await screen.findByRole("link", { name: "See the Queens lot" });
+    expect(jump).toHaveAttribute("href", "#story-outline");
+    expect(document.getElementById("story-outline")).toHaveTextContent("Outline the pavement");
+    expect(document.querySelector(".story-survey")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("button", { name: "Find the lot" })).toBeEnabled();
+  });
+
   it("shows the brief’s own numbers, live, and opens that scenario", async () => {
     open();
     fireEvent.change(await screen.findByRole("slider"), { target: { value: "9" } });

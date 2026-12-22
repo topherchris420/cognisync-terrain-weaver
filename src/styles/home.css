@@ -166,3 +166,91 @@
   .home *, .home *::before, .home *::after { transition: none !important; animation: none !important; }
 }
 @media print { .story-photo { position: static; } }
+
+/* A survey plate resolves into the existing Queens aerial as the first screen leaves.
+ * Only this decorative layer animates with scroll. The brief's content, keyboard focus
+ * and ordinary scrolling do not depend on the animation or browser support for timelines. */
+.story-survey {
+  position: absolute;
+  inset: 0 0 0 40%;
+  pointer-events: none;
+  color: #b6d6de;
+  background: linear-gradient(135deg, rgb(7 16 20 / .95), rgb(6 13 17 / .88));
+  mask-image: linear-gradient(90deg, transparent, #000 29%);
+  opacity: 1;
+  clip-path: inset(0);
+  transition: clip-path 1100ms cubic-bezier(.3,0,.1,1), opacity 850ms ease;
+}
+.story-survey svg { display: block; width: 100%; height: 100%; }
+.story-survey-contours { opacity: .58; }
+.story-survey-label {
+  position: absolute;
+  inset: 24px 24px auto auto;
+  padding: 8px 10px;
+  background: #101b20;
+  border: 1px solid #5e7981;
+  color: #d2e6ea;
+  font: 11px/1.5 ui-monospace, monospace;
+  letter-spacing: .12em;
+}
+.story:not([data-stage="0"]) .story-survey {
+  opacity: 0;
+  clip-path: inset(0 0 0 80%);
+}
+.story-step--first { position: relative; }
+.story-scroll {
+  position: absolute;
+  bottom: 28px;
+  left: var(--edge);
+  pointer-events: auto;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: #000;
+  color: #fff;
+  font: 12px/1.2 ui-monospace, monospace;
+  letter-spacing: .08em;
+  padding: 0 10px;
+}
+.story-scroll span { color: var(--stripe); font-size: 19px; }
+#story-outline { scroll-margin-top: calc(var(--nav-h) + 24px); }
+
+@keyframes survey-to-aerial {
+  from { clip-path: inset(0); opacity: 1; }
+  50% { opacity: .86; }
+  to { clip-path: inset(0 0 0 82%); opacity: 0; }
+}
+@supports (view-timeline-name: --survey-exit) and (timeline-scope: --survey-exit) and (animation-range: exit 0% exit 100%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .story { timeline-scope: --survey-exit; }
+    .story-step--first { view-timeline-name: --survey-exit; }
+    .story .story-survey {
+      transition: none;
+      animation: survey-to-aerial 1ms linear both;
+      animation-timeline: --survey-exit;
+      animation-range: exit 0% exit 82%;
+    }
+  }
+}
+@media (max-width: 860px) {
+  .story-survey {
+    inset: 47% 0 0;
+    mask-image: linear-gradient(180deg, transparent, #000 34%);
+  }
+  .story-survey-label { inset: auto 12px 38px auto; }
+  .story:not([data-stage="0"]) .story-survey { clip-path: inset(75% 0 0); }
+  .story-step--first { display: block; }
+  .story-step--first > div { padding-bottom: 8px; }
+  .story-scroll { position: static; margin-inline: var(--edge); }
+}
+@media (max-height: 660px) {
+  .story-step--first { flex-wrap: wrap; align-content: center; gap: 14px; }
+  .story-scroll { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-survey { display: none; }
+}
+@media print {
+  .story-survey, .story-scroll { display: none; }
+}
