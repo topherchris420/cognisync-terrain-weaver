@@ -1,0 +1,46 @@
+/*
+ * What every page shares: the bar at the top and the footer.
+ *
+ * Asphalt and paper: black for the site, white for anything that ends up on a
+ * page. Yellow is the parking stripe, for what you mark and what you press.
+ * Blue is water and nothing else. Purple is a proposed change, as on the plans.
+ */
+:root { --nav-h: 64px; }
+
+.site-nav { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 28px; height: var(--nav-h); padding: 0 28px; border-bottom: 1px solid #2e3133; background: #000; color: #f6f8f8; font-size: 16px; }
+.site-nav a:focus-visible { outline: 2px solid #ffc814; outline-offset: 3px; }
+.site-skip { position: absolute; left: 16px; top: -100px; z-index: 50; padding: 10px 16px; background: #ffc814; color: #000; font-weight: 600; }
+.site-skip:focus { top: 12px; }
+.site-name { display: flex; align-items: center; gap: 12px; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+.site-nav nav { display: flex; height: 100%; margin-left: auto; }
+.site-nav nav a { position: relative; display: flex; align-items: center; padding: 0 16px; color: #b4babd; transition: color 120ms; }
+.site-nav nav a:hover, .site-nav nav a[aria-current] { color: #fff; }
+.site-nav nav a[aria-current]::after { content: ""; position: absolute; inset: auto 16px -1px; height: 3px; background: #ffc814; }
+.site-nav-end { display: flex; align-items: center; gap: 16px; }
+.site-start { display: flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 2px; background: #ffc814; color: #000; font-weight: 600; white-space: nowrap; transition: background 120ms; }
+.site-start:hover { background: #fff; }
+/* Already there: the button stops asking. */
+.site-start[aria-current] { background: none; box-shadow: inset 0 0 0 1px #5b6063; color: #f6f8f8; }
+
+.site-foot { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px 64px; padding: 88px max(28px, calc((100vw - 1380px) / 2)) 40px; border-top: 1px solid #2e3133; background: #000; color: #f6f8f8; }
+.site-foot-line { max-width: 11em; font-size: clamp(28px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+.site-foot nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.site-foot nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; text-decoration: underline; text-decoration-color: #5b6063; text-decoration-thickness: 1px; text-underline-offset: 6px; transition: text-decoration-color 120ms; }
+.site-foot nav a:hover { text-decoration-color: #ffc814; }
+.site-foot a:focus-visible { outline: 2px solid #ffc814; outline-offset: 3px; }
+.site-foot-limits { grid-column: 1 / -1; max-width: 76ch; padding-top: 24px; font-size: 14.5px; line-height: 1.6; color: #b4babd; }
+
+@media (max-width: 860px) {
+  :root { --nav-h: 104px; }
+  .site-nav { flex-wrap: wrap; gap: 0; padding: 0 16px; }
+  .site-name { height: 60px; font-size: 20px; }
+  .site-nav-end { margin-left: auto; height: 60px; }
+  /* The studio's own controls take the button's place; its action is on the map. */
+  .site-nav-end:has(.nav-optics-controls) .site-start { display: none; }
+  .site-nav nav { order: 3; flex: 1 0 calc(100% + 32px); justify-content: space-between; height: 43px; margin: 0 -16px; padding: 0 4px; border-top: 1px solid #2e3133; font-size: 15px; }
+  .site-nav nav a { padding: 0 12px; }
+  .site-nav nav a[aria-current]::after { inset-inline: 12px; }
+  .site-foot { grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 56px 18px 32px; }
+  .site-foot nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
+}
+@media print { .site-nav, .site-foot { display: none !important; } }

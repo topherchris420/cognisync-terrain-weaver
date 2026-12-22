@@ -1,69 +1,200 @@
-.parking-field-brief {
-  margin: 0 0 36px;
-  padding: clamp(16px, 3vw, 28px);
-  border: 1px solid var(--rule-strong);
-  border-radius: 6px;
-  background: var(--plate);
-  color: var(--ink);
-  font-size: 14px;
-  line-height: 1.55;
-  scroll-margin-top: 24px;
+/*
+ * The Flushing field brief: controls beside a sheet of paper. The sheet is the
+ * printed page, so it is ink on white in both places and never leans on colour
+ * alone: practices differ by pattern, evidence by heading.
+ */
+.field-page { max-width: 1436px; margin: 0 auto; padding: 28px 28px 96px; }
+.field-page-head { max-width: 40rem; margin-bottom: 32px; }
+.field-page-head h1 { margin: 10px 0 12px; font: 400 clamp(30px, 3.6vw, 44px)/1.12 Overpass, system-ui, sans-serif; letter-spacing: -0.025em; }
+.field-page-head p { font-size: 16px; line-height: 1.6; color: var(--ink-2); }
+.field-page-body { display: grid; grid-template-columns: minmax(320px, 430px) minmax(0, 816px); gap: 44px; justify-content: space-between; align-items: start; }
+.field-page-body > * { min-width: 0; }
+.field-controls { position: sticky; top: 64px; }
+.field-controls h2 { font: 400 22px/1.2 Overpass, system-ui, sans-serif; }
+.field-controls > p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+.field-controls .demo-slider { margin-top: 20px; }
+.field-controls .demo-slider output { font-size: 15px; font-weight: 600; }
+.field-controls .demo-hint { color: var(--ink-2) !important; font-size: 13px !important; }
+.field-controls .demo-choice { margin-top: 24px; }
+.field-controls .demo-choice > div { display: grid; grid-template-columns: 1fr 1fr; }
+.field-controls .demo-choice label:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.field-controls .demo-choice-detail { color: var(--ink-2); }
+.field-own, .field-costs { margin-top: 14px; }
+.field-costs { border-top: 1px solid var(--rule); padding-top: 4px; }
+.field-costs summary { display: flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--ink); cursor: pointer; }
+.field-costs summary::before { content: "+"; width: 1.1em; font-size: 17px; }
+.field-costs[open] summary::before { content: "–"; }
+.field-costs summary:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
+.field-typed { margin-bottom: 14px; }
+.field-typed label { display: block; margin-bottom: 6px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.field-typed div { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); }
+.field-typed input { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: 2px; background: var(--plate-deep); color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
+.field-typed div input { width: 7.5rem; }
+.field-typed input[aria-invalid="true"] { border-color: var(--ochre); }
+.field-typed input:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
+.field-typed p { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.field-typed a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.field-views { margin-bottom: 14px; }
+.field-views .demo-choice { margin-top: 0; }
+.field-views .demo-choice legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.field-views .demo-choice-label { font-size: 14.5px; }
+.field-reset { min-height: 44px; margin-top: 10px; font-size: 13.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.field-reset:focus-visible { outline: 2px solid var(--water); outline-offset: 3px; }
+.field-print { margin-top: 22px; }
+.field-print .demo-button { width: 100%; }
+.field-copy { width: 100%; min-height: 44px; margin-top: 6px; font-size: 14px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.field-copy:disabled { color: var(--ink-3); text-decoration: none; }
+.field-copy:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
+.field-page-head p a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.field-print p { margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+.field-print--end { display: none; }
+.field-page-sheet .demo-sources { margin-top: 28px; }
+.field-withheld { padding: 28px; border: 1px dashed var(--ochre); border-radius: 2px; }
+.field-withheld h2 { font: 400 24px/1.2 Overpass, system-ui, sans-serif; }
+.field-withheld :is(p, li) { margin-top: 8px; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+.field-withheld ul { padding-left: 18px; list-style: disc; }
+
+/* ------------------------------------------------------------ the sheet */
+.field-sheet {
+  --paper-ink: #16201c;
+  --paper-ink-2: #3d4a45;
+  --paper-rule: #9aa5a0;
+  --paper-revision: #6b2fa0;
+  padding: 40px 44px; border-radius: 2px; background: #fff; color: var(--paper-ink);
+  font-size: 12.5px; line-height: 1.45; font-variant-numeric: tabular-nums;
 }
-.parking-field-brief :is(h2, h3, th, strong) { color: var(--ink); }
-.parking-field-brief h2 { font: 400 28px/1.15 Lora, Georgia, serif; margin-block: 4px; }
-.parking-field-brief h3 { font-size: 15px; font-weight: 650; margin-bottom: 5px; }
-.parking-field-brief p, .parking-field-brief li { color: var(--ink-2); }
-.parking-field-brief a, .field-brief-jump { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
-.parking-field-brief :is(section, footer, .field-brief-context) { margin-top: 16px; }
-.field-brief-context p + p { margin-top: 6px; }
-.field-brief-kicker { font-size: 12px; }
-.parking-field-brief table { width: 100%; margin: 8px 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.parking-field-brief caption { text-align: left; font-size: 12px; }
-.parking-field-brief :is(td, th) { padding: 6px 4px; border-bottom: 1px solid var(--rule-strong); text-align: left; }
-.parking-field-brief td { white-space: nowrap; }
-.parking-field-brief th small { display: block; font-weight: 400; color: var(--ink-2); }
-.parking-field-brief ul { padding-left: 18px; list-style: square; }
-.parking-field-brief .field-brief-print {
-  min-height: 44px;
-  margin-top: 8px;
-  padding-inline: 12px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 4px;
-  font-weight: 600;
+.field-sheet a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.field-sheet a:focus-visible { outline: 2px solid #0b6d88; outline-offset: 2px; }
+.field-sheet h3 { margin-bottom: 3px; font-size: 13px; font-weight: 700; }
+.field-sheet small { font-size: 0.95em; font-weight: 400; color: var(--paper-ink-2); }
+.field-sheet-head { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px 28px; }
+.field-sheet-head > div { grid-column: 1 / -1; }
+.field-sheet-head h2 { font: 400 27px/1.15 Overpass, system-ui, sans-serif; letter-spacing: -0.015em; }
+.field-sheet-head p, .field-sheet-head dt, .field-sheet-head dd + dd { color: var(--paper-ink-2); }
+.field-sheet-head dd strong { font-size: 1.12em; }
+.field-sheet-boundary { margin-top: 12px; padding: 7px 10px; border: 1.5px solid var(--paper-ink); }
+
+.lot-plan { display: block; width: 100%; max-height: 210px; margin-bottom: 4px; height: auto; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.lot-plan-asphalt { fill: #d9dedb; }
+.lot-plan-outline { fill: none; stroke: #16201c; stroke-linejoin: round; }
+.lot-plan-garden { fill: #6b2fa0; }
+.lot-plan-paving { fill: #fff; }
+.lot-plan-hatch { stroke: #6b2fa0; }
+.lot-plan-band { stroke: #6b2fa0; }
+.lot-plan-fall path { fill: none; stroke: #16201c; }
+.lot-plan-fall text { fill: #16201c; font-weight: 600; }
+.lot-plan-key path { fill: none; stroke: #3d4a45; }
+.lot-plan-key text { fill: #3d4a45; }
+.field-sheet-note { margin-top: 6px; font-size: 0.94em; color: var(--paper-ink-2); }
+
+.field-sheet table { width: 100%; margin-top: 14px; border-collapse: collapse; table-layout: fixed; }
+.field-sheet :is(th, td) { padding: 3px 8px 3px 0; border-bottom: 1px solid #d3dad6; text-align: left; vertical-align: top; font-weight: 400; }
+.field-sheet thead :is(th, td) { border-bottom: 1.5px solid var(--paper-ink); font-weight: 700; }
+.field-sheet thead th { font-size: 1.12em; }
+.field-sheet thead td { width: 21%; padding-right: 18px; font-weight: 400; vertical-align: bottom; }
+.field-sheet td b { font-weight: 700; }
+.field-sheet .field-sheet-group th { padding-top: 6px; border-bottom-color: var(--paper-rule); font-weight: 700; }
+.field-sheet-tradeoff { margin-top: 12px; }
+.field-sheet-tradeoff p + p { margin-top: 3px; }
+.field-sheet-columns { display: grid; grid-template-columns: 1.4fr 1fr; gap: 26px; margin-top: 12px; }
+.field-sheet-columns li { margin-top: 2px; padding-left: 10px; text-indent: -10px; }
+.field-sheet-columns li::before { content: "– "; }
+.field-sheet-checks { margin-top: 12px; }
+.field-sheet-checks ul { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 26px; }
+.field-sheet-checks li { position: relative; padding-left: 18px; }
+.field-sheet-checks li::before { content: ""; position: absolute; left: 0; top: 0.22em; width: 10px; height: 10px; border: 1.2px solid var(--paper-ink); }
+/* Label and lines are one item in a wrapping column behind a sliver. Where the box is too short for both they wrap out of
+   sight, so a crowded page drops its notes whole instead of printing part of a line. */
+.field-sheet-lines { display: flex; flex-flow: column wrap; height: 60px; margin-top: 8px; overflow: hidden; }
+.field-sheet-lines::before { content: ""; width: 100%; height: 1px; }
+.field-sheet-lines > div { position: relative; flex: 1 0 40px; width: 100%; }
+.field-sheet-lines div div { position: absolute; inset: 0 0 auto; }
+.field-sheet-lines i { display: block; height: 28px; border-bottom: 1px solid var(--paper-rule); }
+.field-sheet footer { margin-top: 10px; font-size: 0.9em; color: var(--paper-ink-2); overflow-wrap: anywhere; }
+
+/* ------------------------------------------- the aerial to mark up */
+.markup-head { display: grid; grid-template-columns: 1fr 2.6in; gap: 28px; align-items: end; }
+.markup-sheet h2, .math-sheet h2 { font: 400 24px/1.2 Overpass, system-ui, sans-serif; letter-spacing: -0.015em; }
+.markup-head p, .math-sheet > p:first-child { color: var(--paper-ink-2); }
+.markup-sheet dl div { display: flex; gap: 8px; align-items: end; min-height: 22px; border-bottom: 1px solid var(--paper-rule); }
+.markup-sheet dt { font-size: 0.92em; color: var(--paper-ink-2); }
+.markup-drawing { display: block; width: 100%; height: auto; margin-top: 12px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.markup-blank { fill: #eceeed; }
+.markup-frame { fill: none; stroke: #16201c; }
+.markup-outline, .markup-outline-case { fill: none; stroke-linejoin: round; }
+.markup-outline { stroke: #fff; }
+.markup-outline-case { stroke: #16201c; }
+.markup-fall path { fill: none; stroke: #fff; stroke-width: 2.2; }
+.markup-fall path[data-layer="case"] { stroke: #16201c; stroke-width: 5; }
+.markup-drawing :is(.markup-fall, .markup-corner) text { fill: #fff; stroke: #16201c; paint-order: stroke; stroke-linejoin: round; font-weight: 600; }
+.markup-corner circle { fill: #fff; stroke: #16201c; }
+.markup-scale path { fill: none; stroke: #16201c; }
+.markup-scale text { fill: #16201c; }
+.markup-missing { margin-top: 6px; font-weight: 600; }
+.markup-key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin-top: 8px; }
+.markup-key li { display: flex; align-items: center; gap: 6px; }
+.markup-key svg { width: 15px; height: 15px; flex-shrink: 0; }
+.markup-key path { fill: none; stroke: #16201c; stroke-width: 1.3; }
+
+/* ------------------------------------------------------- the math */
+.math-sheet table { table-layout: auto; }
+.math-sheet thead th { white-space: nowrap; font-size: 1em; }
+.math-sheet :is(td, th) { padding-right: 16px; }
+.math-sheet td:last-child { color: var(--paper-ink-2); }
+
+@media screen and (max-width: 1100px) {
+  .field-page-body { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .field-controls { position: static; max-width: 560px; }
+  .field-print--end { display: block; max-width: 560px; }
 }
-.field-brief-print:hover { background: var(--ground); }
-.field-brief-print:focus-visible, .field-brief-jump:focus-visible, .parking-field-brief:focus-visible {
-  outline: 2px solid var(--water);
-  outline-offset: 3px;
+@media screen and (max-width: 640px) {
+  .field-page { padding: 16px 18px 72px; }
+  .field-sheet { margin-inline: -8px; padding: 20px 16px; font-size: 13.5px; }
+  .field-sheet-head h2 { font-size: 24px; }
+  .field-sheet-head, .field-sheet-columns, .field-sheet-checks ul { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .field-sheet-checks ul { gap: 6px; }
+  .field-sheet :is(th, td) { padding-right: 6px; overflow-wrap: break-word; }
+  .field-sheet td small { display: block; }
+  /* Row headings take their own line so three columns of numbers stay readable. */
+  .field-sheet tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .field-sheet tbody tr { padding: 5px 0; border-bottom: 1px solid #d3dad6; }
+  .field-sheet tbody :is(th, td) { border-bottom: 0; padding-block: 1px; }
+  .field-sheet tbody th { grid-column: 1 / -1; color: var(--paper-ink-2); }
+  .field-sheet .field-sheet-group th { color: var(--paper-ink); }
+  .field-sheet thead td { grid-column: 1 / -1; order: 1; width: auto; margin-top: 4px; border: 0; }
+  .markup-head { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .field-sheet.math-sheet tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .math-sheet :is(thead th:first-child, thead th:last-child) { display: none; }
+  .math-sheet td:last-child { grid-column: 1 / -1; }
+  .field-sheet.math-sheet td small { display: inline; }
 }
-.field-brief-jump { display: inline-flex; align-items: center; min-height: 44px; }
-.parking-field-brief .field-brief-notes { display: none; }
 
 @media print {
-  @page field-brief-page { margin: 14mm; }
-  body:has(.parking-field-brief) { page: field-brief-page; }
-  body:has(.parking-field-brief) :is(.atlas-app > :not(.demo-case), .demo-case-head, .demo-plate-col, .demo-book > :not(.parking-field-brief), .field-brief-print) {
-    display: none !important;
-  }
-  body:has(.parking-field-brief) :is(.atlas-app, .demo-case, .demo-case-body, .demo-book) {
-    display: block;
-    width: auto;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    background: white;
-  }
-  .parking-field-brief {
-    --ink: #17221e;
-    --ink-2: #23342c;
-    --rule-strong: #87938c;
-    padding: 0;
-    margin: 0;
-    border: 0;
-    background: white;
-    font-size: 10pt;
-    line-height: 1.45;
-  }
-  .parking-field-brief :is(section, table, .field-brief-context) { break-inside: avoid; }
-  .parking-field-brief .field-brief-notes { display: block; margin-top: 10px; }
+  @page field-brief-page { size: letter; margin: 8mm 13mm; }
+  body:has(.field-page) { page: field-brief-page; }
+  body:has(.field-page), body:has(.field-page) :is(#root, .atlas-app) { background: #fff; }
+  body:has(.field-page) :is(.atlas-app > :not(.field-page), .field-page-head, .field-controls, .field-views, .field-print, .demo-sources) { display: none !important; }
+  body:has(.field-page) :is(.atlas-app, .field-page, .field-page-body, .field-page-sheet) { display: block; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; }
+  /* Notes take whatever the page has left. Letter less the margins is 263 mm. */
+  .field-sheet { display: flex; flex-direction: column; min-height: 262mm; padding: 0; font-size: 8.4pt; line-height: 1.3; break-inside: avoid; }
+  .field-sheet-checks { display: flex; flex: 1; flex-direction: column; }
+  .field-sheet-head h2 { font-size: 17pt; }
+  .field-sheet h3 { margin-bottom: 1px; font-size: 9.2pt; }
+  .field-sheet tbody :is(th, td) { padding-block: 1.5px; }
+  .field-sheet :is(.field-sheet-boundary, .field-sheet-tradeoff, .field-sheet-columns, .field-sheet-checks, table) { margin-top: 7px; }
+  .field-sheet-caution, .field-sheet-caution + .field-sheet-caution { display: inline; }
+  .field-sheet-boundary { padding: 4px 8px; }
+  .field-sheet .lot-plan { width: 82%; max-height: 29mm; }
+  .field-sheet-columns li { margin-top: 1px; }
+  .field-sheet-lines { flex: 1; height: auto; min-height: 0; contain: size; }
+  .field-sheet-lines i { height: 24px; }
+  /* The drawing is exactly 7.4 in wide on paper, which is what makes its scale true. */
+  .markup-sheet { display: block; width: 7.4in; min-height: 0; }
+  .markup-sheet h2 { font-size: 16pt; }
+  .markup-sheet .field-sheet-boundary { margin-top: 6px; }
+  .markup-sheet .markup-drawing { width: 7.4in; height: 8.15in; margin-top: 8px; }
+  .markup-sheet .markup-key { margin-top: 4px; }
+  .markup-sheet footer { margin-top: 5px; font-size: 7.4pt; }
+  .math-sheet { display: block; min-height: 0; }
+  .field-withheld, .field-withheld :is(h2, p, li) { color: #000; }
 }

@@ -54,6 +54,115 @@ fixture from them, and a test fails if the committed copy drifts.
 - Over a typical year, 51–61 % of runoff is kept out (about 1,200–1,450 m³ a year).
 - Construction about $31,000 (range $17,000 to $69,000), "not a quote".
 
+### Field brief
+
+`/demos/parking-lot/brief` compares two of the options above, a rain garden and
+permeable paving, against the lot today under one storm. The sheet on screen is
+the sheet that prints, so there is one set of numbers. U.S. units come first.
+[Your own lot](#your-own-lot) runs the same calculation.
+
+| Part | Where it comes from |
+|---|---|
+| Lot area and outline | OpenStreetMap way 546943598. All of it is treated as asphalt, TR-55 CN 98 |
+| Storm | The same four as above, or a depth the preparer types (0.1–20 in) with its source, printed as entered and not checked. Changing an option never changes the storm or the untreated lot |
+| Runoff kept out | Runoff leaving today minus runoff leaving with the option, from `stormCapture` in `src/lib/agri/gi.ts` |
+| Storage range | The published low and high storage depths. At the first inch it does not move the result, because storage has room for everything sent to it. The page says that this is not certainty |
+| Cost | Footprint times the published unit-cost range, from `retrofitCost`, or times a unit cost the preparer types ($1–500/ft²). Construction only |
+| Storage depth | The published range for each practice, printed in inches of water held |
+| Soil and slope | [Public records](#soil-and-slope), printed as untested. They change no runoff or cost figure |
+| Lot area treated | Footprint plus the asphalt assumed to drain to it, at 10:1 for the rain garden and 1.5:1 for paving. When this reaches the whole lot, the page warns that real runoff would bypass |
+| Spaces by area | The rain garden's share times each published count (NYC DOT 82, OpenStreetMap 87). Neither is treated as correct |
+| Drawings | The mapped outline in local metres, each practice at its true share. Placement is illustrative. Where lidar shows a clear fall, an arrow marks it and the garden is drawn on the low side |
+
+A visitor can give the rain garden 1–15 % of the lot and paving 5–50 %. The
+link in the footer reopens the scenario. If the storm, area, outline, source
+date or a share is missing or out of range, the page lists what is wrong, shows
+no numbers and disables printing.
+
+Two more pages sit beside the brief, from the same inputs:
+
+- **Aerial to mark up.** The outline on Esri World Imagery at a standard
+  engineer's scale (10 to 1,000 ft to the inch), with a 3-inch scale bar, a
+  north arrow, the high and low corners in lidar and a key of symbols
+  ([sample](kingston-mark-up-sheet.pdf)). It is not a survey or a construction
+  drawing. Check the bar with a ruler, since printers rescale.
+- **The math.** Every step from rain to cost, with its method
+  (`src/lib/agri/briefMath.ts`). The spreadsheet has working formulas
+  ([sample](flushing-calculation.xlsx)), and a test recalculates them against
+  the model.
+
+### Soil and slope
+
+`src/lib/agri/groundRecords.ts` reads both when a lot is outlined. The Queens
+values are stored, so that page needs no network.
+
+| Record | Method |
+|---|---|
+| Soil | USDA Soil Data Access: the map unit covering most of the outline, its share, and its hydrologic group, drainage class, water table and bedrock depth where USDA gives them. Paved lots are often mapped as "Urban land" with no group, and the brief says so |
+| Slope | USGS 3DEP elevation on a 48 × 48 grid. A plane is fitted to the cells inside the outline. A direction is given only when the fall is at least 0.5 % and the plane explains at least half of the variation. Cells coarser than 3 m are not used |
+
+Neither is a soil test or a survey. When a service does not answer, the brief
+says so, leaves the record out and still prints.
+
+### Your own lot
+
+`/brief` takes any U.S. lot. The visitor searches for an address, marks the
+corners on Esri World Imagery, and gets the same comparison and the same sheet
+from the same functions (`buildBrief` in `src/lib/agri/parkingFieldBrief.ts`).
+Three inputs differ, and the sheet says so:
+
+![The outline step: a municipal parking lot in Kingston, New York, marked with five corners on satellite imagery, with its area, name and an optional parking count beside the map.](../images/outline-lot.jpg)
+
+*Imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community.*
+
+| Input | For your own lot |
+|---|---|
+| Area | The drawn outline, measured on the WGS84 ellipsoid (`src/lib/agri/siteBrief.ts`). The Queens outline comes out within 0.1 % of the area in its fixture. Under 1,000 ft², over 10 acres, crossed sides and slivers are refused |
+| Rain days | Daily totals for 2015–2024 from the nearest NOAA gauge within 50 km that is missing no more than 5 % of days, read from the Applied Climate Information System (`src/lib/agri/gaugeRain.ts`). A missing day or a multi-day total is left out, never counted as dry. The sheet names the gauge, its distance and how many days are missing |
+| Parking count | Whatever the visitor enters, printed as unchecked. With none, the sheet says none was supplied and gives the pavement area instead |
+
+The first inch is New York's planning depth. Elsewhere the sheet adds that the
+local rule may differ. If no gauge qualifies, or the service does not answer,
+that is the only storm offered. A link names its gauge, and a reopened brief
+uses that gauge or none.
+
+There is no account and nothing is uploaded. The outline, name, typed storm
+and costs are in the link, so anyone with the link can read them, and like any link it
+reaches the web host when it is opened. A lot is kept in the browser only if the
+visitor saves it to [Sites](#sites). The address
+goes to OpenStreetMap's Nominatim, map tiles come from Esri, and the gauge
+search sends a box rounded to 0.01 degree, about 1 km. The outline goes to USDA
+for the soil map, and the box around it to USGS for elevation.
+
+### Sites
+
+`/sites` holds the lots a visitor has saved from a brief: all of them under one
+storm, what the visit found, and which version of the scheme stands
+(`src/lib/agri/siteRecord.ts`). It adds no estimate of its own. Every volume and
+cost is worked out again by `buildBrief` from the saved lot and scenario.
+
+![A site record for the Queens lot: six checks to make on the visit beside the agreed scenario, where the rain garden keeps 1,240 of 1,880 cubic feet and permeable paving 1,410.](../images/site-record.jpg)
+
+- **Checks.** The six on the brief: stalls, drains, accessible routes, slope,
+  chargers, soil. Soil waits for drains and slope, because a test spot has to be
+  somewhere water can reach. Pick today's weather and the list reorders: snow rules out
+  five of the six, and rain puts drains and slope first. That is a rule of thumb
+  written down, not a forecast.
+- **Evidence.** Each input is listed as checked on site, published but unchecked,
+  entered but unchecked, in conflict or missing. A check does not change a
+  number. A conflict stays on show until the count is settled.
+- **Changes.** A proposed change shows what it does to runoff, cost and parking
+  before anyone signs. It takes effect only when a preparer and a reviewer have
+  both signed. They have to be two names, unless the signer says they
+  work alone, and then the record says so.
+- **Record.** Every step is an entry that carries the hash of the one before it, so
+  a record edited outside the app is refused. It does not prove who
+  wrote an entry: names are typed, not verified, and someone who rewrites the
+  whole file can rehash it. A sign-off here is not a professional seal.
+
+Records stay in that browser (`localStorage`) and are lost if its data is cleared.
+Downloading a copy is the only backup, and opening it elsewhere is how to share it.
+
 **Sources.** USDA TR-55 (CN 98, Ia = 0.2S). Unit costs: Headwaters Economics
 (2022), $18/ft² for bioretention and $18.25/ft² for permeable pavement; City of
 Wentzville, MO, $10–40/ft²; Wisconsin Sea Grant, porous asphalt $5.32/ft² and pavers

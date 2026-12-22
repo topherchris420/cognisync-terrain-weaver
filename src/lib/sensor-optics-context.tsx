@@ -28,7 +28,7 @@ export function SensorOpticsProvider({ children }: { children: React.ReactNode }
   const [hudOpen, setHudOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [detectionOpen, setDetectionOpen] = useState(true);
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(false);
 
   const opticConfig = OPTIC_MODES[mode];
 
@@ -123,20 +123,9 @@ export function SensorOpticsProvider({ children }: { children: React.ReactNode }
         cycleMode,
       }}
     >
-      <div
-        className="relative w-full h-full"
-        style={{
-          filter: opticConfig.cssFilter !== "none" ? opticConfig.cssFilter : undefined,
-          transition: "filter 0.3s ease-in-out",
-        }}
-      >
+      {/* The map and the swatches in its key read this. Nothing else on the page changes color. */}
+      <div className="contents" style={{ "--map-filter": opticConfig.cssFilter } as React.CSSProperties}>
         {children}
-        {opticConfig.overlayClass && (
-          <div
-            className={`fixed inset-0 z-50 pointer-events-none ${opticConfig.overlayClass}`}
-            aria-hidden="true"
-          />
-        )}
       </div>
     </SensorOpticsContext.Provider>
   );

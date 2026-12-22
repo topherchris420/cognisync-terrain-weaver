@@ -26,13 +26,13 @@ export function StormSealReadout({ seal, rerunSeal, report, className }: Props) 
       )}
     >
       <div className="flex items-center justify-between gap-3 mb-3">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+        <span className="text-[11px] font-bold text-muted-foreground">
           Storm Seal
         </span>
         {report && (
           <span
             className={cn(
-              "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider",
+              "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ",
               report.identical
                 ? "bg-primary/15 text-primary"
                 : "bg-destructive/15 text-destructive"
@@ -95,7 +95,7 @@ export function StormSealReadout({ seal, rerunSeal, report, className }: Props) 
         </ul>
       )}
 
-      <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
+      <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
         Seed and hash derive only from storm physics; timestamps are recorded but
         excluded from identity. Matching seals mean both realities were forced by
         the identical storm under this simulation.

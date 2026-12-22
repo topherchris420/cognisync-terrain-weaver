@@ -49,7 +49,7 @@ export function AbsorptionScoreGauge({ score, className, animated = true }: Prop
     risk === "low" ? "Resilient" : risk === "moderate" ? "Vulnerable" : "Critical";
 
   const tone =
-    risk === "low" ? "text-primary" : risk === "moderate" ? "text-warning" : "text-destructive";
+    risk === "low" ? "text-good" : risk === "moderate" ? "text-warning" : "text-destructive";
 
   return (
     <div className={cn("atlas-reading", className)}>

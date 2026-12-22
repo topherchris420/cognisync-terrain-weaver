@@ -1,0 +1,48 @@
+import { Link } from "react-router-dom";
+import { SITE } from "@/lib/site";
+
+const docs = (path: string) => `${SITE.repoUrl}/blob/main/${path}`;
+
+/** The end of every reading page: where to go, and what this is not. */
+export function SiteFooter() {
+  return (
+    <footer className="site-foot">
+      <p className="site-foot-line">{SITE.tagline}.</p>
+      <nav aria-label="Footer">
+        <ul>
+          <li>
+            <Link to="/brief">Start a brief</Link>
+          </li>
+          <li>
+            <Link to="/sites">Sites</Link>
+          </li>
+          <li>
+            <Link to="/demos/parking-lot/brief">Queens example</Link>
+          </li>
+        </ul>
+        <ul>
+          <li>
+            <Link to="/demos">Worked examples</Link>
+          </li>
+          <li>
+            <Link to="/analyze">Map studio</Link>
+          </li>
+          <li>
+            <Link to="/dashboard">Studies</Link>
+          </li>
+        </ul>
+        <ul>
+          <li>
+            <a href={docs("experiments/INDEX.md")}>Experiments</a>
+          </li>
+          <li>
+            <a href={SITE.repoUrl}>Source code</a>
+          </li>
+        </ul>
+      </nav>
+      <p className="site-foot-limits">
+        Pre-feasibility screening. Not a drainage design, flood prediction, code-compliance determination or infiltration guarantee. {SITE.name} is open source, by {SITE.creator}.
+      </p>
+    </footer>
+  );
+}

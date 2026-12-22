@@ -4,6 +4,7 @@ import { fetchDashboardFeed } from "@/lib/dashboard-feed";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { AppNav } from "@/components/AppNav";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteComparison } from "@/components/SiteComparison";
 import { supabase } from "@/integrations/supabase/client";
 import type { AnalysisRecord } from "@/lib/types";
@@ -17,7 +18,6 @@ import {
 } from "@/lib/geo";
 import {
   MapPin,
-  ArrowRight,
   ArrowUpRight,
   ArrowLeftRight,
   FileJson,
@@ -86,7 +86,7 @@ async function fetchLiveAnalyses(signal: AbortSignal): Promise<AnalysisRecord[]>
 }
 
 export default function Dashboard() {
-  usePageTitle("Dashboard");
+  usePageTitle("Studies");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("newest");
   const [compareMode, setCompareMode] = useState(false);
@@ -204,27 +204,26 @@ export default function Dashboard() {
   return (
     <div className="atlas-app atlas-page flex min-h-screen flex-col">
       <AppNav />
-      <main id="main" className="atlas-index mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-10 md:px-8 md:pt-14">
+      <main id="main" className="atlas-index mx-auto w-full max-w-[1436px] flex-1 px-[18px] pb-24 pt-8 sm:px-7 md:pt-14">
         <div className="atlas-index-head">
           <div>
-            <h1>The public index</h1>
+            <h1>Studies</h1>
             <p className="atlas-index-lede">
               {stats ? (
                 <>
-                  {stats.total} {stats.total === 1 ? "site" : "sites"} scanned with the instrument. The median absorbs{" "}
+                  {stats.total} {stats.total === 1 ? "site" : "sites"} scanned in the Map studio. The median absorbs{" "}
                   <strong>{stats.median.toFixed(1)}</strong>, about{" "}
                   {Math.round((stats.median / BASELINE_SCORE) * 100)}% of the estimated{" "}
                   {BASELINE_SCORE.toFixed(0)} for Mannahatta in 1609.
                 </>
               ) : (
-                "Every live scan run with the instrument, in one public feed."
+                "Every scan run in the Map studio, in one public feed."
               )}
             </p>
           </div>
           <Button asChild className="atlas-primary h-11 gap-2 px-5">
-            <Link to="/">
-              Analyze a place
-              <ArrowRight className="h-4 w-4" />
+            <Link to="/analyze">
+              Scan a place
             </Link>
           </Button>
         </div>
@@ -392,7 +391,7 @@ export default function Dashboard() {
             <h2>No analyses yet</h2>
             <p>Be the first to scan a site and populate the public feed.</p>
             <Button asChild className="atlas-primary mt-5">
-              <Link to="/">Run first analysis</Link>
+              <Link to="/analyze">Run first analysis</Link>
             </Button>
           </div>
         )}
@@ -463,7 +462,7 @@ export default function Dashboard() {
                 >
                   <span className="atlas-ledger-index">{String(index + 1).padStart(2, "0")}</span>
                   <div className="min-w-0">
-                    <h3 className="atlas-ledger-name">{name}</h3>
+                    <h2 className="atlas-ledger-name">{name}</h2>
                     <p className="atlas-ledger-place">
                       <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
                       <span className="truncate">{displayPlace(r)}</span>
@@ -504,6 +503,7 @@ export default function Dashboard() {
           </ol>
         )}
       </main>
+      <SiteFooter />
     </div>
   );
 }

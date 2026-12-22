@@ -88,7 +88,7 @@ export function recordAreaM2(record: Pick<AnalysisRecord, "bbox">): number {
 }
 
 function deepLink(r: AnalysisRecord): string {
-  return `${SITE.url}/analyze?lat=${Number(r.center_lat).toFixed(5)}&lng=${Number(
+  return `${SITE.appUrl}/analyze?lat=${Number(r.center_lat).toFixed(5)}&lng=${Number(
     r.center_lng
   ).toFixed(5)}&zoom=${Number(r.zoom).toFixed(1)}`;
 }
@@ -197,7 +197,7 @@ export function analysesToCSV(rows: AnalysisRecord[]): string {
 /** Trigger a browser download of generated text content. */
 export function downloadTextFile(
   filename: string,
-  content: string,
+  content: BlobPart,
   mime: string
 ): void {
   const blob = new Blob([content], { type: mime });

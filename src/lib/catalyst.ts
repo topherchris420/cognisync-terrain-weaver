@@ -280,7 +280,7 @@ export type Verdict = "supported" | "not_supported" | "inconclusive";
 export const VERDICT_COPY: Record<Verdict, { label: string; tone: string }> = {
   supported: {
     label: "Supported under this simulation",
-    tone: "text-primary",
+    tone: "text-good",
   },
   not_supported: {
     label: "Not supported under this simulation",

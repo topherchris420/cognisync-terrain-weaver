@@ -39,11 +39,11 @@ export interface LocationLookup {
 }
 
 /** Preserve service failures so the UI can offer recovery instead of "no matches". */
-export async function lookupLocations(query: string, signal?: AbortSignal): Promise<LocationLookup> {
+export async function lookupLocations(query: string, signal?: AbortSignal, countryCodes?: string): Promise<LocationLookup> {
   const trimmed = query.trim();
   if (!trimmed) return { status: "ready", results: [] };
 
-  const url = `${NOMINATIM_URL}?q=${encodeURIComponent(trimmed)}&format=json&limit=5`;
+  const url = `${NOMINATIM_URL}?q=${encodeURIComponent(trimmed)}&format=json&limit=5${countryCodes ? `&countrycodes=${countryCodes}` : ""}`;
 
   try {
     const res = await fetch(url, { signal });
@@ -72,4 +72,16 @@ export async function lookupLocations(query: string, signal?: AbortSignal): Prom
   } catch {
     return { status: "unavailable", results: [] };
   }
+}
+
+/** A name for a page from a full address: "H-E-B, 2701, East 7th Street, Holly, …" to "H-E-B, 2701 East 7th Street". */
+export function shortPlace(label: string): string {
+  return label
+    .split(", ")
+    .reduce<string[]>((parts, part) => {
+      const last = parts[parts.length - 1];
+      return last && /^\d[\w-]*$/.test(last) ? [...parts.slice(0, -1), `${last} ${part}`] : [...parts, part];
+    }, [])
+    .slice(0, 2)
+    .join(", ");
 }

@@ -12,7 +12,7 @@ export function SourceInspector({ inspection }: SourceInspectorProps) {
       aria-label="Spatial source inspector"
       className="rounded-xl border border-border bg-background/95 p-4 shadow-lg backdrop-blur"
     >
-      <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+      <p className="text-xs font-semibold text-muted-foreground">
         Spatial evidence
       </p>
       <h3 className="mt-1 text-sm font-semibold">{inspection.surfaceClass}</h3>

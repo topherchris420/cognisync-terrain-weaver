@@ -97,7 +97,7 @@ export function PlanningEnvelope({
       className="atlas-section space-y-4"
       aria-labelledby={`${id}-title`}
     >
-      <p className="font-mono text-xs uppercase tracking-widest text-primary">
+      <p className="font-mono text-xs text-primary">
         Catalyst / what could be
       </p>
       <h3 id={`${id}-title`} className="atlas-section-title">

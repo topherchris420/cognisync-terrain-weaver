@@ -48,7 +48,7 @@ export function BaselineComparison({
 
   const fillClass =
     risk === "low"
-      ? "bg-primary"
+      ? "bg-good"
       : risk === "moderate"
       ? "bg-warning"
       : "bg-destructive";

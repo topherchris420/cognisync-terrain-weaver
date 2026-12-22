@@ -4,12 +4,10 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { CaseShell, Choice, Evidence, EvidenceKey, Figure, FixtureMessage, Question, Slider, Sources, Step } from "@/components/demos/DemoKit";
 import { useFixture } from "@/components/demos/useDemo";
 import { RangeBars, TableView } from "@/components/demos/DemoCharts";
-import { ParkingFieldBrief } from "@/components/demos/ParkingFieldBrief";
-import { PARKING_FIELD_OPTIONS } from "@/lib/agri/parkingFieldBrief";
+import { PARKING_FIELD_OPTIONS, parkingStorms, type SiteStormId } from "@/lib/agri/parkingFieldBrief";
 import { LotPlate } from "@/components/demos/LotPlate";
 import { PARKING_FIXTURE_URL, type ParkingData } from "@/lib/agri/fixtures";
-import { GI_PRACTICES, longTermCapture, NYC_FIRST_INCH_MM, retrofitCost, stormCapture, type GiAllocation } from "@/lib/agri/gi";
-import { quantileSorted } from "@/lib/agri/spectral";
+import { GI_PRACTICES, longTermCapture, retrofitCost, stormCapture, type GiAllocation } from "@/lib/agri/gi";
 import { formatPercent, formatSig, formatUsd } from "@/lib/agri/format";
 
 /** "range 51 % to 61 %", or a plain statement when the range collapses at display precision. */
@@ -48,20 +46,15 @@ const ParkingLotDemo = () => {
   const state = useFixture<ParkingData>(PARKING_FIXTURE_URL);
   const [preset, setPreset] = useState<PresetId>("edges");
   const [design, setDesign] = useState<Design>(PRESETS.edges.design);
-  const [stormId, setStormId] = useState<"typical" | "inch" | "heavy" | "max">("inch");
+  const [stormId, setStormId] = useState<SiteStormId>("inch");
 
   const data = state.status === "ready" ? state.fixture.data : null;
-  const rain = useMemo(() => (data ? data.rain.dailyMm.map((v) => v ?? 0) : []), [data]);
+  // A missing gauge day stays missing: NaN withholds the ten-year replay instead of passing as a dry day.
+  const rain = useMemo(() => (data ? data.rain.dailyMm.map((v) => v ?? Number.NaN) : []), [data]);
   const storms = useMemo(() => {
-    const wet = rain.filter((v) => v >= 1).sort((a, b) => a - b);
-    if (!wet.length) return null;
-    return {
-      typical: { label: "A typical rain day", mm: quantileSorted(wet, 0.5), detail: "median of days with 1 mm or more, 2015–2024" },
-      inch: { label: "The first inch", mm: NYC_FIRST_INCH_MM, detail: "the depth New York’s 2010 Green Infrastructure Plan aims to manage" },
-      heavy: { label: "A heavy day", mm: quantileSorted(wet, 0.95), detail: "95th percentile of rain days, 2015–2024" },
-      max: { label: "The wettest day", mm: wet[wet.length - 1], detail: "largest daily total at Central Park, 2015–2024" },
-    };
-  }, [rain]);
+    const all = data && parkingStorms(data.rain.dailyMm);
+    return all && Object.values(all).every((s) => Number.isFinite(s.mm)) ? all : null;
+  }, [data]);
 
   const allocations = allocationsFor(design);
   const area = data?.site.areaM2 ?? 0;
@@ -113,7 +106,10 @@ const ParkingLotDemo = () => {
           {data ? data.site.name : "A municipal parking field"} is about {data ? formatSig(area, 2) : "2,700"} m² of asphalt. Almost every drop that lands on it runs off. Try replacing part of it with planted
           basins, permeable paving or trees, and see how much rain it could hold back, at what cost, and how sure we can be.
         </p>
-        {results && <a className="field-brief-jump" href="#field-brief">Open the printable field brief ↓</a>}
+        <p className="demo-primary">
+          <Link className="demo-button" to={`/demos/parking-lot/brief?storm=${stormId}`}>Create a field brief</Link>
+          <span>Compare two retrofits under one storm and print a page for the site visit.</span>
+        </p>
         </>
       }
       plate={plate}
@@ -122,7 +118,6 @@ const ParkingLotDemo = () => {
         <FixtureMessage state={state} />
       ) : (
         <>
-          <ParkingFieldBrief areaM2={area} storm={storm} mappedCapacity={results.capacity} />
           <Step n={1} name="Understand">
             <Question ask="What’s the problem?">
               <p>
@@ -132,7 +127,7 @@ const ParkingLotDemo = () => {
               <dl className="demo-figures">
                 <Figure label="Paved area" value={`${formatSig(area, 2)} m²`} detail="OpenStreetMap outline" kind="reference" />
                 <Figure label={`Runoff from ${storm.label.toLowerCase()} today`} value={`${formatSig(results.e.central.baselineRunoffM3, 2)} m³`} detail={`${formatSig(storm.mm, 2)} mm of rain`} kind="model" />
-                <Figure label="Rain days a year" value={formatSig(rain.filter((v) => v >= 1).length / results.l.central.years, 2)} detail="days with 1 mm or more, Central Park 2015–2024" kind="gauge" />
+                <Figure label="Rain days a year" value={formatSig(rain.every(Number.isFinite) ? rain.filter((v) => v >= 1).length / results.l.central.years : Number.NaN, 2)} detail="days with 1 mm or more, Central Park 2015–2024" kind="gauge" />
               </dl>
             </Question>
           </Step>
@@ -280,7 +275,10 @@ const ParkingLotDemo = () => {
                 them.
               </p>
               <p>
-                For a whole neighbourhood, open the <Link to="/">map workstation</Link> and draw your own area.
+                Planning a visit? <Link to={`/demos/parking-lot/brief?storm=${stormId}`}>Create a field brief</Link> from two of these options.
+              </p>
+              <p>
+                For another lot, <Link to="/brief">outline your own</Link>. For a whole neighbourhood, open the <Link to="/analyze">map studio</Link>.
               </p>
             </Question>
           </Step>

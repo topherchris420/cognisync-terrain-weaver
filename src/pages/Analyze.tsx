@@ -105,7 +105,7 @@ import { boundsToSimBBox, estimateRunoffVolumeM3 } from "@/lib/simulation";
 import { buildExperimentExport } from "@/lib/experiment-export";
 import { mapViewUrl, readMapView } from "@/lib/map-view-link";
 import { toast } from "sonner";
-import { TacticalHUD } from "@/components/tactical/TacticalHUD";
+import { MapReadouts } from "@/components/analyze/MapReadouts";
 import { CommandPalette } from "@/components/tactical/CommandPalette";
 import { StormRain } from "@/components/analyze/StormRain";
 import { MapKey } from "@/components/analyze/MapKey";
@@ -914,10 +914,10 @@ export default function Analyze() {
         scenario: scenarioExport ?? undefined,
       });
       doc.save(exportFilename(`${name || "resilience-report"}`, "pdf"));
-      toast.success("PDF Resilience Dossier generated.");
+      toast.success("PDF report saved.");
     } catch (e) {
       console.error(e);
-      toast.error("Error generating PDF dossier. Please retry.");
+      toast.error("The PDF report could not be made. Try again.");
     } finally {
       pdfPending.current = false;
       setExportingPDF(false);
@@ -1041,6 +1041,7 @@ export default function Analyze() {
       <main id="main" ref={workspaceRef} className={cn("atlas-workspace relative flex-1 min-h-0 w-full overflow-hidden", ((!result && introOpen) || (result && drawerOpen && workflow.state !== "COMPARE")) && "atlas-workspace--docked", workflow.state === "COMPARE" && "atlas-workspace--comparing")}>
         {/* Full-bleed Map Canvas */}
         <div className="atlas-map absolute inset-0 h-full">
+          <MapReadouts lat={view.lat} lng={view.lng} zoom={view.zoom} areaKm2={currentAreaKm2} score={result ? Number(result.absorption_score) : undefined} />
           <MapView
             ref={mapRef}
             initialCenter={[initialView.lng, initialView.lat]}
@@ -1174,7 +1175,7 @@ export default function Analyze() {
                       </p>
                       <p className="text-[12px] leading-snug text-muted-foreground">
                         Tap or click at least 3 points, then the first point to close.{" "}
-                        <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[10px]">Esc</kbd> cancels.
+                        <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[11px]">Esc</kbd> cancels.
                       </p>
                     </div>
                   </div>
@@ -1255,20 +1256,10 @@ export default function Analyze() {
 
         </div>
 
-        {/* Tactical Military HUD & Spatial Command Palette */}
-        <TacticalHUD
-          lat={view.lat}
-          lng={view.lng}
-          zoom={view.zoom}
-          surfaceAreaKm2={currentAreaKm2}
-          absorptionScore={result ? Number(result.absorption_score) : undefined}
-          locationName={locationLabel || name}
-        />
-
         <CommandPalette
           onSelectCity={(city) => goTo(city)}
-          onRunSimulation={() => runSimulation(false)}
-          onExportPdf={handleExportPDF}
+          onRunSimulation={result ? () => runSimulation(false) : undefined}
+          onExportPdf={result ? handleExportPDF : undefined}
         />
 
         <MapKey
@@ -1284,18 +1275,17 @@ export default function Analyze() {
               <Compass size={16} aria-hidden="true" /> Explore the map <ChevronLeft size={14} aria-hidden="true" />
             </button>
             <div>
-              <h1>Could this place <br /><em>absorb more rain?</em></h1>
+              <h1>Could this place absorb more rain?</h1>
               <p className="atlas-intro-copy">Choose a place. Test a storm. Draw trees or rain gardens and see how the modeled runoff changes.</p>
             </div>
             <div className="atlas-search">
-              <label htmlFor="location-search" className="atlas-eyebrow">01 / Find your place</label>
+              <label htmlFor="location-search" className="atlas-eyebrow">Find your place</label>
               <LocationSearch onSelect={goTo} />
               <div className="atlas-presets">
                 {PRESETS.slice(0, 3).map((preset) => <button key={preset.label} type="button" onClick={() => goTo(preset)}>{preset.label.split(",")[0]} <ArrowRight size={11} aria-hidden="true" /></button>)}
               </div>
             </div>
             <div className="atlas-intro-action">
-              <span className="atlas-eyebrow">02 / Read the landscape</span>
               {analysisError && <p role="alert" className="my-3 rounded border border-destructive/40 bg-destructive/10 p-3 text-xs leading-relaxed">{analysisError}</p>}
               <AnalysisLaunchPanel location={locationLabel || name} areaKm2={currentAreaKm2} mapReady={mapReady} mapUnavailable={mapAvailability === "unavailable"} onAnalyze={runAnalysis} onExample={openExample} onOpenFile={(file) => void openExperimentFile(file)} />
             </div>
@@ -1322,7 +1312,7 @@ export default function Analyze() {
             />
           )}
           {terrainEnabled && (
-            <p className="max-w-[18rem] rounded-md border border-border bg-card/90 px-3 py-1.5 text-right text-[10px] leading-snug text-muted-foreground shadow-md backdrop-blur-md">
+            <p className="max-w-[18rem] rounded-md border border-border bg-card/90 px-3 py-1.5 text-right text-[11px] leading-snug text-muted-foreground shadow-md backdrop-blur-md">
               {terrainExaggeration === null
                 ? "Auto relief: the vertical scale follows the ground in view, so flat districts get lift and hills stay close to true scale."
                 : terrainExaggeration === 1
@@ -1995,7 +1985,7 @@ export default function Analyze() {
                       <button type="button" onClick={handleExportPDF} disabled={exportingPDF} aria-busy={exportingPDF}>
                         <FileText className="h-4 w-4" aria-hidden="true" />
                         <span>
-                          <strong>{exportingPDF ? "Preparing PDF…" : "PDF resilience dossier"}</strong>
+                          <strong>{exportingPDF ? "Preparing PDF…" : "PDF report"}</strong>
                           <small>Formatted report with charts and recommendations</small>
                         </span>
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />

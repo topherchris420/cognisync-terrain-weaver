@@ -1,7 +1,6 @@
 import { useSensorOptics } from "@/lib/sensor-optics-context";
 import { OPTIC_MODES, SensorOpticMode } from "@/lib/sensor-optics";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,25 +28,18 @@ export function NavOpticsControls() {
           <Button
             variant="outline"
             size="sm"
-            className="nav-optics-mode h-8 gap-1.5 font-mono text-xs border-border/80 bg-muted/20"
+            className="nav-optics-mode h-8 gap-1.5 text-sm border-border/80 bg-muted/20"
             aria-label={`Map display: ${opticConfig.label}`}
             title={`Map display: ${opticConfig.label}`}
           >
             <Eye className="h-3.5 w-3.5" style={{ color: opticConfig.accentColor }} />
             <span className="hidden sm:inline">{opticConfig.label}</span>
-            <Badge
-              variant="secondary"
-              className="text-[10px] font-mono px-1 py-0 h-4"
-              style={{ color: opticConfig.accentColor }}
-            >
-              {opticConfig.id}
-            </Badge>
           </Button>
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent align="end" className="w-56 font-mono text-xs">
-          <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            Sensor Optic Lenses [Keys 1-6]
+        <DropdownMenuContent align="end" className="w-56 text-sm">
+          <DropdownMenuLabel className="font-normal text-muted-foreground">
+            Map display (keys 1–6)
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           {(Object.keys(OPTIC_MODES) as SensorOpticMode[]).map((m) => {
@@ -65,8 +57,8 @@ export function NavOpticsControls() {
                   />
                   <span>{conf.label}</span>
                 </div>
-                <span className="text-[10px] text-muted-foreground font-bold">
-                  [{conf.shortcut}]
+                <span className="text-muted-foreground">
+                  {conf.shortcut}
                 </span>
               </DropdownMenuItem>
             );
@@ -74,16 +66,16 @@ export function NavOpticsControls() {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* GEOINT HUD Toggle Button */}
+      {/* Readouts */}
       <Button
         variant={hudOpen ? "default" : "outline"}
         size="sm"
         onClick={() => setHudOpen((v) => !v)}
-        className="h-8 gap-1 font-mono text-xs border-border/80"
-        title="Toggle GEOINT HUD Overlay (Hotkey H)"
+        className="h-8 gap-1 text-sm border-border/80"
+        title="Show or hide map readouts (H)"
       >
         <Sliders className="h-3.5 w-3.5" />
-        <span className="hidden md:inline">HUD</span>
+        <span className="hidden lg:inline">Readouts</span>
       </Button>
 
       {/* Command Palette Button */}
@@ -91,11 +83,11 @@ export function NavOpticsControls() {
         variant="outline"
         size="sm"
         onClick={() => setCommandPaletteOpen((v) => !v)}
-        className="h-8 gap-1 font-mono text-xs border-border/80"
-        title="Open Command Palette (⌘K)"
+        className="h-8 gap-1 text-sm border-border/80"
+        title="Commands (Ctrl or ⌘ K)"
       >
         <Terminal className="h-3.5 w-3.5" />
-        <span className="hidden lg:inline">⌘K</span>
+        <span className="hidden xl:inline">Commands</span>
       </Button>
     </div>
   );

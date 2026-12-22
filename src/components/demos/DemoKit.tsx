@@ -3,6 +3,7 @@ import type { FixtureState } from "./useDemo";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
+import { SiteFooter } from "@/components/SiteFooter";
 import { DEMO_EVIDENCE, DEMO_VALIDATION, type DemoEvidenceKind } from "@/lib/agri/evidence";
 import { VALIDATION_META } from "@/lib/evidence/status";
 import type { FixtureProvenance } from "@/lib/agri/fixtures";
@@ -55,7 +56,7 @@ export function CaseShell({
         <div className="demo-case-head">
           <Link to="/demos" className="demo-back">
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-            All demonstrations
+            All examples
           </Link>
           <p className="demo-place">{place}</p>
           <h1>{title}</h1>
@@ -72,6 +73,7 @@ export function CaseShell({
           <div className="demo-book">{children}</div>
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }
@@ -175,6 +177,7 @@ export function Slider({
   format,
   onChange,
   hint,
+  valueText,
 }: {
   id: string;
   label: string;
@@ -185,6 +188,8 @@ export function Slider({
   format: (v: number) => string;
   onChange: (v: number) => void;
   hint?: string;
+  /** What a screen reader says as the value changes, when the bare value is not enough. */
+  valueText?: string;
 }) {
   return (
     <div className="demo-slider">
@@ -192,7 +197,7 @@ export function Slider({
         <span>{label}</span>
         <output htmlFor={id}>{format(value)}</output>
       </label>
-      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-describedby={hint ? `${id}-hint` : undefined} />
+      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-describedby={hint ? `${id}-hint` : undefined} aria-valuetext={valueText} />
       {hint && (
         <p id={`${id}-hint`} className="demo-hint">
           {hint}

@@ -31,7 +31,7 @@ const riskBadge = (score: number) => {
       className={cn(
         "rounded-full border px-2 py-0.5 text-xs font-medium",
         risk === "low"
-          ? "border-primary/30 bg-primary/10 text-primary"
+          ? "border-good/30 bg-good/10 text-good"
           : risk === "moderate"
           ? "border-warning/30 bg-warning/10 text-warning"
           : "border-destructive/30 bg-destructive/10 text-destructive"
@@ -84,7 +84,7 @@ export function SiteComparison({ a, b, onClose }: Props) {
       aria-label={`Comparing ${a.name} with ${b.name}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
           <ArrowLeftRight className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
           Site comparison
         </div>
@@ -105,7 +105,7 @@ export function SiteComparison({ a, b, onClose }: Props) {
           <span
             className={cn(
               delta > 0
-                ? "text-primary"
+                ? "text-good"
                 : delta < 0
                 ? "text-destructive"
                 : "text-muted-foreground"
@@ -148,7 +148,7 @@ export function SiteComparison({ a, b, onClose }: Props) {
                   className={cn(
                     "ml-1.5 font-mono",
                     diff > 0
-                      ? "text-primary"
+                      ? "text-good"
                       : diff < 0
                       ? "text-destructive"
                       : "text-muted-foreground"

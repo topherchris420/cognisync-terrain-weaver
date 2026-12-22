@@ -18,7 +18,7 @@ export function StormComparison({ cover, scenario, areaM2 }: Props) {
   return (
     <section aria-labelledby={`${id}-heading`} className="space-y-4 border border-border/70 bg-background/40 p-4">
       <div>
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary">Rainfall sensitivity / land budget</p>
+        <p className="font-mono text-[11px] text-primary">Rainfall sensitivity / land budget</p>
         <h3 id={`${id}-heading`} className="mt-1 text-lg font-semibold">One storm. Two futures.</h3>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Change the rainfall; hold the land and intervention plan constant.</p>
       </div>
@@ -39,14 +39,14 @@ export function StormComparison({ cover, scenario, areaM2 }: Props) {
         </div>
         <div className="grid grid-cols-2 gap-3">
           {([['NOW', result.now], ['POSSIBLE', result.possible]] as const).map(([label, budget]) => <div key={label} className="min-w-0">
-            <p className={`font-mono text-[10px] tracking-widest ${label === 'POSSIBLE' ? 'text-primary' : 'text-muted-foreground'}`}>{label}</p>
+            <p className={`font-mono text-[11px] st ${label === 'POSSIBLE' ? 'text-primary' : 'text-muted-foreground'}`}>{label}</p>
             <div className="my-2 flex h-1.5 bg-muted" aria-hidden="true"><div className="bg-primary" style={{ width: `${budget.retentionFraction * 100}%` }} /></div>
             <dl className="space-y-1 text-xs"><div><dt className="text-muted-foreground">Retained / delayed</dt><dd className="font-mono">{formatVolumeM3(budget.retainedM3)}</dd></div><div><dt className="text-muted-foreground">Runoff</dt><dd className="font-mono">{formatVolumeM3(budget.runoffM3)}</dd></div></dl>
           </div>)}
         </div>
         <figure>
           <figcaption className="text-xs font-medium">Runoff across storm depths</figcaption>
-          <svg viewBox="0 0 380 176" role="img" aria-labelledby={`${id}-chart-title ${id}-chart-desc`} className="mt-2 w-full overflow-visible font-mono text-[10px]">
+          <svg viewBox="0 0 380 176" role="img" aria-labelledby={`${id}-chart-title ${id}-chart-desc`} className="mt-2 w-full overflow-visible font-mono text-[11px]">
             <title id={`${id}-chart-title`}>Runoff volume in cubic metres versus rainfall depth in millimetres</title>
             <desc id={`${id}-chart-desc`}>Dashed line: NOW. Solid green line: POSSIBLE. Exact values are available in the data table below. Fixed coefficients make both responses linear.</desc>
             {[0, 0.5, 1].map((fraction) => <g key={fraction}><line x1="48" x2="348" y1={y(maxRunoff * fraction)} y2={y(maxRunoff * fraction)} stroke="currentColor" opacity="0.12" /><text x="42" y={y(maxRunoff * fraction) + 3} textAnchor="end" fill="currentColor">{new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(maxRunoff * fraction)}</text></g>)}
@@ -57,9 +57,9 @@ export function StormComparison({ cover, scenario, areaM2 }: Props) {
             {[0, 50, 100, 150, 200].map((depth) => <text key={depth} x={x(depth)} y="158" textAnchor="middle" fill="currentColor">{depth}</text>)}
             <text x="348" y="174" textAnchor="end" fill="currentColor">mm rainfall</text>
           </svg>
-          <div className="flex gap-4 text-[10px] font-mono"><span>┄ NOW</span><span className="text-primary">━ POSSIBLE</span></div>
+          <div className="flex gap-4 text-[11px] font-mono"><span>┄ NOW</span><span className="text-primary">━ POSSIBLE</span></div>
         </figure>
-        <details className="text-xs"><summary className="cursor-pointer py-1 text-muted-foreground">View storm comparison data</summary><div className="overflow-x-auto"><table className="mt-2 w-full text-right font-mono text-[10px]"><caption className="sr-only">Rainfall and runoff sensitivity in cubic metres</caption><thead><tr><th scope="col" className="py-2 text-left">Rain mm</th><th scope="col">NOW m³</th><th scope="col">POSSIBLE m³</th><th scope="col">Avoided m³</th></tr></thead><tbody>{sweep.map((point) => <tr key={point.rainfallMm} className="border-t border-border"><th scope="row" className="py-2 text-left">{point.rainfallMm}</th><td>{point.now.runoffM3.toFixed(1)}</td><td>{point.possible.runoffM3.toFixed(1)}</td><td>{point.avoidedRunoffM3.toFixed(1)}</td></tr>)}</tbody></table></div></details>
+        <details className="text-xs"><summary className="cursor-pointer py-1 text-muted-foreground">View storm comparison data</summary><div className="overflow-x-auto"><table className="mt-2 w-full text-right font-mono text-[11px]"><caption className="sr-only">Rainfall and runoff sensitivity in cubic metres</caption><thead><tr><th scope="col" className="py-2 text-left">Rain mm</th><th scope="col">NOW m³</th><th scope="col">POSSIBLE m³</th><th scope="col">Avoided m³</th></tr></thead><tbody>{sweep.map((point) => <tr key={point.rainfallMm} className="border-t border-border"><th scope="row" className="py-2 text-left">{point.rainfallMm}</th><td>{point.now.runoffM3.toFixed(1)}</td><td>{point.possible.runoffM3.toFixed(1)}</td><td>{point.avoidedRunoffM3.toFixed(1)}</td></tr>)}</tbody></table></div></details>
       </>}
       <p className="text-[11px] leading-relaxed text-muted-foreground">{STORM_PROVENANCE.limitations} Fixed coefficients produce linear responses, including at 200 mm; saturation is not modeled.</p>
       <details className="text-[11px] text-muted-foreground"><summary className="cursor-pointer">Method / {STORM_PROVENANCE.model}</summary><p className="mt-2 leading-relaxed">{STORM_PROVENANCE.method}. {STORM_PROVENANCE.coefficients}. Both futures receive identical rainfall over the same land area. Retained + runoff = rainfall; competing interventions share their source surface.</p></details>
