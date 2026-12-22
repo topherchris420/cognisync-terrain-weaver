@@ -23,6 +23,10 @@ export const PRESETS: Array<{ label: string; lat: number; lng: number; zoom: num
 /**
  * Free-text location search against OpenStreetMap Nominatim. No API key.
  *
+ * Call it only when someone submits a search. The usage policy forbids
+ * search-as-you-type and allows one request a second across every visitor:
+ * https://operations.osmfoundation.org/policies/nominatim/
+ *
  * Never throws: geocoding is a convenience over the map, and a failure here
  * must not block panning and zooming by hand. Callers get an empty array.
  */
@@ -38,12 +42,22 @@ export interface LocationLookup {
   results: GeocodeResult[];
 }
 
+/**
+ * Answers already given, until the page closes. Nominatim may block a client
+ * that repeats a query. Held in memory only: a search can be a client's address.
+ */
+const answered = new Map<string, LocationLookup>();
+export const forgetLookups = () => answered.clear();
+
 /** Preserve service failures so the UI can offer recovery instead of "no matches". */
 export async function lookupLocations(query: string, signal?: AbortSignal, countryCodes?: string): Promise<LocationLookup> {
   const trimmed = query.trim();
   if (!trimmed) return { status: "ready", results: [] };
 
   const url = `${NOMINATIM_URL}?q=${encodeURIComponent(trimmed)}&format=json&limit=5${countryCodes ? `&countrycodes=${countryCodes}` : ""}`;
+  const key = `${countryCodes ?? ""} ${trimmed.toLowerCase()}`;
+  const known = answered.get(key);
+  if (known) return known;
 
   try {
     const res = await fetch(url, { signal });
@@ -68,7 +82,9 @@ export async function lookupLocations(query: string, signal?: AbortSignal, count
         lat: Number(item.lat),
         lng: Number(item.lon),
       }));
-    return { status: "ready", results };
+    const answer: LocationLookup = { status: "ready", results };
+    answered.set(key, answer);
+    return answer;
   } catch {
     return { status: "unavailable", results: [] };
   }
