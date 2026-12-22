@@ -1,69 +1,119 @@
-.parking-field-brief {
-  margin: 0 0 36px;
-  padding: clamp(16px, 3vw, 28px);
-  border: 1px solid var(--rule-strong);
-  border-radius: 6px;
-  background: var(--plate);
-  color: var(--ink);
-  font-size: 14px;
-  line-height: 1.55;
-  scroll-margin-top: 24px;
+/*
+ * The Flushing field brief: controls beside a sheet of paper. The sheet is the
+ * printed page, so it is ink on white in both places and never leans on colour
+ * alone: practices differ by pattern, evidence by heading.
+ */
+.field-page { max-width: 1260px; margin: 0 auto; padding: 28px 28px 96px; }
+.field-page-head { max-width: 40rem; margin-bottom: 32px; }
+.field-page-head h1 { margin: 10px 0 12px; font: 400 clamp(30px, 3.6vw, 44px)/1.12 Lora, Georgia, serif; letter-spacing: -0.025em; }
+.field-page-head p { font-size: 16px; line-height: 1.6; color: var(--ink-2); }
+.field-page-body { display: grid; grid-template-columns: 320px minmax(0, 816px); gap: 44px; justify-content: space-between; align-items: start; }
+.field-page-body > * { min-width: 0; }
+.field-controls { position: sticky; top: 64px; }
+.field-controls h2 { font: 400 22px/1.2 Lora, Georgia, serif; }
+.field-controls > p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+.field-controls .demo-slider { margin-top: 20px; }
+.field-controls .demo-slider output { font-size: 15px; font-weight: 600; }
+.field-controls .demo-hint { color: var(--ink-2) !important; font-size: 13px !important; }
+.field-controls .demo-choice { margin-top: 24px; }
+.field-controls .demo-choice > div { display: grid; grid-template-columns: 1fr 1fr; }
+.field-controls .demo-choice-detail { color: var(--ink-2); }
+.field-reset { min-height: 44px; margin-top: 10px; font-size: 13.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.field-reset:focus-visible { outline: 2px solid var(--water); outline-offset: 3px; }
+.field-print { margin-top: 22px; }
+.field-print .demo-button { width: 100%; }
+.field-print p { margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+.field-print--end { display: none; }
+.field-page-sheet .demo-sources { margin-top: 28px; }
+.field-withheld { padding: 28px; border: 1px dashed var(--ochre); border-radius: 6px; }
+.field-withheld h2 { font: 400 24px/1.2 Lora, Georgia, serif; }
+.field-withheld :is(p, li) { margin-top: 8px; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+.field-withheld ul { padding-left: 18px; list-style: disc; }
+
+/* ------------------------------------------------------------ the sheet */
+.field-sheet {
+  --paper-ink: #16201c;
+  --paper-ink-2: #3d4a45;
+  --paper-rule: #9aa5a0;
+  --paper-revision: #6b2fa0;
+  padding: 40px 44px; border-radius: 2px; background: #fff; color: var(--paper-ink);
+  font-size: 12.5px; line-height: 1.45; font-variant-numeric: tabular-nums;
 }
-.parking-field-brief :is(h2, h3, th, strong) { color: var(--ink); }
-.parking-field-brief h2 { font: 400 28px/1.15 Lora, Georgia, serif; margin-block: 4px; }
-.parking-field-brief h3 { font-size: 15px; font-weight: 650; margin-bottom: 5px; }
-.parking-field-brief p, .parking-field-brief li { color: var(--ink-2); }
-.parking-field-brief a, .field-brief-jump { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
-.parking-field-brief :is(section, footer, .field-brief-context) { margin-top: 16px; }
-.field-brief-context p + p { margin-top: 6px; }
-.field-brief-kicker { font-size: 12px; }
-.parking-field-brief table { width: 100%; margin: 8px 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.parking-field-brief caption { text-align: left; font-size: 12px; }
-.parking-field-brief :is(td, th) { padding: 6px 4px; border-bottom: 1px solid var(--rule-strong); text-align: left; }
-.parking-field-brief td { white-space: nowrap; }
-.parking-field-brief th small { display: block; font-weight: 400; color: var(--ink-2); }
-.parking-field-brief ul { padding-left: 18px; list-style: square; }
-.parking-field-brief .field-brief-print {
-  min-height: 44px;
-  margin-top: 8px;
-  padding-inline: 12px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 4px;
-  font-weight: 600;
+.field-sheet a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.field-sheet a:focus-visible { outline: 2px solid #0b6d88; outline-offset: 2px; }
+.field-sheet h3 { margin-bottom: 3px; font-size: 13px; font-weight: 700; }
+.field-sheet small { font-size: 0.95em; color: var(--paper-ink-2); }
+.field-sheet-head { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px 28px; }
+.field-sheet-head > div { grid-column: 1 / -1; }
+.field-sheet-head h2 { font: 400 27px/1.15 Lora, Georgia, serif; letter-spacing: -0.015em; }
+.field-sheet-head p, .field-sheet-head dt, .field-sheet-head dd + dd { color: var(--paper-ink-2); }
+.field-sheet-head dd strong { font-size: 1.12em; }
+.field-sheet-boundary { margin-top: 12px; padding: 7px 10px; border: 1.5px solid var(--paper-ink); }
+
+.lot-plan { display: block; width: 100%; margin-bottom: 4px; height: auto; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.lot-plan-asphalt { fill: #d9dedb; }
+.lot-plan-outline { fill: none; stroke: #16201c; stroke-width: 0.5; stroke-linejoin: round; }
+.lot-plan-garden { fill: #6b2fa0; }
+.lot-plan-paving { fill: #fff; }
+.lot-plan-hatch { stroke: #6b2fa0; stroke-width: 1.5; }
+.lot-plan-band { stroke: #6b2fa0; stroke-width: 0.5; }
+.lot-plan-key path { fill: none; stroke: #3d4a45; stroke-width: 0.45; }
+.lot-plan-key text { font-size: 4.4px; fill: #3d4a45; }
+.field-sheet-note { margin-top: 6px; font-size: 0.94em; color: var(--paper-ink-2); }
+
+.field-sheet table { width: 100%; margin-top: 14px; border-collapse: collapse; table-layout: fixed; }
+.field-sheet :is(th, td) { padding: 3px 8px 3px 0; border-bottom: 1px solid #d3dad6; text-align: left; vertical-align: top; font-weight: 400; }
+.field-sheet thead :is(th, td) { border-bottom: 1.5px solid var(--paper-ink); font-weight: 700; }
+.field-sheet thead th { font-size: 1.12em; }
+.field-sheet thead td { width: 25%; padding-right: 18px; font-weight: 400; vertical-align: bottom; }
+.field-sheet td b { font-weight: 700; }
+.field-sheet .field-sheet-group th { padding-top: 6px; border-bottom-color: var(--paper-rule); font-weight: 700; }
+.field-sheet-tradeoff { margin-top: 12px; }
+.field-sheet-tradeoff p + p { margin-top: 3px; }
+.field-sheet-columns { display: grid; grid-template-columns: 1.15fr 1fr; gap: 26px; margin-top: 12px; }
+.field-sheet-columns li { margin-top: 2px; padding-left: 10px; text-indent: -10px; }
+.field-sheet-columns li::before { content: "– "; }
+.field-sheet-checks { margin-top: 12px; }
+.field-sheet-checks ul { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 26px; }
+.field-sheet-checks li { position: relative; padding-left: 18px; }
+.field-sheet-checks li::before { content: ""; position: absolute; left: 0; top: 0.22em; width: 10px; height: 10px; border: 1.2px solid var(--paper-ink); }
+.field-sheet-lines { height: 58px; margin-top: 8px; border-bottom: 1px solid var(--paper-rule); background: linear-gradient(var(--paper-rule), var(--paper-rule)) 0 28px / 100% 1px no-repeat; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.field-sheet footer { margin-top: 10px; font-size: 0.9em; color: var(--paper-ink-2); overflow-wrap: anywhere; }
+
+@media screen and (max-width: 1100px) {
+  .field-page-body { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .field-controls { position: static; max-width: 560px; }
+  .field-print--end { display: block; }
 }
-.field-brief-print:hover { background: var(--ground); }
-.field-brief-print:focus-visible, .field-brief-jump:focus-visible, .parking-field-brief:focus-visible {
-  outline: 2px solid var(--water);
-  outline-offset: 3px;
+@media screen and (max-width: 640px) {
+  .field-page { padding: 16px 16px 72px; }
+  .field-sheet { margin-inline: -8px; padding: 20px 16px; font-size: 13.5px; }
+  .field-sheet-head h2 { font-size: 24px; }
+  .field-sheet-head, .field-sheet-columns, .field-sheet-checks ul { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .field-sheet-checks ul { gap: 6px; }
+  .field-sheet :is(th, td) { padding-right: 6px; overflow-wrap: break-word; }
+  .field-sheet td small { display: block; }
+  /* Row headings take their own line so three columns of numbers stay readable. */
+  .field-sheet tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .field-sheet tbody tr { padding: 5px 0; border-bottom: 1px solid #d3dad6; }
+  .field-sheet tbody :is(th, td) { border-bottom: 0; padding-block: 1px; }
+  .field-sheet tbody th { grid-column: 1 / -1; color: var(--paper-ink-2); }
+  .field-sheet .field-sheet-group th { color: var(--paper-ink); }
+  .field-sheet thead td { grid-column: 1 / -1; order: 1; width: auto; margin-top: 4px; border: 0; }
 }
-.field-brief-jump { display: inline-flex; align-items: center; min-height: 44px; }
-.parking-field-brief .field-brief-notes { display: none; }
 
 @media print {
-  @page field-brief-page { margin: 14mm; }
-  body:has(.parking-field-brief) { page: field-brief-page; }
-  body:has(.parking-field-brief) :is(.atlas-app > :not(.demo-case), .demo-case-head, .demo-plate-col, .demo-book > :not(.parking-field-brief), .field-brief-print) {
-    display: none !important;
-  }
-  body:has(.parking-field-brief) :is(.atlas-app, .demo-case, .demo-case-body, .demo-book) {
-    display: block;
-    width: auto;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    background: white;
-  }
-  .parking-field-brief {
-    --ink: #17221e;
-    --ink-2: #23342c;
-    --rule-strong: #87938c;
-    padding: 0;
-    margin: 0;
-    border: 0;
-    background: white;
-    font-size: 10pt;
-    line-height: 1.45;
-  }
-  .parking-field-brief :is(section, table, .field-brief-context) { break-inside: avoid; }
-  .parking-field-brief .field-brief-notes { display: block; margin-top: 10px; }
+  @page field-brief-page { size: letter; margin: 10mm 13mm; }
+  body:has(.field-page) { page: field-brief-page; }
+  body:has(.field-page), body:has(.field-page) :is(#root, .atlas-app) { background: #fff; }
+  body:has(.field-page) :is(.atlas-app > :not(.field-page), .field-page-head, .field-controls, .field-print, .demo-sources) { display: none !important; }
+  body:has(.field-page) :is(.atlas-app, .field-page, .field-page-body, .field-page-sheet) { display: block; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; }
+  .field-sheet { padding: 0; font-size: 8.4pt; line-height: 1.34; break-inside: avoid; }
+  .field-sheet h3 { margin-bottom: 1px; font-size: 9.2pt; }
+  .field-sheet tbody :is(th, td) { padding-block: 2px; }
+  .field-sheet :is(.field-sheet-boundary, .field-sheet-tradeoff, .field-sheet-columns, .field-sheet-checks, table) { margin-top: 9px; }
+  .field-sheet-boundary { padding: 4px 8px; }
+  .field-sheet .lot-plan { width: 82%; }
+  .field-sheet-lines { height: 42px; margin-top: 4px; background-position-y: 20px; }
+  .field-withheld, .field-withheld :is(h2, p, li) { color: #000; }
 }

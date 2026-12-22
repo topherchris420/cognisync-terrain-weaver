@@ -175,6 +175,7 @@ export function Slider({
   format,
   onChange,
   hint,
+  valueText,
 }: {
   id: string;
   label: string;
@@ -185,6 +186,8 @@ export function Slider({
   format: (v: number) => string;
   onChange: (v: number) => void;
   hint?: string;
+  /** What a screen reader says as the value changes, when the bare value is not enough. */
+  valueText?: string;
 }) {
   return (
     <div className="demo-slider">
@@ -192,7 +195,7 @@ export function Slider({
         <span>{label}</span>
         <output htmlFor={id}>{format(value)}</output>
       </label>
-      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-describedby={hint ? `${id}-hint` : undefined} />
+      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-describedby={hint ? `${id}-hint` : undefined} aria-valuetext={valueText} />
       {hint && (
         <p id={`${id}-hint`} className="demo-hint">
           {hint}

@@ -20,6 +20,7 @@ const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 // Guided demonstrations: no MapLibre, small chunks, data fetched from /data/demos.
 const DemosIndex = lazy(() => import("./pages/demos/DemosIndex"));
 const ParkingLotDemo = lazy(() => import("./pages/demos/ParkingLotDemo"));
+const ParkingFieldBriefPage = lazy(() => import("./pages/demos/ParkingFieldBriefPage"));
 const VineyardDemo = lazy(() => import("./pages/demos/VineyardDemo"));
 const RestorationDemo = lazy(() => import("./pages/demos/RestorationDemo"));
 
@@ -61,6 +62,7 @@ const App = () => (
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/demos" element={<DemosIndex />} />
                 <Route path="/demos/parking-lot" element={<ParkingLotDemo />} />
+                <Route path="/demos/parking-lot/brief" element={<ParkingFieldBriefPage />} />
                 <Route path="/demos/vineyard" element={<VineyardDemo />} />
                 <Route path="/demos/restoration" element={<RestorationDemo />} />
                 <Route path="/auth" element={<Auth />} />

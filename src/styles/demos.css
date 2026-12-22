@@ -40,6 +40,17 @@
 .demo-plate-col { position: sticky; top: 20px; }
 .demo-book { min-width: 0; }
 
+/* The one filled button on a demonstration page: its primary action. */
+.demo-button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px;
+  border-radius: 6px; background: var(--ink); color: var(--ground); font-size: 15px; font-weight: 600; text-decoration: none;
+}
+.demo-button:hover { background: #fff; }
+.demo-button:focus-visible { outline: 2px solid var(--water); outline-offset: 3px; }
+.demo-button:disabled { background: var(--rule-strong); color: var(--ink-2); cursor: not-allowed; }
+.demo-primary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 20px; }
+.demo-primary > span { flex: 1 1 15rem; font-size: 13.5px; line-height: 1.5; }
+
 /* ------------------------------------------------------------ plates */
 .demo-plate { margin: 0; }
 .demo-plate-frame { position: relative; overflow: hidden; border: 1px solid var(--rule); border-radius: 4px; background: var(--plate-deep); }

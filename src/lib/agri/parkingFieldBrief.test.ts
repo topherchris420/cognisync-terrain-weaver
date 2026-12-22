@@ -1,6 +1,31 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { stormCapture } from "./gi";
-import { PARKING_FIELD_OPTIONS, parkingFieldComparison } from "./parkingFieldBrief";
+import type { Fixture, ParkingData } from "./fixtures";
+import { longTermCapture, retrofitCost, stormCapture } from "./gi";
+import {
+  buildFieldBrief,
+  describeTradeoff,
+  formatVolume,
+  keptOut,
+  PARKING_FIELD_OPTIONS,
+  parkingFieldComparison,
+  parkingStorms,
+  readScenario,
+  REFERENCE_SCENARIO,
+  scenarioQuery,
+  spacesByArea,
+  unitCostPerSqFt,
+  type FieldBrief,
+  type FieldScenario,
+} from "./parkingFieldBrief";
+
+const load = () => JSON.parse(readFileSync("public/data/demos/flushing-parking-field.json", "utf8")) as Fixture<ParkingData>;
+
+function ready(scenario: Partial<FieldScenario> = {}, fixture = load()): FieldBrief {
+  const result = buildFieldBrief(fixture, { ...REFERENCE_SCENARIO, ...scenario });
+  if (!result.ok) throw new Error(result.problems.join(" "));
+  return result.brief;
+}
 
 describe("Flushing field brief", () => {
   it.each([5, 25.4, 80])("uses the same %s mm storm for both scenarios and the existing model", (mm) => {
@@ -19,5 +44,143 @@ describe("Flushing field brief", () => {
   });
   it("treats touching ranges as indistinguishable", () => {
     expect(parkingFieldComparison(2652, 0).rangesOverlap).toBe(true);
+  });
+});
+
+describe("same storm, one change", () => {
+  it.each(["typical", "inch", "heavy", "max"])("holds the storm, the untreated lot and the other option fixed (%s)", (stormId) => {
+    const before = ready({ stormId });
+    const garden = ready({ stormId, edgesPct: 9 });
+    const paving = ready({ stormId, permeablePct: 20 });
+    for (const after of [garden, paving]) {
+      expect(after.storm).toEqual(before.storm);
+      expect(after.baseline).toBe(before.baseline);
+      expect(after.site).toEqual(before.site);
+    }
+    expect(garden.options[1]).toEqual(before.options[1]);
+    expect(garden.options[0].central).toBeLessThan(before.options[0].central);
+    expect(paving.options[0]).toEqual(before.options[0]);
+    expect(paving.options[1].central).toBeGreaterThan(before.options[1].central);
+  });
+
+  it("changes only the area: practice, loading and storage come from the reference options", () => {
+    const brief = ready({ edgesPct: 8, permeablePct: 25 });
+    brief.options.forEach((o, i) => {
+      const allocation = { ...PARKING_FIELD_OPTIONS[i].allocation, footprintShare: [0.08, 0.25][i] };
+      expect(o.allocation).toEqual(allocation);
+      expect(o.central).toBe(stormCapture(brief.site.areaM2, brief.storm.mm, [allocation]).retrofitRunoffM3);
+      expect(o.cost).toEqual(retrofitCost(brief.site.areaM2, [allocation]).total);
+    });
+  });
+
+  it("keeps the reference result", () => {
+    const brief = ready();
+    expect(brief.baseline).toBeCloseTo(53.3, 1);
+    expect(brief.options.map((o) => Number(o.central.toFixed(1)))).toEqual([18.1, 13.3]);
+    expect(brief.cautions).toEqual([]);
+  });
+});
+
+describe("missing and invalid inputs", () => {
+  const withheld = (scenario: Partial<FieldScenario>, edit: (f: Fixture<ParkingData>) => void = () => undefined) => {
+    const fixture = load();
+    edit(fixture);
+    const result = buildFieldBrief(fixture, { ...REFERENCE_SCENARIO, ...scenario });
+    expect(result).not.toHaveProperty("brief");
+    return result.ok ? "" : result.problems.join(" ");
+  };
+
+  it.each([0, 16, -6, 6.5, Number.NaN, Number.POSITIVE_INFINITY])("withholds the brief for a rain garden share of %s", (edgesPct) => {
+    expect(withheld({ edgesPct })).toMatch(/Rain garden needs a whole share/);
+  });
+  it.each([4, 51, Number.NaN])("withholds the brief for a paving share of %s", (permeablePct) => {
+    expect(withheld({ permeablePct })).toMatch(/Permeable paving needs a whole share/);
+  });
+  it.each(["", "hurricane", "toString"])("withholds the brief for the storm %j", (stormId) => {
+    expect(withheld({ stormId })).toMatch(/not one of the four/);
+  });
+  it.each([undefined, null, 0, -1, Number.NaN, "2652"])("withholds the brief when the lot area is %s", (area) => {
+    expect(withheld({}, (f) => Object.assign(f.data.site, { areaM2: area }))).toMatch(/lot area is missing/);
+  });
+  it("withholds the brief without an outline, a source date or a hash", () => {
+    expect(withheld({}, (f) => Object.assign(f.data.site, { ring: [] }))).toMatch(/outline/);
+    expect(withheld({}, (f) => Object.assign(f.provenance, { retrievedAt: "" }))).toMatch(/source date/);
+    expect(withheld({}, (f) => Object.assign(f.provenance, { contentHash: "" }))).toMatch(/hash/);
+    expect(withheld({}, (f) => Object.assign(f, { data: undefined, provenance: undefined }))).toMatch(/lot area is missing/);
+  });
+  it("withholds a gauge storm when the record is empty, and still offers the published depth", () => {
+    const empty = (f: Fixture<ParkingData>) => {
+      f.data.rain.dailyMm = f.data.rain.dailyMm.map(() => null);
+    };
+    for (const stormId of ["typical", "heavy", "max"]) expect(withheld({ stormId }, empty)).toMatch(/no usable rain depth/);
+    const fixture = load();
+    empty(fixture);
+    expect(ready({}, fixture).storm.mm).toBe(25.4);
+  });
+
+  it("leaves missing gauge days out instead of counting them as dry", () => {
+    const wet = [10, 20, 30];
+    expect(parkingStorms([...wet, null, null, null])).toEqual(parkingStorms(wet));
+    const lot = [{ practice: "bioretention" as const, footprintShare: 0.06, loadingRatio: 10 }];
+    expect(longTermCapture(2652, [30, 0, 30], lot).captureShare).toBeGreaterThan(0);
+    const gap = longTermCapture(2652, [30, Number.NaN, 30], lot);
+    expect([gap.captureShare, gap.retrofitRunoffM3, gap.overflowDays]).toEqual([Number.NaN, Number.NaN, Number.NaN]);
+  });
+
+  it("does not invent a parking count", () => {
+    for (const capacity of [undefined, "", "many", "0"]) {
+      const fixture = load();
+      Object.assign(fixture.data.site.osmTags, { capacity });
+      expect(ready({}, fixture).mappedSpaces).toBeNull();
+    }
+    expect(ready().mappedSpaces).toBe(87);
+  });
+});
+
+describe("shared links", () => {
+  it("round-trips a scenario and defaults only what is absent", () => {
+    const s = { stormId: "heavy", edgesPct: 9, permeablePct: 40 };
+    expect(readScenario(new URLSearchParams(scenarioQuery(s)))).toEqual(s);
+    expect(readScenario(new URLSearchParams(""))).toEqual(REFERENCE_SCENARIO);
+  });
+  it.each(["", "abc", "6.5", "-6", "1e1", " 6"])("does not guess at garden=%j", (raw) => {
+    expect(readScenario(new URLSearchParams({ garden: raw })).edgesPct).toBeNaN();
+  });
+});
+
+describe("what the brief says", () => {
+  it("rounds volumes one way, and never rounds a remainder down to nothing", () => {
+    const brief = ready();
+    expect(formatVolume(brief, brief.baseline)).toBe("53");
+    expect(brief.options.map((o) => [formatVolume(brief, o.central), formatVolume(brief, keptOut(brief, o).central)])).toEqual([
+      ["18", "35"],
+      ["13", "40"],
+    ]);
+    expect(formatVolume(brief, 0.3)).toBe("under 1");
+    expect(formatVolume(brief, 0)).toBe("0");
+    expect(formatVolume(ready({ stormId: "typical" }), 2.93)).toBe("2.9");
+  });
+  it("reports no storage spread as such, and a spread where one exists", () => {
+    const span = (stormId: string) => ready({ stormId }).options.map((o) => keptOut(ready({ stormId }), o).span);
+    expect(span("inch")).toEqual([null, null]);
+    expect(span("heavy")).toEqual(["37–58", "59–66"]);
+  });
+  it("warns when the model treats the whole lot, and when the method is weak", () => {
+    expect(ready({ edgesPct: 12 }).cautions.join(" ")).toMatch(/whole lot to the rain garden\. Real grades/);
+    expect(ready({ stormId: "typical" }).cautions.join(" ")).toMatch(/less accurate below 12\.7 mm/);
+  });
+  it("states the tradeoff without choosing", () => {
+    expect(describeTradeoff(ready()).join(" ")).toMatch(/Permeable paving keeps out more runoff in this storm \(40 against 35 m³\).*under these assumptions only/);
+    expect(describeTradeoff(ready({ edgesPct: 9 })).join(" ")).toMatch(/The rain garden keeps out more/);
+    expect(describeTradeoff(ready({ edgesPct: 12, permeablePct: 45 })).join(" ")).toMatch(/Both options keep out about 53 m³/);
+    expect(describeTradeoff(ready({ stormId: "max" })).join(" ")).toMatch(/storage ranges overlap/);
+  });
+  it("carries both parking counts into the area estimate", () => {
+    const brief = ready();
+    expect(spacesByArea(brief, 0.06)).toBe("5");
+    expect(spacesByArea(brief, 0.15)).toBe("12–13");
+  });
+  it("prints the published unit costs", () => {
+    expect(ready().options.map(unitCostPerSqFt)).toEqual(["$18/ft² ($10–40)", "$18.25/ft² ($5.32–57.35)"]);
   });
 });

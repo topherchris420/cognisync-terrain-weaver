@@ -184,6 +184,9 @@ export interface LongTermCapture {
  * between days and drains linearly over each practice's drawdown time.
  * Daily totals hide within-storm intensity, so capture of short intense
  * bursts is likely overstated; treat the share as an upper screen.
+ *
+ * A missing day cannot be replayed: any non-finite depth makes the volumes,
+ * share and overflow count NaN instead of passing as a dry day.
  */
 export function longTermCapture(
   lotAreaM2: number,
@@ -191,6 +194,10 @@ export function longTermCapture(
   allocations: GiAllocation[],
   storage: keyof FactorRange = "central"
 ): LongTermCapture {
+  if (!dailyRainMm.every(Number.isFinite)) {
+    const unknown = Number.NaN;
+    return { years: dailyRainMm.length / 365.25, rainDays: unknown, baselineRunoffM3: unknown, retrofitRunoffM3: unknown, captureShare: unknown, overflowDays: unknown };
+  }
   const stored = allocations.map(() => 0);
   let baseline = 0;
   let retrofit = 0;
