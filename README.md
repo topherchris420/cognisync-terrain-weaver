@@ -1,24 +1,24 @@
 # Two retrofits. One storm. One page.
 
-Mannahatta compares two ways to rebuild a parking lot under the same rain, then prints a one-page brief for the first site visit.
+Outline any parking lot in the United States. Mannahatta compares a rain garden with permeable paving under the same rain, then prints a one-page brief for the first site visit.
 
-### [Create a field brief](https://phaseroot.vercel.app/demos/parking-lot/brief)
+### [Screen a parking lot](https://phaseroot.vercel.app/)
 
-[![A field brief comparing a Queens parking lot today with a rain garden and with permeable paving under the same first inch of rain. Modeled runoff leaving the lot is 53 cubic meters today, 18 with the rain garden and 13 with permeable paving.](docs/images/field-brief.png)](docs/product/flushing-field-brief.pdf)
+[![The Mannahatta home page: an address box beside a Queens parking lot shown today, with a rain garden and with permeable paving. After one inch of rain the model sends 1,880 cubic feet of runoff off the lot today, 640 with the rain garden and 470 with permeable paving.](docs/images/home.png)](https://phaseroot.vercel.app/)
 
-*From the app: Flushing #2 Municipal Parking Field, Queens. Model estimates on a mapped outline. Not surveyed geometry, a flood simulation or a construction drawing.*
+*Model estimates on a mapped outline. Not surveyed geometry, a flood simulation or a construction drawing.*
 
-## On the page
+## From address to site visit
 
-- **The comparison.** The lot today beside two options, with runoff, cost range and drained area. Change one and the storm stays fixed.
-- **What isn’t settled.** Published parking counts that disagree, untested soil, unverified drains.
-- **What to check on foot.** Six items and room for notes, plus a link that reopens the same scenario.
+1. **Find the lot** and mark its corners on satellite imagery.
+2. **Compare** it today with two options: runoff, cost range, parking given up. Change one and the storm stays fixed. Rain days come from the nearest complete NOAA gauge.
+3. **Print** the page. It says what was assumed, what is unknown and what to check on foot, and its link reopens the same scenario.
 
-No account needed. [See a sample brief (PDF)](docs/product/flushing-field-brief.pdf).
+Free, with no account. Sample briefs: [Queens, where two published parking counts disagree](docs/product/flushing-field-brief.pdf), and [Kingston, NY, outlined by hand](docs/product/kingston-field-brief.pdf).
 
 ## What it can't tell you
 
-This is pre-feasibility screening. It is not a drainage design, a flood prediction, a code-compliance determination or an infiltration guarantee. It covers one Queens lot today, and no built retrofit has been monitored to check its numbers.
+This is pre-feasibility screening. It is not a drainage design, a flood prediction, a code-compliance determination or an infiltration guarantee. An outline drawn on imagery is not a survey, costs are published U.S. ranges, and no built retrofit has been monitored to check the numbers.
 
 The wider project also routes water over terrain. Tested on a held-out storm, that model **did not beat simple low elevation** at locating reported street flooding ([R5 report](experiments/routing/R5-311-association-holdout/REPORT.md)). The brief does not use it.
 
@@ -27,7 +27,7 @@ The wider project also routes water over terrain. Tested on a held-out storm, th
 | | |
 |---|---|
 | [How the brief is calculated](docs/product/demonstrations.md#field-brief) | Inputs, methods, sources and limits |
-| [Technical overview](docs/technical-overview.md) | The map workstation, water models, evidence files and architecture |
+| [Technical overview](docs/technical-overview.md) | The map studio, water models, evidence files and architecture |
 | [Experiments](experiments/INDEX.md) | Every registered test, including the ones that failed |
 | [Validation protocol](docs/validation-protocol.md) | What was declared in advance |
 | [Pilot notes](docs/product/field-brief-pilot.md) | How to test the brief with practitioners, and what comes next |

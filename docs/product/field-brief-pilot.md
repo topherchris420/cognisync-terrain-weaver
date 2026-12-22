@@ -1,28 +1,31 @@
-# Flushing #2 field brief: first-visit pilot
+# Field brief: first-visit pilot
 
-Open the [Queens demonstration](https://phaseroot.vercel.app/demos/parking-lot)
-and choose **Create a field brief**. Give the rain garden or the permeable paving
-more or less of the lot; the storm, the lot and the other option stay fixed.
-Print the page, or save it as a PDF. How the numbers are made is in
+Start at the [front page](https://phaseroot.vercel.app/) with an address, mark
+the lot's corners, compare, and print. How the numbers are made is in
 [demonstrations.md](demonstrations.md#field-brief).
 
-[Read the one-page sample (PDF)](flushing-field-brief.pdf). It shows the
-reference options under the 25.4 mm storm.
+Two samples: [Flushing #2, Queens (PDF)](flushing-field-brief.pdf), from a mapped
+outline under the first inch, and
+[Thomas Street, Kingston NY (PDF)](kingston-field-brief.pdf), outlined by hand
+under a heavy day from the nearest gauge. Neither lot's owner took part.
 
 ## Five-minute test with three practitioners
 
 Recruit three people who prepare initial landscape or stormwater site visits.
-Use the live demo once approved and, if possible, let each person think of one
-site from their own work. No site address or other client information is needed.
+Ask each to bring one lot they have already visited, so they can judge the brief
+against what they found. An address goes to OpenStreetMap and the outline stays
+in the link, so for a confidential site ask for a similar public lot.
 
-1. Show the demo without a tour. Ask them to explain the decision they'd make
-   before a first visit and spend up to five minutes preparing a visit plan.
+1. Show the front page without a tour. Ask them to spend up to five minutes
+   getting to a printed brief for their lot, then to explain the decision they'd
+   make before a first visit.
 2. Ask what the model compared, what it did not establish, and what they'd check
-   before recommending either option. Note whether they independently find the
-   print action and whether they mistake the result for an as-built layout.
+   before recommending either option. Note where they hesitate while outlining,
+   whether they find the print action, and whether they mistake the result for an
+   as-built layout.
 3. Ask which check they would otherwise have missed, if any. Capture only
-   consented anonymous notes: time, first action, source discrepancy noticed,
-   what changed on the checklist, and any unsupported conclusion.
+   consented anonymous notes: time, first action, what the brief got wrong about
+   the lot, what changed on the checklist, and any unsupported conclusion.
 
 A useful first signal: at least two of three finish in five minutes, identify
 at least one additional concrete site check, and do not infer that the model
@@ -31,12 +34,10 @@ validation or a claim of practitioner adoption. No interviews have been run.
 
 ## Follow-ups, not built
 
-1. **Bring your own site.** The most valuable next step. A firm needs a brief for
-   its lot, not ours. It would take an outline drawn or found by address, the
-   user's own paved area and parking count, and a rain record for that place.
-   The comparison and the sheet would carry over. Wait until the pilot shows the
-   Queens page changes how people prepare.
+1. **Local storm depths.** The first inch comes from New York's plan. Let a firm
+   enter the depth its own rule uses, and print the source it names.
 2. **Local unit costs.** Let a firm replace the published ranges with its own
    and print which were used.
 3. **Field results back in.** Record the counts, inlets and infiltration tests
-   from the visit, so the second brief shows what the first one got wrong.
+   from the visit, so the second brief shows what the first one got wrong. This
+   is also the only route to checking the numbers.

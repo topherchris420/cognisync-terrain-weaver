@@ -58,7 +58,8 @@ fixture from them, and a test fails if the committed copy drifts.
 
 `/demos/parking-lot/brief` compares two of the options above, a rain garden and
 permeable paving, against the lot today under one storm. The sheet on screen is
-the sheet that prints, so there is one set of numbers.
+the sheet that prints, so there is one set of numbers. U.S. units come first.
+[Your own lot](#your-own-lot) runs the same calculation.
 
 | Part | Where it comes from |
 |---|---|
@@ -75,6 +76,34 @@ A visitor can give the rain garden 1–15 % of the lot and paving 5–50 %. The
 link in the footer reopens the scenario. If the storm, area, outline, source
 date or a share is missing or out of range, the page lists what is wrong, shows
 no numbers and disables printing.
+
+### Your own lot
+
+`/brief` takes any U.S. lot. The visitor searches for an address, marks the
+corners on Esri World Imagery, and gets the same comparison and the same sheet
+from the same functions (`buildBrief` in `src/lib/agri/parkingFieldBrief.ts`).
+Three inputs differ, and the sheet says so:
+
+![The outline step: a municipal parking lot in Kingston, New York, marked with five corners on satellite imagery, with its area, name and an optional parking count beside the map.](../images/outline-lot.jpg)
+
+*Imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community.*
+
+| Input | For your own lot |
+|---|---|
+| Area | The drawn outline, measured on the WGS84 ellipsoid (`src/lib/agri/siteBrief.ts`). The Queens outline comes out within 0.1 % of the area in its fixture. Under 1,000 ft², over 10 acres, crossed sides and slivers are refused |
+| Rain days | Daily totals for 2015–2024 from the nearest NOAA gauge within 50 km that is missing no more than 5 % of days, read from the Applied Climate Information System (`src/lib/agri/gaugeRain.ts`). A missing day or a multi-day total is left out, never counted as dry. The sheet names the gauge, its distance and how many days are missing |
+| Parking count | Whatever the visitor enters, printed as unchecked. With none, the sheet says none was supplied and gives the pavement area instead |
+
+The first inch is New York's planning depth. Elsewhere the sheet adds that the
+local rule may differ. If no gauge qualifies, or the service does not answer,
+that is the only storm offered. A link names its gauge, and a reopened brief
+uses that gauge or none.
+
+There is no account and the app stores nothing. The outline, name and settings
+are in the link, so anyone with the link can read them, and like any link it
+reaches the web host when it is opened. The address
+goes to OpenStreetMap's Nominatim, map tiles come from Esri, and the gauge
+search sends a box rounded to 0.01 degree, about 1 km.
 
 **Sources.** USDA TR-55 (CN 98, Ia = 0.2S). Unit costs: Headwaters Economics
 (2022), $18/ft² for bioretention and $18.25/ft² for permeable pavement; City of

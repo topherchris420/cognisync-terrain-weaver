@@ -5,8 +5,10 @@ description: Build, serve, and drive this app in a headless browser to verify ch
 
 # Verifying cognisync-terrain-weaver
 
-SPA: React + Vite, routes `/` (the workstation: MapLibre map + study drawer),
-`/analyze` (redirects to `/`), `/dashboard` (public feed), `/tactical` (retired,
+SPA: React + Vite, routes `/` (front page; redirects to `/analyze` when the
+query has `lat` and `lng`), `/brief` (outline a lot, compare, print),
+`/demos` (guided cases and the Queens brief), `/analyze` (the map studio:
+MapLibre map + study drawer), `/dashboard` (public feed), `/tactical` (retired,
 explains itself), `*` (404).
 
 ## Build & serve
@@ -26,7 +28,9 @@ chromium.launch({ executablePath: "/opt/pw-browsers/chromium-1194/chrome-linux/c
 ```
 
 Flows worth driving:
-- Landing → nav to `/analyze`: maplibre vendor chunk should only load on nav (code splitting).
+- `/` and a reopened `/brief?outline=…`: the maplibre vendor chunk should not load (code splitting).
+- `/brief?find=<address>` → click corners on the map → Compare options → print. Check `page.pdf({ preferCSSPageSize: true })` is one Letter page and its text matches the sheet. Needs Nominatim, ACIS (`data.rcc-acis.org`) and Esri through `page.route` as below. One Nominatim request a second at most.
+- `/demos/parking-lot/brief`: same sheet from the committed fixture, no network.
 - `/analyze`: preset chips fly the map; after `moveend` the URL syncs to `?lat=&lng=&zoom=` (flyTo animation takes ~5s — wait for it). Deep links restore the view; garbage params fall back to Manhattan default.
 - Copy-link button needs `permissions: ["clipboard-read", "clipboard-write"]` on the context.
 - `/dashboard`: skeletons → cards, or error+Retry state.

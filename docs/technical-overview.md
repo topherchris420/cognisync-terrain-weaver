@@ -12,7 +12,7 @@ Built by [Vers3Dynamics](https://vers3dynamics.com), the project brings historic
 
 It is **not** a flood-warning system, a calibrated drainage model, or a claim that AI can predict where flooding will happen. Its value is in making assumptions inspectable, comparisons controlled, and conclusions challengeable.
 
-[**Open the live map**](https://phaseroot.vercel.app/) · [**Explore the workflow**](#start-with-a-place) · [**Run locally**](#run-locally) · [**Review the experiments**](../experiments/INDEX.md) · [**Read the scientific boundary**](#scientific-boundary)
+[**Open the map studio**](https://phaseroot.vercel.app/analyze) · [**Explore the workflow**](#start-with-a-place) · [**Run locally**](#run-locally) · [**Review the experiments**](../experiments/INDEX.md) · [**Read the scientific boundary**](#scientific-boundary)
 
 ![Illustrative NOW/POSSIBLE rainwater counterfactual under identical rainfall](images/bounded-counterfactual.svg)
 
@@ -29,7 +29,7 @@ It is **not** a flood-warning system, a calibrated drainage model, or a claim th
 
 ### A first study, without needing a live classification
 
-1. Start the workstation and select **Explore an example**. Its illustrative status remains attached to the study and exported evidence.
+1. Open the [map studio](https://phaseroot.vercel.app/analyze) and select **Explore an example**. Its illustrative status remains attached to the study and exported evidence.
 2. Open **Overview** to inspect surface composition, provenance, score, and uncertainty.
 3. Open **Storm**, select rainfall and grid resolution, and run a one-hour event.
 4. Open **Mitigation** to explore budget and target constraints. Use **Sketch along the flow paths** for an editable bioswale starting point, or draw your own eligible interventions.
@@ -70,7 +70,15 @@ These are research findings, not embarrassing details to hide. The interface and
 | **A vineyard in Kakheti, Georgia** | Season, spectral index (NDVI or NDMI), inter-row cover, row direction and irrigation strategy | Sentinel-2 L2A field statistics compared with the field's own history, a FAO-56 soil-water balance on reanalysis weather, RUSLE as a relative erosion index |
 | **A degraded hillslope** | Restoration strategy, storm size, slope and soil group | Illustrative only; it stands for no real place |
 
-**Before a site visit in Queens:** [Create a field brief](https://phaseroot.vercel.app/demos/parking-lot/brief) from two retrofit options under the same storm, or [read a sample (PDF)](product/flushing-field-brief.pdf). It keeps the conflicting parking counts visible and gives a checklist for the visit. It is not a drainage design.
+**Before a site visit:** the [front page](https://phaseroot.vercel.app/) takes any U.S. address to a [field brief](https://phaseroot.vercel.app/brief): outline the lot, compare two retrofit options under the same storm, print one page. The [Queens brief](https://phaseroot.vercel.app/demos/parking-lot/brief) uses the lot above and keeps its conflicting parking counts visible ([sample PDF](product/flushing-field-brief.pdf)). [How it is calculated](product/demonstrations.md#field-brief). It is not a drainage design.
+
+| Route | What it is |
+|---|---|
+| `/` | Front page. A link with `lat` and `lng` still opens the map studio |
+| `/brief` | Field brief for your own lot |
+| `/demos` | The three cases, and the Queens brief |
+| `/analyze` | The map studio described in the rest of this document |
+| `/dashboard` | Saved studies |
 
 Every number is stamped as an observation, reference dataset, model estimate, assumption or hypothetical change, and each case ends with *how reliable is this?* and *what decision could this support?* None is independently validated. Vegetation stress is never presented as a diagnosis: on the real vineyard the alert fired in 4 of 8 seasons, too often to send to a grower without calibration, and the page says so. Design, method and commercial notes are in [docs/product](product/README.md); the agriculture experiments are A1–A3 in [experiments/INDEX.md](../experiments/INDEX.md).
 

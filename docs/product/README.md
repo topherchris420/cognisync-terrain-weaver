@@ -40,6 +40,10 @@ Every statement in these documents is one of four kinds, and says which:
   a minute with no account: a Queens parking lot, a Kakheti vineyard and an
   illustrative degraded hillslope. Every number carries an evidence stamp, and
   each case ends with "how reliable is this?" and "what decision does this support?".
+- **Built.** A [field brief](demonstrations.md#field-brief) for any U.S. parking
+  lot, now the front page of the app: outline, compare two retrofits, print one
+  page. [How to test it with practitioners](field-brief-pilot.md). Nobody
+  outside the project has used it yet.
 - **Built.** A tested science library (`src/lib/agri/`) and three agriculture
   experiments (`npm run validate:agriculture`). On the real vineyard the alert
   fired in 4 of 8 seasons, which is too often to send to a grower uncalibrated.
