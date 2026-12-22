@@ -4,7 +4,7 @@ Outline any parking lot in the United States. Mannahatta compares a rain garden 
 
 ### [Screen a parking lot](https://phaseroot.vercel.app/)
 
-[![The Mannahatta home page: an address box over a photograph of a Queens parking lot from above.](docs/images/home.png)](https://phaseroot.vercel.app/)
+[![The Mannahatta home page: a Queens parking lot from above, outlined in yellow, with a rain garden taking 6% of the lot along its low side. After one inch of rain the model keeps 1,240 of 1,880 cubic feet of runoff on the lot, for about $31,000.](docs/images/home.jpg)](https://phaseroot.vercel.app/)
 
 *Model estimates on a mapped outline. Not surveyed geometry, a flood simulation or a construction drawing.*
 

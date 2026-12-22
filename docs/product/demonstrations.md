@@ -141,6 +141,8 @@ storm, what the visit found, and which version of the scheme stands
 (`src/lib/agri/siteRecord.ts`). It adds no estimate of its own. Every volume and
 cost is worked out again by `buildBrief` from the saved lot and scenario.
 
+![A site record for the Queens lot: six checks to make on the visit beside the agreed scenario, where the rain garden keeps 1,240 of 1,880 cubic feet and permeable paving 1,410.](../images/site-record.jpg)
+
 - **Checks.** The six on the brief: stalls, drains, accessible routes, slope,
   chargers, soil. Soil waits for drains and slope, because a test spot has to be
   somewhere water can reach. Pick today's weather and the list reorders: snow rules out
