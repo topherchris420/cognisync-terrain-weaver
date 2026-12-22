@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { GaugeRecord } from "./gaugeRain";
 import { stormCapture } from "./gi";
 import { briefQuery, buildBrief, buildFieldBrief, PARKING_FIELD_OPTIONS, REFERENCE_SCENARIO, type BriefSite, type FieldScenario } from "./parkingFieldBrief";
-import { decodeOutline, encodeOutline, MAX_CORNERS, outlineAreaM2, outlineProblem, ownBriefSite, ownSiteParams, readOwnSite, readSpaces, sidesCross, snapCorner, type LngLat } from "./siteBrief";
+import { decodeOutline, encodeOutline, MAX_CORNERS, outlineAreaM2, outlineProblem, ownBriefSite, ownSiteParams, readOwnSite, readSpaces, sidesCross, snapCorner, type GroundLookups, type LngLat } from "./siteBrief";
 
 const flushing = JSON.parse(readFileSync("public/data/demos/flushing-parking-field.json", "utf8"));
 const queens = flushing.data.site.ring.slice(0, -1) as LngLat[];
@@ -114,6 +114,20 @@ describe("a brief for any lot", () => {
     const hash = (corners: LngLat[], g: GaugeRecord | null) => ownBriefSite({ ...lot, corners }, g, now).contentHash;
     expect(hash(queens, gauge())).toBe(hash(queens, gauge()));
     expect(new Set([hash(queens, gauge()), hash(queens, gauge([1, 2])), hash(queens, null), hash(box(50), gauge())]).size).toBe(4);
+  });
+  it("prints soil and slope as records, and never lets them touch a number", () => {
+    const ground: GroundLookups = {
+      soil: { status: "ready", record: [{ symbol: "RvA", name: "Riverhead fine sandy loam", share: 1, group: "A", drainage: "Well drained", waterTableCm: null, bedrockCm: null }] },
+      grade: { status: "ready", record: { slope: 0.02, bearing: 90, reliefFt: 4, year: 2022, highCorner: 0, lowCorner: 1, cornerDropFt: 4 } },
+    };
+    const words = (s: BriefSite) => s.records.flat().map((p) => (typeof p === "string" ? p : p.text)).join("");
+    const [bare, read] = [ownBriefSite(lot, gauge(), now), ownBriefSite(lot, gauge(), now, ground)];
+    expect(words(bare)).toContain("USDA soil map: not read yet.");
+    expect(words(read)).toContain("hydrologic group A, well drained.");
+    expect(words(read)).toContain("falls about 2.0% to the east");
+    expect(words(ownBriefSite(lot, gauge(), now, { soil: { status: "failed" }, grade: { status: "failed" } }))).toContain("USGS lidar: the service did not answer, so no slope is shown.");
+    expect(brief(read).options).toEqual(brief(bare).options);
+    expect(read.contentHash).not.toBe(bare.contentHash);
   });
   it("puts the lot, the gauge and the scenario in its link", () => {
     const query = new URLSearchParams(briefQuery(ownBriefSite({ ...lot, spaces: 40 }, gauge(), now), { stormId: "heavy", edgesPct: 9, permeablePct: 40 }));

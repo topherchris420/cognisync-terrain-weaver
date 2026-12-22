@@ -119,6 +119,65 @@ describe("Create a field brief", () => {
     expect(brief).not.toHaveTextContent("Parking counts disagree");
   });
 
+  it("takes the preparer’s storm and cost, and withholds the page while one is unusable", async () => {
+    open();
+    await sheet();
+    fireEvent.click(screen.getByRole("radio", { name: /Your own depth/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your storm needs a depth from 0.1 to 20 inches.");
+    fireEvent.change(screen.getByLabelText("Rain depth"), { target: { value: "4.5" } });
+    fireEvent.change(screen.getByLabelText("Where it comes from"), { target: { value: "10-year, 24-hour, NOAA Atlas 14" } });
+    const brief = await sheet();
+    expect(brief).toHaveTextContent("The preparer’s storm, 4.50 in (114.3 mm)");
+    expect(brief).toHaveTextContent("Basis: “10-year, 24-hour, NOAA Atlas 14”, as entered by the preparer and not checked.");
+    const garden = screen.getByLabelText("Rain garden");
+    fireEvent.change(garden, { target: { value: "cheap" } });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your rain garden cost needs to be from $1 to $500 per ft².");
+    expect(garden).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getAllByRole("button", { name: "Print or save as PDF" })[0]).toBeDisabled();
+    fireEvent.change(garden, { target: { value: "" } });
+    expect(row(await sheet(), "Unit cost")[1]).toBe("$18/ft² ($10–40)");
+    fireEvent.click(screen.getByRole("button", { name: /Reset/ }));
+    expect(await sheet()).toHaveTextContent("The first inch, 1.00 in (25.4 mm)");
+  });
+
+  it("shows the math behind the numbers and hands it over as a spreadsheet", async () => {
+    open();
+    const kept = row(await sheet(), "Runoff kept out")[1];
+    const saved = vi.fn((_: Blob) => "blob:x");
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: saved, revokeObjectURL: vi.fn() }));
+    fireEvent.click(screen.getByRole("radio", { name: "The math" }));
+    const math = await sheet();
+    const worked = row(math, "Runoff kept out")[0];
+    expect(Math.round(Number(worked.replace(/[^\d]/g, "")) / 10) * 10).toBe(Number(kept.split(" ")[0].replace(",", "")));
+    expect(math).toHaveTextContent("Q = (P − Ia)² ÷ (P − Ia + S)");
+    expect(math).toHaveTextContent("Pre-feasibility screening only. Not a drainage design");
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    fireEvent.click(screen.getAllByRole("button", { name: "Download the spreadsheet" })[0]);
+    expect(saved.mock.calls[0][0].type).toContain("spreadsheetml");
+  });
+
+  it("prints the aerial to mark up only once the photograph has settled", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => ({ ok: true, json: async () => (url.includes("tilemap") ? { data: [1] } : fixture) })));
+    open();
+    await sheet();
+    fireEvent.click(screen.getByRole("radio", { name: "Aerial to mark up" }));
+    const page = await sheet();
+    expect(page).toHaveTextContent("Not a survey or construction drawing.");
+    expect(within(page).getByRole("img", { name: /at 1 inch to 40 feet\. The ground falls to the southeast/ })).toBeInTheDocument();
+    const print = screen.getAllByRole("button", { name: "Print or save as PDF" })[0];
+    expect(print).toBeDisabled();
+    const tiles = await waitFor(() => {
+      const found = [...page.querySelectorAll("image")];
+      expect(found.length).toBeGreaterThan(8);
+      return found;
+    });
+    tiles.slice(1).forEach((t) => fireEvent.load(t));
+    expect(print).toBeDisabled();
+    fireEvent.error(tiles[0]);
+    expect(print).toBeEnabled();
+    expect(page).toHaveTextContent("Some or all of the photograph did not load.");
+  });
+
   it("is the primary action on the Queens page and carries the chosen storm", async () => {
     vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
     render(

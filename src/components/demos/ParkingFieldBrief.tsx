@@ -2,6 +2,7 @@ import { LotPlan } from "@/components/demos/LotPlan";
 import { formatUsd } from "@/lib/agri/format";
 import {
   briefQuery,
+  costBasis,
   describeTradeoff,
   formatArea,
   formatCubicMetres,
@@ -11,10 +12,12 @@ import {
   keptOut,
   percent,
   spacesByArea,
+  storageDepthInches,
   unitCostPerSqFt,
   type FieldBrief,
   type Statement,
 } from "@/lib/agri/parkingFieldBrief";
+import { compass } from "@/lib/agri/groundRecords";
 import { SITE } from "@/lib/site";
 import "@/styles/parking-field-brief.css";
 
@@ -81,9 +84,9 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
         <caption className="sr-only">The lot today and two retrofit options under the same storm</caption>
         <thead>
           <tr>
-            <td className="field-sheet-note">Schematic, not surveyed. Areas are to scale on the outline; placement is illustrative.</td>
+            <td className="field-sheet-note">Schematic, not surveyed. Areas are to scale on the outline; placement is illustrative{site.grade?.bearing != null && ", with the garden on the low side. The arrow is the average fall"}.</td>
             <th scope="col">
-              <LotPlan ring={site.ring} label="Plan of the lot today, all asphalt." />
+              <LotPlan ring={site.ring} grade={site.grade} label={`Plan of the lot today, all asphalt.${site.grade?.bearing != null ? ` The ground falls to the ${compass(site.grade.bearing)}.` : ""}`} />
               Today
             </th>
             {options.map((o) => (
@@ -92,6 +95,7 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
                   ring={site.ring}
                   practice={o.allocation.practice === "bioretention" ? "bioretention" : "permeable"}
                   share={o.allocation.footprintShare}
+                  grade={site.grade}
                   label={`Schematic plan: ${percent(o.allocation.footprintShare)} of the lot changed.`}
                 />
                 {o.label}
@@ -157,14 +161,19 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
             ))}
           </tr>
           <tr>
+            <th scope="row">Storage depth</th>
+            <td>–</td>
+            {options.map((o) => (
+              <td key={o.id}>{storageDepthInches(o)}</td>
+            ))}
+          </tr>
+          <tr>
             <th scope="row">Construction cost</th>
             <td>–</td>
             {options.map((o) => (
               <td key={o.id}>
                 <b>{formatUsd(o.cost.central)}</b>{" "}
-                <small>
-                  {formatUsd(o.cost.low)}–{formatUsd(o.cost.high)}
-                </small>
+                <small>{o.costBasis === "own" ? "at that unit cost" : `${formatUsd(o.cost.low)}–${formatUsd(o.cost.high)}`}</small>
               </td>
             ))}
           </tr>
@@ -194,8 +203,8 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
         <h3 id="field-sheet-tradeoff">The tradeoff</h3>
         <p>{describeTradeoff(brief).join(" ")}</p>
         {brief.cautions.map((c) => (
-          <p key={c}>
-            <strong>Caution.</strong> {c}
+          <p key={c} className="field-sheet-caution">
+            <strong>Caution.</strong> {c}{" "}
           </p>
         ))}
       </section>
@@ -214,7 +223,7 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
                 <Sentence parts={site.rain.statement} />
               </li>
             )}
-            <li>Unit costs: published U.S. ranges, not local bids.</li>
+            <li>{costBasis(options)}</li>
           </ul>
         </section>
         <section aria-labelledby="field-sheet-unknown">
@@ -222,7 +231,8 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
           <ul>
             <li>The whole outline is treated as asphalt (TR-55 CN 98). Runoff and cost scale with its area.</li>
             <li>Storage starts empty and runoff reaches it freely.</li>
-            <li>Unknown: soil and infiltration, grades, inlets and where they discharge, utilities, and the current stall layout.</li>
+            <li>Soil and slope are untested and change no number.</li>
+            <li>Unknown: tested infiltration, surveyed grades, inlets and where they discharge, utilities, and the current stall layout.</li>
             <li>Ranges cover storage and unit cost only, not rain or soil.</li>
           </ul>
         </section>
@@ -251,11 +261,13 @@ export function ParkingFieldBrief({ brief, preparedOn = new Date() }: { brief: F
           </li>
         </ul>
         <div className="field-sheet-lines">
-          <p>Notes</p>
-          <div aria-hidden="true">
-            {Array.from({ length: 16 }, (_, i) => (
-              <i key={i} />
-            ))}
+          <div>
+            <p>Notes</p>
+            <div aria-hidden="true">
+              {Array.from({ length: 16 }, (_, i) => (
+                <i key={i} />
+              ))}
+            </div>
           </div>
         </div>
       </section>

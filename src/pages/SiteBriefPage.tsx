@@ -5,8 +5,9 @@ import { AppNav } from "@/components/AppNav";
 import { BriefWorkbench } from "@/components/brief/BriefWorkbench";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { findGauge, MAX_GAUGE_KM, readGauge, type GaugeRecord } from "@/lib/agri/gaugeRain";
+import { readGrade, readSoil, type Lookup } from "@/lib/agri/groundRecords";
 import { formatArea } from "@/lib/agri/parkingFieldBrief";
-import { cleanName, middleOf, NAME_LIMIT, outlineAreaM2, outlineProblem, ownBriefSite, ownSiteParams, readOwnSite, readSpaces, snapCorner, type LngLat, type OwnSite } from "@/lib/agri/siteBrief";
+import { cleanName, middleOf, NAME_LIMIT, outlineAreaM2, outlineProblem, ownBriefSite, ownSiteParams, readOwnSite, readSpaces, snapCorner, type GroundLookups, type LngLat, type OwnSite } from "@/lib/agri/siteBrief";
 import { lookupLocations, shortPlace, type GeocodeResult } from "@/lib/geocode";
 import "@/styles/atlas.css";
 import "@/styles/demos.css";
@@ -143,7 +144,7 @@ function OutlineStep({ initial, find, onDone }: { initial: OwnSite | null; find:
           </button>
         </form>
         <p className="outline-privacy">
-          No account, and nothing is saved: the outline lives in the link. Searches go to OpenStreetMap, imagery comes from Esri, and an approximate location goes to the NOAA regional climate centers to find a rain gauge.
+          No account, and nothing is saved here: the outline lives in the link. Searches go to OpenStreetMap and imagery comes from Esri. To make the brief, the outline goes to USDA and its position to USGS for soil and slope, and an approximate location goes to the NOAA regional climate centers for rain.
         </p>
       </div>
       <Suspense fallback={<div className="outline-map"><p className="outline-map-note">Loading the map…</p></div>}>
@@ -179,9 +180,32 @@ function useGauge(corners: LngLat[], pinned: string | null): [Rain, () => void] 
   return [rain, () => setAttempt((n) => n + 1)];
 }
 
+const LOADING: GroundLookups = { soil: { status: "loading" }, grade: { status: "loading" } };
+
+/** Soil map and lidar for the lot, each on its own: one failing does not hold up or hide the other. */
+function useGround(corners: LngLat[]): [GroundLookups, () => void] {
+  const [ground, setGround] = useState(LOADING);
+  const [attempt, setAttempt] = useState(0);
+  const [lot] = useState(corners);
+  useEffect(() => {
+    const controller = new AbortController();
+    setGround(LOADING);
+    const settle = <K extends keyof GroundLookups>(key: K, value: GroundLookups[K]) => {
+      if (!controller.signal.aborted) setGround((g) => ({ ...g, [key]: value }));
+    };
+    const read = <T,>(record: T | null): Lookup<T> => (record === null ? { status: "none" } : { status: "ready", record });
+    readSoil(lot, controller.signal).then((r) => settle("soil", read(r)), () => settle("soil", { status: "failed" }));
+    readGrade(lot, controller.signal).then((r) => settle("grade", read(r)), () => settle("grade", { status: "failed" }));
+    return () => controller.abort();
+  }, [lot, attempt]);
+  return [ground, () => setAttempt((n) => n + 1)];
+}
+
 function OwnBrief({ own, pinnedGauge, editQuery }: { own: OwnSite; pinnedGauge: string | null; editQuery: string }) {
   const [rain, retry] = useGauge(own.corners, pinnedGauge);
-  const site = useMemo(() => ownBriefSite(own, rain.gauge, rain.at), [own, rain]);
+  const [ground, retryGround] = useGround(own.corners);
+  const site = useMemo(() => ownBriefSite(own, rain.gauge, rain.at, ground), [own, rain, ground]);
+  const failed = [ground.soil.status === "failed" && "USDA soil map", ground.grade.status === "failed" && "USGS lidar"].filter(Boolean);
   return (
     <main id="main" className="field-page">
       <header className="field-page-head">
@@ -195,18 +219,26 @@ function OwnBrief({ own, pinnedGauge, editQuery }: { own: OwnSite; pinnedGauge: 
       <BriefWorkbench
         site={site}
         waiting={rain.status === "loading" ? "Reading the nearest complete rain record…" : null}
+        readingGround={ground.soil.status === "loading" || ground.grade.status === "loading"}
         aside={
-          rain.status === "ready" ? (
-            <p className="field-gauge">Rain days come from {rain.gauge.name}, {Math.max(1, Math.round(rain.gauge.distanceKm / 1.609344))} mi away.</p>
-          ) : rain.status === "failed" ? (
-            <p className="field-gauge" role="alert">
-              The rain record service did not answer. The first inch still works. <button type="button" onClick={retry}>Try again</button>
-            </p>
-          ) : rain.status === "none" ? (
-            <p className="field-gauge" role="status">
-              {pinnedGauge === null ? `No NOAA daily gauge within ${Math.round(MAX_GAUGE_KM / 1.609344)} mi has a near-complete record for 2015–2024.` : "The gauge named in this link has no usable record."} Only the first inch is available.
-            </p>
-          ) : null
+          <>
+            {rain.status === "ready" ? (
+              <p className="field-gauge">Rain days come from {rain.gauge.name}, {Math.max(1, Math.round(rain.gauge.distanceKm / 1.609344))} mi away.</p>
+            ) : rain.status === "failed" ? (
+              <p className="field-gauge" role="alert">
+                The rain record service did not answer. The first inch still works. <button type="button" onClick={retry}>Try again</button>
+              </p>
+            ) : rain.status === "none" ? (
+              <p className="field-gauge" role="status">
+                {pinnedGauge === null ? `No NOAA daily gauge within ${Math.round(MAX_GAUGE_KM / 1.609344)} mi has a near-complete record for 2015–2024.` : "The gauge named in this link has no usable record."} Only the first inch is available.
+              </p>
+            ) : null}
+            {failed.length > 0 && (
+              <p className="field-gauge" role="status">
+                The {failed.join(" and ")} did not answer. The numbers don’t use {failed.length > 1 ? "them" : "it"}, and the brief says so. <button type="button" onClick={retryGround}>Try again</button>
+              </p>
+            )}
+          </>
         }
         siteSources={
           <>
@@ -215,6 +247,12 @@ function OwnBrief({ own, pinnedGauge, editQuery }: { own: OwnSite; pinnedGauge: 
               <li>Outline: drawn by the preparer over Esri World Imagery. The area is measured on the WGS84 ellipsoid. It is only as good as the drawing, and imagery can be years old or off by several feet.</li>
               <li>
                 Rain: daily totals for 2015–2024 from the nearest NOAA gauge missing no more than 5% of days, read through the <a href="https://www.rcc-acis.org/">Applied Climate Information System</a>. Missing days and multi-day totals are left out, never counted as dry.
+              </li>
+              <li>
+                Soil: the map unit covering most of the outline, from the USDA NRCS soil survey through <a href="https://sdmdataaccess.nrcs.usda.gov/">Soil Data Access</a>. Survey units cover several acres and can miss what is under one lot.
+              </li>
+              <li>
+                Slope: a flat plane fitted to ground heights inside the outline, from the USGS <a href="https://www.usgs.gov/3d-elevation-program">3D Elevation Program</a>, and only where its grid is 3 m or finer. No direction is given under 0.5%, or where one plane fits poorly.
               </li>
             </ul>
           </>
@@ -233,7 +271,7 @@ const SiteBriefPage = () => {
     [outline, name, spaces]
   );
   const editing = params.get("edit") === "1";
-  const scenario = Object.fromEntries(["storm", "garden", "paving"].flatMap((k) => (params.has(k) ? [[k, params.get(k)!]] : [])));
+  const scenario = Object.fromEntries(["storm", "depth", "basis", "garden", "paving", "gardencost", "pavingcost"].flatMap((k) => (params.has(k) ? [[k, params.get(k)!]] : [])));
   const finish = (site: OwnSite) => {
     const next = { ...ownSiteParams(site), ...scenario };
     // Back returns to the drawing with its corners, not to a blank map.

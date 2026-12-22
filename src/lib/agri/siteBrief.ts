@@ -10,6 +10,7 @@
 import { stableHash } from "@/lib/counterfactual/hashing";
 import { gaugeDataUrl, type BriefSite, type Statement } from "./parkingFieldBrief";
 import type { GaugeRecord } from "./gaugeRain";
+import { gradeStatement, soilStatement, type GradeRecord, type Lookup, type SoilUnit } from "./groundRecords";
 
 export type LngLat = [number, number];
 
@@ -21,7 +22,7 @@ export const MAX_AREA_M2 = 40_469;
 /* ------------------------------------------------------------- geometry */
 
 /** Metres per degree of longitude and latitude on the WGS84 ellipsoid. */
-function metresPerDegree(lat: number): [number, number] {
+export function metresPerDegree(lat: number): [number, number] {
   const a = 6378137;
   const e2 = 0.00669437999014;
   const rad = Math.PI / 180;
@@ -30,7 +31,7 @@ function metresPerDegree(lat: number): [number, number] {
 }
 
 /** Corners in metres from the first one, x east and y north. */
-function toMetres(corners: LngLat[]): LngLat[] {
+export function toMetres(corners: LngLat[]): LngLat[] {
   if (!corners.length) return [];
   const [lng0, lat0] = corners[0];
   const [mx, my] = metresPerDegree(lat0);
@@ -179,8 +180,14 @@ export function middleOf(corners: LngLat[]): LngLat {
 
 const KM_PER_MILE = 1.609344;
 
-/** `gauge` is null when none was usable; the published storm still works. `now` is when the outline and rain were read. */
-export function ownBriefSite(site: OwnSite, gauge: GaugeRecord | null, now: Date): BriefSite {
+export interface GroundLookups {
+  soil: Lookup<SoilUnit[]>;
+  grade: Lookup<GradeRecord>;
+}
+const NOT_READ: GroundLookups = { soil: { status: "loading" }, grade: { status: "loading" } };
+
+/** `gauge` is null when none was usable; the published storm still works. `now` is when the outline and records were read. */
+export function ownBriefSite(site: OwnSite, gauge: GaugeRecord | null, now: Date, ground: GroundLookups = NOT_READ): BriefSite {
   const [lng, lat] = middleOf(site.corners);
   const ring: LngLat[] = [...site.corners, site.corners[0]];
   const missing = gauge ? gauge.dailyMm.filter((v) => v === null).length : 0;
@@ -203,11 +210,14 @@ export function ownBriefSite(site: OwnSite, gauge: GaugeRecord | null, now: Date
       site.spaces === null
         ? [{ text: "No parking count.", strong: true }, " None was supplied, so none is shown. Count the stalls on site."]
         : [{ text: "One parking count.", strong: true }, ` ${site.spaces.toLocaleString("en-US")} ${site.spaces === 1 ? "space" : "spaces"}, entered by the preparer and not checked against a second source.`],
+      soilStatement(ground.soil),
+      gradeStatement(ground.grade),
     ],
+    grade: ground.grade.status === "ready" ? ground.grade.record : null,
     rain: gauge && { gauge: gauge.name, dailyMm: gauge.dailyMm, statement },
     planNote: "; your local rule may differ",
     retrievedAt: now.toISOString(),
-    contentHash: stableHash({ ring, gauge: gauge && { id: gauge.id, dailyMm: gauge.dailyMm } }),
+    contentHash: stableHash({ ring, gauge: gauge && { id: gauge.id, dailyMm: gauge.dailyMm }, ground }),
     path: "/brief",
     params: { ...ownSiteParams(site), ...(gauge ? { gauge: gauge.id } : {}) },
   };

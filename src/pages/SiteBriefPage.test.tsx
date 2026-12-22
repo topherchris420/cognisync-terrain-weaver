@@ -19,13 +19,25 @@ vi.mock("@/components/brief/OutlineMap", () => ({
 const DAYS = 3653;
 let gauge: { status?: number; ids: string[]; values: (i: number) => string };
 let asked: string[];
+let ground: { soil?: number; grade?: number };
+const rainAsked = () => asked.filter((u) => u.startsWith("data.rcc-acis"));
 beforeEach(() => {
   asked = [];
+  ground = {};
   gauge = { ids: ["USC00305426"], values: (i) => (i === 0 ? "4.00" : i % 3 ? "0.00" : "0.40") };
   vi.stubGlobal("fetch", async (raw: string) => {
     const url = new URL(raw);
     asked.push(url.hostname + url.pathname + url.search);
     if (url.hostname.startsWith("nominatim")) return { ok: true, json: async () => [{ display_name: "12, Main Street, Kingston, New York, United States", lat: "41.93", lon: "-74.002" }] };
+    if (url.hostname.startsWith("sdmdataaccess"))
+      return ground.soil ? { ok: false, status: ground.soil } : { ok: true, json: async () => ({ Table: [["RvA", "Riverhead fine sandy loam", "A", "Well drained", null, null, "10"]] }) };
+    if (url.hostname.startsWith("epqs")) return { ok: true, json: async () => ({ resolution: 1, attributes: { AcquisitionDate: "3/6/2022" } }) };
+    if (url.hostname.startsWith("elevation")) {
+      if (ground.grade) return { ok: false, status: ground.grade };
+      const [cols, rows] = url.searchParams.get("size")!.split(",").map(Number);
+      // Falls to the east.
+      return { ok: true, arrayBuffer: async () => Float32Array.from({ length: cols * rows }, (_, i) => 100 - 0.05 * (i % cols)).buffer };
+    }
     if (gauge.status) return { ok: false, status: gauge.status };
     const query = JSON.parse(url.searchParams.get("params")!);
     const meta = (id: string) => ({ name: `GAUGE ${id}`, ll: [-74.1, 41.8], sids: [`${id} 6`], valid_daterange: [["1940-01-01", "2026-12-21"]] });
@@ -116,7 +128,8 @@ describe("a brief for your own lot", () => {
     open(new URL(printed).search);
     await waitFor(async () => expect(within(await sheet()).getByRole("table").textContent).toBe(table));
     // The link names its gauge, so no other gauge is searched for.
-    expect(asked.every((u) => u.includes("StnData") && u.includes("USC00305426"))).toBe(true);
+    expect(rainAsked().length).toBeGreaterThan(0);
+    expect(rainAsked().every((u) => u.includes("StnData") && u.includes("USC00305426"))).toBe(true);
   });
 
   it("does not print until the rain record has settled", async () => {
@@ -145,6 +158,40 @@ describe("a brief for your own lot", () => {
     gauge.status = undefined;
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await sheet()).toHaveTextContent("The wettest day, 4.00 in (101.6 mm)");
+  });
+
+  it("looks up the soil and slope, and prints them as records", async () => {
+    open(link());
+    const brief = await sheet();
+    await waitFor(() => expect(brief).toHaveTextContent("USDA soil map: Riverhead fine sandy loam (RvA), hydrologic group A, well drained."));
+    await waitFor(() => expect(brief).toHaveTextContent(/USGS lidar, 2022: falls about \d\.\d% to the east/));
+    expect(brief).toHaveTextContent("Soil and slope are untested and change no number.");
+    expect(brief).toHaveTextContent("with the garden on the low side");
+    expect(within(brief).getByRole("img", { name: /The ground falls to the east/ })).toBeInTheDocument();
+  });
+
+  it("still makes the brief when soil and slope fail, says so on the page, and offers a retry", async () => {
+    ground = { soil: 500, grade: 502 };
+    open(link());
+    const brief = await sheet();
+    expect(await screen.findByText(/The USDA soil map and USGS lidar did not answer/)).toBeInTheDocument();
+    expect(brief).toHaveTextContent("USDA soil map: the service did not answer, so no soil is shown.");
+    expect(brief).not.toHaveTextContent("on the low side");
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Print or save as PDF" })[0]).toBeEnabled());
+    ground = {};
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(brief).toHaveTextContent("Riverhead fine sandy loam"));
+  });
+
+  it("keeps the preparer’s storm and costs while the outline is edited", async () => {
+    const typed = { storm: "own", depth: "4.5", basis: "County manual", garden: "6", paving: "30", gardencost: "22", pavingcost: "14.5" };
+    open(link(typed));
+    expect(await sheet()).toHaveTextContent("Basis: “County manual”, as entered by the preparer and not checked.");
+    fireEvent.click(screen.getByRole("link", { name: "Edit the outline" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Compare options" }));
+    const brief = await sheet();
+    expect(brief).toHaveTextContent("The preparer’s storm, 4.50 in (114.3 mm)");
+    expect(brief).toHaveTextContent("$14.50/ft², the preparer’s");
   });
 
   it("never swaps in another gauge for the one a link names", async () => {

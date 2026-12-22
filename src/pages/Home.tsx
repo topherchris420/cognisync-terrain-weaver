@@ -42,6 +42,7 @@ function LiveComparison() {
               ring={brief.site.ring}
               practice={option ? (option.allocation.practice === "bioretention" ? "bioretention" : "permeable") : undefined}
               share={option?.allocation.footprintShare}
+              grade={brief.site.grade}
               label={option ? `Schematic plan: ${percent(option.allocation.footprintShare)} of the lot changed.` : "Plan of the lot today, all asphalt."}
             />
             <div className="home-water" aria-hidden="true">
@@ -66,7 +67,7 @@ function LiveComparison() {
         valueText={`${edgesPct}%. ${readout(result, "edges")}`}
       />
       <footer>
-        <p>Model estimates on a mapped outline. Not surveyed, not a design.</p>
+        <p>Model estimates on a mapped outline. The arrow is the ground’s fall in lidar. Not surveyed, not a design.</p>
         <Link to={`/demos/parking-lot/brief?${scenarioQuery(scenario)}`}>Open this brief</Link>
       </footer>
     </section>
@@ -113,11 +114,13 @@ const Home = () => {
             </li>
             <li>
               <h3>Compare two retrofits</h3>
-              <p>Rain comes from the nearest NOAA gauge with a near-complete ten-year record. Change one option and the storm stays put.</p>
+              <p>Rain comes from the nearest NOAA gauge with a near-complete ten-year record, or type your own design storm and unit costs. Change one option and the storm stays put.</p>
             </li>
             <li>
-              <h3>Print one page</h3>
-              <p>Runoff, cost ranges, what nobody has checked yet, and a list to work through on foot. Its link reopens the same numbers.</p>
+              <h3>Take it to the site</h3>
+              <p>
+                One page with runoff, cost ranges and the mapped soil and slope. Beside it, an aerial to scale for marking up, and the whole calculation as a spreadsheet you can check. <Link to="/demos/parking-lot/brief">See all three for Queens</Link>.
+              </p>
             </li>
           </ol>
         </section>
@@ -126,8 +129,8 @@ const Home = () => {
           <h2 id="home-limits-title">What it can’t tell you</h2>
           <div>
             <p>
-              A brief is pre-feasibility screening. It is not a drainage design, a flood prediction, a code-compliance determination or an infiltration guarantee. Soil, grades and drains stay unknown until somebody looks, and the
-              page says so.
+              A brief is pre-feasibility screening. It is not a drainage design, a flood prediction, a code-compliance determination or an infiltration guarantee. Soil and slope come from public maps nobody has checked on your lot, and
+              drains stay unknown until somebody looks. The page says so.
             </p>
             <p>
               We also built a model that routes water across terrain. In a test set up in advance, on a storm it had not seen, it did worse than simple low elevation at locating reported street flooding. So the brief doesn’t use

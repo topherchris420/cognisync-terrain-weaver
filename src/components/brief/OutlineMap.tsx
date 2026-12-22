@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import maplibregl, { type GeoJSONSource, type Map as MLMap, type Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Crosshair } from "lucide-react";
+import { IMAGERY_CREDIT, IMAGERY_TILES } from "@/lib/agri/markup";
 import { MAX_CORNERS, type LngLat } from "@/lib/agri/siteBrief";
 
-const IMAGERY = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
-const IMAGERY_CREDIT = "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community";
 const SOURCE = "lot-outline";
 /** The lower 48 states, before anybody has searched. */
 const START = { center: [-96, 38.5] as LngLat, zoom: 3.2 };
@@ -51,7 +50,7 @@ export default function OutlineMap({ corners, onChange, target }: { corners: Lng
         container: containerRef.current,
         style: {
           version: 8,
-          sources: { imagery: { type: "raster", tiles: [IMAGERY], tileSize: 256, maxzoom: 19, attribution: IMAGERY_CREDIT } },
+          sources: { imagery: { type: "raster", tiles: [IMAGERY_TILES], tileSize: 256, maxzoom: 19, attribution: IMAGERY_CREDIT } },
           layers: [{ id: "imagery", type: "raster", source: "imagery" }],
         },
         center: firstTarget.current?.center ?? START.center,

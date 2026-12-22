@@ -4,6 +4,7 @@ import type { Fixture, ParkingData } from "./fixtures";
 import { longTermCapture, retrofitCost, stormCapture } from "./gi";
 import {
   buildFieldBrief,
+  costBasis,
   describeTradeoff,
   flushingSite,
   formatArea,
@@ -17,6 +18,7 @@ import {
   REFERENCE_SCENARIO,
   scenarioQuery,
   spacesByArea,
+  storageDepthInches,
   unitCostPerSqFt,
   type FieldBrief,
   type FieldScenario,
@@ -100,7 +102,7 @@ describe("missing and invalid inputs", () => {
     expect(withheld({ permeablePct })).toMatch(/Permeable paving needs a whole share/);
   });
   it.each(["", "hurricane", "toString"])("withholds the brief for the storm %j", (stormId) => {
-    expect(withheld({ stormId })).toMatch(/not one of the four/);
+    expect(withheld({ stormId })).toMatch(/not one of those offered/);
   });
   it.each([undefined, null, 0, -1, Number.NaN, "2652"])("withholds the brief when the lot area is %s", (area) => {
     expect(withheld({}, (f) => Object.assign(f.data.site, { areaM2: area }))).toMatch(/lot area is missing/);
@@ -148,6 +150,49 @@ describe("shared links", () => {
   });
   it.each(["", "abc", "6.5", "-6", "1e1", " 6"])("does not guess at garden=%j", (raw) => {
     expect(readScenario(new URLSearchParams({ garden: raw })).edgesPct).toBeNaN();
+  });
+});
+
+describe("the preparer’s own storm and costs", () => {
+  const own = { ...REFERENCE_SCENARIO, stormId: "own", ownIn: 4.5, ownBasis: "10-year, 24-hour, NOAA Atlas 14", gardenCost: 22 };
+  it("run through the same model, and say whose they are", () => {
+    const brief = ready(own);
+    const [garden, paving] = brief.options;
+    expect(brief.storm).toMatchObject({ basis: "own", detail: "“10-year, 24-hour, NOAA Atlas 14”, as entered by the preparer and not checked" });
+    expect(garden.central).toBe(stormCapture(brief.site.areaM2, 4.5 * 25.4, [garden.allocation]).retrofitRunoffM3);
+    expect(garden.cost.central).toBeCloseTo(garden.footprintM2 * 10.7639 * 22, 0);
+    expect(garden.cost.low).toBe(garden.cost.high);
+    expect(unitCostPerSqFt(garden)).toBe("$22/ft², the preparer’s");
+    // The other option keeps its published range.
+    expect(paving.cost).toEqual(ready().options[1].cost);
+    expect(costBasis(brief.options)).toBe("Unit costs: rain garden entered by the preparer, not checked; the other from published U.S. ranges.");
+    expect(describeTradeoff(brief).join(" ")).not.toContain("cost ranges overlap");
+  });
+  it("say so when no source was given", () => {
+    expect(ready({ ...own, ownBasis: undefined }).storm.detail).toBe("entered by the preparer, with no source given");
+  });
+  it("survive the link", () => {
+    expect(readScenario(new URLSearchParams(scenarioQuery(own)))).toEqual(own);
+  });
+  it("leave a scenario without them exactly as it was", () => {
+    expect(scenarioQuery(REFERENCE_SCENARIO)).toBe("storm=inch&garden=6&paving=30");
+  });
+  it.each([
+    ["no depth", { ownIn: undefined }, /storm needs a depth from 0.1 to 20/],
+    ["a depth of zero", { ownIn: 0 }, /storm needs a depth/],
+    ["a depth in millimetres", { ownIn: 114 }, /storm needs a depth/],
+    ["an unreadable depth", { ownIn: Number.NaN }, /storm needs a depth/],
+    ["a free garden", { gardenCost: 0 }, /rain garden cost needs to be from \$1 to \$500/],
+    ["an unreadable cost", { pavingCost: Number.NaN }, /permeable paving cost needs/],
+  ])("withhold the brief for %s", (_, patch, problem) => {
+    expect(buildFieldBrief(load(), { ...own, ...patch })).toMatchObject({ ok: false, problems: [expect.stringMatching(problem)] });
+  });
+  it.each([["depth", "ownIn"], ["gardencost", "gardenCost"], ["pavingcost", "pavingCost"]] as const)("do not guess at an unreadable %s in a link", (key, field) => {
+    for (const raw of ["", "abc", "-2", "1e2", "4,5", "2.345", "0x10"]) expect(readScenario(new URLSearchParams({ [key]: raw }))[field], raw).toBeNaN();
+    expect(readScenario(new URLSearchParams({ [key]: "4.25" }))[field]).toBe(4.25);
+  });
+  it("prints the storage depth the model uses", () => {
+    expect(ready().options.map(storageDepthInches)).toEqual(["13.0 in (9.4–19.7)", "4.7 in (3.1–7.1)"]);
   });
 });
 

@@ -4,7 +4,7 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { CaseShell, Choice, Evidence, EvidenceKey, Figure, FixtureMessage, Question, Slider, Sources, Step } from "@/components/demos/DemoKit";
 import { useFixture } from "@/components/demos/useDemo";
 import { RangeBars, TableView } from "@/components/demos/DemoCharts";
-import { PARKING_FIELD_OPTIONS, parkingStorms, type StormId } from "@/lib/agri/parkingFieldBrief";
+import { PARKING_FIELD_OPTIONS, parkingStorms, type SiteStormId } from "@/lib/agri/parkingFieldBrief";
 import { LotPlate } from "@/components/demos/LotPlate";
 import { PARKING_FIXTURE_URL, type ParkingData } from "@/lib/agri/fixtures";
 import { GI_PRACTICES, longTermCapture, retrofitCost, stormCapture, type GiAllocation } from "@/lib/agri/gi";
@@ -46,7 +46,7 @@ const ParkingLotDemo = () => {
   const state = useFixture<ParkingData>(PARKING_FIXTURE_URL);
   const [preset, setPreset] = useState<PresetId>("edges");
   const [design, setDesign] = useState<Design>(PRESETS.edges.design);
-  const [stormId, setStormId] = useState<StormId>("inch");
+  const [stormId, setStormId] = useState<SiteStormId>("inch");
 
   const data = state.status === "ready" ? state.fixture.data : null;
   // A missing gauge day stays missing: NaN withholds the ten-year replay instead of passing as a dry day.

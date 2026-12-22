@@ -13,6 +13,7 @@
 
 import type { FactorRange } from "./erosion";
 import type { Fixture, ParkingData } from "./fixtures";
+import { gradeStatement, soilStatement, type GradeRecord, type SoilUnit } from "./groundRecords";
 import { formatPercent, formatUsd } from "./format";
 import { GI_PRACTICES, IMPERVIOUS_CN, NYC_FIRST_INCH_MM, retrofitCost, SQ_FT_PER_M2, stormCapture, type GiAllocation } from "./gi";
 import { curveNumberRunoffMm, MM_PER_INCH, TR55_LOW_ACCURACY_RUNOFF_MM } from "./runoff";
@@ -28,6 +29,15 @@ export const FLUSHING_PARKING_RECORD = {
   osmUrl: "https://www.openstreetmap.org/way/546943598",
 } as const;
 
+/** Public ground records for the same lot, read once with ./groundRecords and kept here so the demonstration needs no network. */
+export const FLUSHING_GROUND: { soil: SoilUnit[]; grade: GradeRecord } = {
+  soil: [
+    { symbol: "UoB", name: "Urban land, outwash substratum, 3 to 8 percent slopes", share: 0.92, group: null, drainage: null, waterTableCm: null, bedrockCm: null },
+    { symbol: "UoA", name: "Urban land, outwash substratum, 0 to 3 percent slopes", share: 0.08, group: null, drainage: null, waterTableCm: null, bedrockCm: null },
+  ],
+  grade: { slope: 0.0514, bearing: 143, reliefFt: 9.04, year: 2014, highCorner: 5, lowCorner: 12, cornerDropFt: 8.96 },
+};
+
 export type FieldOptionId = "edges" | "permeable";
 
 /** The two reference options. `minPct`/`maxPct` bound the area a visitor can give each one. */
@@ -36,22 +46,23 @@ export const PARKING_FIELD_OPTIONS = [
   { id: "permeable", label: "Permeable paving", minPct: 5, maxPct: 50, allocation: { practice: "permeable", footprintShare: 0.3, loadingRatio: 1.5 } },
 ] satisfies Array<{ id: FieldOptionId; label: string; minPct: number; maxPct: number; allocation: GiAllocation }>;
 
-export type StormId = "typical" | "inch" | "heavy" | "max";
+export type StormId = "typical" | "inch" | "heavy" | "max" | "own";
+export type SiteStormId = Exclude<StormId, "own">;
 
 export interface ParkingStorm {
   label: string;
   /** Rain depth, mm. NaN when the gauge record cannot supply it. */
   mm: number;
   detail: string;
-  /** "plan": a published design depth. "gauge": read from the site's rain record. */
-  basis: "plan" | "gauge";
+  /** "plan": a published design depth. "gauge": read from the site's rain record. "own": typed in by the preparer. */
+  basis: "plan" | "gauge" | "own";
 }
 
 /** The four storms offered for a lot. Missing gauge days are left out, never counted as dry. */
 export function parkingStorms(
   dailyMm: ReadonlyArray<number | null>,
   { gauge = "Central Park", planNote = "" }: { gauge?: string; planNote?: string } = {}
-): Record<StormId, ParkingStorm> {
+): Record<SiteStormId, ParkingStorm> {
   const wet = dailyMm.filter((v): v is number => Number.isFinite(v) && v! >= 1).sort((a, b) => a - b);
   const at = (q: number) => (wet.length ? quantileSorted(wet, q) : Number.NaN);
   return {
@@ -69,24 +80,39 @@ const REFERENCE_SHARES: Shares = {
   permeable: PARKING_FIELD_OPTIONS[1].allocation.footprintShare,
 };
 
+/** The preparer's own construction costs, USD per ft². An option without one uses the published range. */
+export type OwnUnitCosts = Partial<Record<FieldOptionId, number>>;
+
 /** Both options against the same untouched lot under the same rain. Volumes are runoff leaving the lot, m³. */
-export function parkingFieldComparison(areaM2: number, rainfallMm: number, shares: Shares = REFERENCE_SHARES) {
+export function parkingFieldComparison(areaM2: number, rainfallMm: number, shares: Shares = REFERENCE_SHARES, ownUnitCosts: OwnUnitCosts = {}) {
   const baseline = stormCapture(areaM2, rainfallMm, []).baselineRunoffM3;
   const options = PARKING_FIELD_OPTIONS.map(({ id, label, allocation: reference }) => {
     const allocation: GiAllocation = { ...reference, footprintShare: shares[id] };
     const run = (storage: keyof FactorRange) => stormCapture(areaM2, rainfallMm, [allocation], storage);
     const central = run("central");
+    const [practice] = central.perPractice;
+    const own = ownUnitCosts[id];
+    const published = GI_PRACTICES[allocation.practice].costPerM2;
+    const flat = (usd: number): FactorRange => ({ low: usd, central: usd, high: usd });
     return {
       id,
       label,
       allocation,
-      footprintM2: central.perPractice[0].footprintM2,
+      footprintM2: practice.footprintM2,
+      contributingM2: practice.contributingM2,
+      untreatedM2: central.untreatedM2,
+      inflowM3: practice.inflowM3,
+      storageM3: practice.storageM3,
+      heldM3: practice.capturedM3,
+      storageDepthM: GI_PRACTICES[allocation.practice].storageDepthM,
       /** Share of the lot the model routes through the practice, its own footprint included. */
       treatedShare: 1 - central.untreatedM2 / areaM2,
       central: central.retrofitRunoffM3,
       lower: run("high").retrofitRunoffM3,
       upper: run("low").retrofitRunoffM3,
-      cost: retrofitCost(areaM2, [allocation]).total,
+      cost: own === undefined ? retrofitCost(areaM2, [allocation]).total : flat(practice.footprintM2 * SQ_FT_PER_M2 * own),
+      unitCostPerM2: own === undefined ? published : flat(own * SQ_FT_PER_M2),
+      costBasis: own === undefined ? ("published" as const) : ("own" as const),
     };
   });
   const [a, b] = options;
@@ -102,7 +128,19 @@ export interface FieldScenario {
   stormId: string;
   edgesPct: number;
   permeablePct: number;
+  /** The preparer's storm, inches, and where they say it comes from. Used when `stormId` is "own". */
+  ownIn?: number;
+  ownBasis?: string;
+  /** The preparer's unit costs, USD per ft². */
+  gardenCost?: number;
+  pavingCost?: number;
 }
+
+export const OWN_STORM_IN = { min: 0.1, max: 20 };
+export const OWN_COST = { min: 1, max: 500 };
+export const BASIS_LIMIT = 60;
+/** A typed number with up to two decimals. Anything else is NaN, never a guess. */
+export const readTyped = (raw: string): number => (/^\d{1,3}(\.\d{0,2})?$|^\.\d{1,2}$/.test(raw.trim()) ? Number(raw) : Number.NaN);
 
 export const REFERENCE_SCENARIO: FieldScenario = {
   stormId: "inch",
@@ -121,11 +159,24 @@ export function readScenario(params: URLSearchParams): FieldScenario {
     stormId: params.get("storm") ?? REFERENCE_SCENARIO.stormId,
     edgesPct: pct("garden", REFERENCE_SCENARIO.edgesPct),
     permeablePct: pct("paving", REFERENCE_SCENARIO.permeablePct),
+    ...(params.has("depth") && { ownIn: readTyped(params.get("depth")!) }),
+    ...(params.get("basis") && { ownBasis: params.get("basis")!.slice(0, BASIS_LIMIT) }),
+    ...(params.has("gardencost") && { gardenCost: readTyped(params.get("gardencost")!) }),
+    ...(params.has("pavingcost") && { pavingCost: readTyped(params.get("pavingcost")!) }),
   };
 }
 
 export function scenarioQuery(s: FieldScenario): string {
-  return new URLSearchParams({ storm: s.stormId, garden: String(s.edgesPct), paving: String(s.permeablePct) }).toString();
+  const own = s.stormId === "own";
+  return new URLSearchParams({
+    storm: s.stormId,
+    ...(own && s.ownIn !== undefined && { depth: String(s.ownIn) }),
+    ...(own && s.ownBasis && { basis: s.ownBasis }),
+    garden: String(s.edgesPct),
+    paving: String(s.permeablePct),
+    ...(s.gardenCost !== undefined && { gardencost: String(s.gardenCost) }),
+    ...(s.pavingCost !== undefined && { pavingcost: String(s.pavingCost) }),
+  }).toString();
 }
 
 /* ----------------------------------------------------------------- site */
@@ -147,6 +198,8 @@ export interface BriefSite {
   counts: number[];
   /** What is on record about the site, for "Observed or published". */
   records: Statement[];
+  /** Which way the ground falls, for the drawings only. Null when unknown. */
+  grade: GradeRecord | null;
   /** Null when no usable record was found. */
   rain: { gauge: string; dailyMm: ReadonlyArray<number | null>; statement: Statement } | null;
   planNote?: string;
@@ -188,7 +241,10 @@ export function flushingSite(fixture: Fixture<ParkingData>): BriefSite {
         osm,
         mapped === null ? ` has no usable count to compare; its outline was retrieved ${retrieved}.` : `, which supplies the outline, lists ${mapped} (retrieved ${retrieved}).`,
       ],
+      soilStatement({ status: "ready", record: FLUSHING_GROUND.soil }),
+      gradeStatement({ status: "ready", record: FLUSHING_GROUND.grade }),
     ],
+    grade: FLUSHING_GROUND.grade,
     rain: {
       gauge: "Central Park",
       dailyMm: fixture.data?.rain?.dailyMm ?? [],
@@ -201,6 +257,7 @@ export function flushingSite(fixture: Fixture<ParkingData>): BriefSite {
   };
 }
 
+/** The storms this site's records support. The preparer's own is added per scenario. */
 export const siteStorms = (site: BriefSite) => parkingStorms(site.rain?.dailyMm ?? [], { gauge: site.rain?.gauge, planNote: site.planNote });
 
 /** The query that reopens this site and scenario. */
@@ -221,6 +278,15 @@ export interface FieldBrief {
   cautions: string[];
 }
 
+const within = (v: number | undefined, { min, max }: { min: number; max: number }): boolean => v !== undefined && v >= min && v <= max;
+
+const ownStorm = ({ ownIn, ownBasis }: FieldScenario): ParkingStorm => ({
+  label: "The preparer’s storm",
+  mm: (ownIn ?? Number.NaN) * MM_PER_INCH,
+  detail: ownBasis?.trim() ? `“${ownBasis.trim()}”, as entered by the preparer and not checked` : "entered by the preparer, with no source given",
+  basis: "own",
+});
+
 export type FieldBriefResult = { ok: true; brief: FieldBrief } | { ok: false; problems: string[] };
 
 const positive = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
@@ -229,10 +295,12 @@ export const buildFieldBrief = (fixture: Fixture<ParkingData>, scenario: FieldSc
 
 export function buildBrief(site: BriefSite, scenario: FieldScenario): FieldBriefResult {
   const storms = siteStorms(site);
-  const storm = Object.keys(storms).includes(scenario.stormId) ? storms[scenario.stormId as StormId] : undefined;
+  const storm: ParkingStorm | undefined =
+    scenario.stormId === "own" ? ownStorm(scenario) : Object.keys(storms).includes(scenario.stormId) ? storms[scenario.stormId as SiteStormId] : undefined;
   const problems: string[] = [];
 
-  if (!storm) problems.push("The storm is not one of the four offered.");
+  if (!storm) problems.push("The storm is not one of those offered.");
+  else if (storm.basis === "own" && !within(scenario.ownIn, OWN_STORM_IN)) problems.push(`Your storm needs a depth from ${OWN_STORM_IN.min} to ${OWN_STORM_IN.max} inches.`);
   else if (!positive(storm.mm)) problems.push(`There is no usable rain depth for “${storm.label.toLowerCase()}”.`);
   if (!positive(site.areaM2)) problems.push("The lot area is missing from the site data.");
   if (site.ring.length < 4) problems.push("The lot outline is missing from the site data.");
@@ -242,9 +310,11 @@ export function buildBrief(site: BriefSite, scenario: FieldScenario): FieldBrief
     const pct = pcts[o.id];
     if (!Number.isInteger(pct) || pct < o.minPct || pct > o.maxPct) problems.push(`${o.label} needs a whole share of the lot from ${o.minPct}% to ${o.maxPct}%.`);
   }
+  for (const [label, cost] of [["Rain garden", scenario.gardenCost], ["Permeable paving", scenario.pavingCost]] as const)
+    if (cost !== undefined && !within(cost, OWN_COST)) problems.push(`Your ${label.toLowerCase()} cost needs to be from $${OWN_COST.min} to $${OWN_COST.max} per ft².`);
   if (problems.length || !storm) return { ok: false, problems };
 
-  const { baseline, options, rangesOverlap } = parkingFieldComparison(site.areaM2, storm.mm, { edges: pcts.edges / 100, permeable: pcts.permeable / 100 });
+  const { baseline, options, rangesOverlap } = parkingFieldComparison(site.areaM2, storm.mm, { edges: pcts.edges / 100, permeable: pcts.permeable / 100 }, { edges: scenario.gardenCost, permeable: scenario.pavingCost });
   if (!positive(baseline)) return { ok: false, problems: ["This rain depth produces no modeled runoff, so there is nothing to compare."] };
   if (options.some((o) => ![o.central, o.lower, o.upper, o.treatedShare, ...Object.values(o.cost)].every(Number.isFinite)))
     return { ok: false, problems: ["The model did not return a usable number for this scenario."] };
@@ -324,7 +394,8 @@ export function describeTradeoff(brief: FieldBrief): string[] {
         : " The gap holds across the storage range, under these assumptions only.";
   const [cg, cp] = [garden.cost, paving.cost];
   const spaces = spacesByArea(brief, garden.allocation.footprintShare);
-  const costsOverlap = cg.low <= cp.high && cp.low <= cg.high;
+  // One typed price against a published range says nothing about overlap.
+  const costsOverlap = brief.options.every((o) => o.costBasis === "published") && cg.low <= cp.high && cp.low <= cg.high;
   return [
     runoff + separated,
     `Paving rebuilds ${percent(paving.allocation.footprintShare)} of the lot at about ${formatUsd(cp.central)}; the rain garden takes ${percent(garden.allocation.footprintShare)} at about ${formatUsd(cg.central)}.${costsOverlap ? " The cost ranges overlap." : ""}`,
@@ -340,10 +411,24 @@ export function readout(result: FieldBriefResult, id: FieldOptionId): string | u
   return `Keeps out ${formatVolume(brief, keptOut(brief, option).central)} of ${formatVolume(brief, brief.baseline)} ft³, for about ${formatUsd(option.cost.central)}.`;
 }
 
-/** Unit cost assumed for a practice, back in the published $/ft². */
+const dollars = (v: number) => (Math.abs(v - Math.round(v)) < 1e-6 ? String(Math.round(v)) : v.toFixed(2));
+
+/** Unit cost behind an option, in $/ft². */
 export function unitCostPerSqFt(option: FieldOption): string {
-  const c = GI_PRACTICES[option.allocation.practice].costPerM2;
-  const [low, central, high] = [c.low, c.central, c.high].map((v) => v / SQ_FT_PER_M2);
-  const f = (v: number) => (Math.abs(v - Math.round(v)) < 1e-6 ? String(Math.round(v)) : v.toFixed(2));
-  return `$${f(central)}/ft² ($${f(low)}–${f(high)})`;
+  const [low, central, high] = [option.unitCostPerM2.low, option.unitCostPerM2.central, option.unitCostPerM2.high].map((v) => v / SQ_FT_PER_M2);
+  return option.costBasis === "own" ? `$${dollars(central)}/ft², the preparer’s` : `$${dollars(central)}/ft² ($${dollars(low)}–${dollars(high)})`;
+}
+
+/** Where the unit costs come from, for "Observed or published". */
+export function costBasis(options: FieldOption[]): string {
+  const own = options.filter((o) => o.costBasis === "own");
+  if (!own.length) return "Unit costs: published U.S. ranges, not local bids.";
+  if (own.length === options.length) return "Unit costs: entered by the preparer, not checked.";
+  return `Unit costs: ${own[0].label.toLowerCase()} entered by the preparer, not checked; the other from published U.S. ranges.`;
+}
+
+/** Water a practice holds per unit of its footprint, as a depth: ponding plus the pores in soil or stone. */
+export function storageDepthInches(option: Pick<FieldOption, "storageDepthM">): string {
+  const [low, central, high] = [option.storageDepthM.low, option.storageDepthM.central, option.storageDepthM.high].map((m) => (m * 1000) / MM_PER_INCH);
+  return `${central.toFixed(1)} in (${low.toFixed(1)}–${high.toFixed(1)})`;
 }

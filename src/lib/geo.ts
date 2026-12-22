@@ -197,7 +197,7 @@ export function analysesToCSV(rows: AnalysisRecord[]): string {
 /** Trigger a browser download of generated text content. */
 export function downloadTextFile(
   filename: string,
-  content: string,
+  content: BlobPart,
   mime: string
 ): void {
   const blob = new Blob([content], { type: mime });
