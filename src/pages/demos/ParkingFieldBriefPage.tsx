@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
+import { SiteFooter } from "@/components/SiteFooter";
 import { BriefWorkbench } from "@/components/brief/BriefWorkbench";
 import { FixtureMessage } from "@/components/demos/DemoKit";
 import { useFixture } from "@/components/demos/useDemo";
@@ -31,6 +32,7 @@ const ParkingFieldBriefPage = () => {
         </header>
         {fixture && site ? <BriefWorkbench site={site} provenance={fixture.provenance} /> : <FixtureMessage state={state} />}
       </main>
+      <SiteFooter />
     </div>
   );
 };

@@ -3,14 +3,14 @@
  * printed page, so it is ink on white in both places and never leans on colour
  * alone: practices differ by pattern, evidence by heading.
  */
-.field-page { max-width: 1260px; margin: 0 auto; padding: 28px 28px 96px; }
+.field-page { max-width: 1436px; margin: 0 auto; padding: 28px 28px 96px; }
 .field-page-head { max-width: 40rem; margin-bottom: 32px; }
-.field-page-head h1 { margin: 10px 0 12px; font: 400 clamp(30px, 3.6vw, 44px)/1.12 Lora, Georgia, serif; letter-spacing: -0.025em; }
+.field-page-head h1 { margin: 10px 0 12px; font: 400 clamp(30px, 3.6vw, 44px)/1.12 Overpass, system-ui, sans-serif; letter-spacing: -0.025em; }
 .field-page-head p { font-size: 16px; line-height: 1.6; color: var(--ink-2); }
-.field-page-body { display: grid; grid-template-columns: 320px minmax(0, 816px); gap: 44px; justify-content: space-between; align-items: start; }
+.field-page-body { display: grid; grid-template-columns: minmax(320px, 430px) minmax(0, 816px); gap: 44px; justify-content: space-between; align-items: start; }
 .field-page-body > * { min-width: 0; }
 .field-controls { position: sticky; top: 64px; }
-.field-controls h2 { font: 400 22px/1.2 Lora, Georgia, serif; }
+.field-controls h2 { font: 400 22px/1.2 Overpass, system-ui, sans-serif; }
 .field-controls > p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
 .field-controls .demo-slider { margin-top: 20px; }
 .field-controls .demo-slider output { font-size: 15px; font-weight: 600; }
@@ -28,7 +28,7 @@
 .field-typed { margin-bottom: 14px; }
 .field-typed label { display: block; margin-bottom: 6px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
 .field-typed div { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); }
-.field-typed input { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--plate-deep); color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
+.field-typed input { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: 2px; background: var(--plate-deep); color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
 .field-typed div input { width: 7.5rem; }
 .field-typed input[aria-invalid="true"] { border-color: var(--ochre); }
 .field-typed input:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
@@ -49,8 +49,8 @@
 .field-print p { margin-top: 8px; font-size: 13px; color: var(--ink-2); }
 .field-print--end { display: none; }
 .field-page-sheet .demo-sources { margin-top: 28px; }
-.field-withheld { padding: 28px; border: 1px dashed var(--ochre); border-radius: 6px; }
-.field-withheld h2 { font: 400 24px/1.2 Lora, Georgia, serif; }
+.field-withheld { padding: 28px; border: 1px dashed var(--ochre); border-radius: 2px; }
+.field-withheld h2 { font: 400 24px/1.2 Overpass, system-ui, sans-serif; }
 .field-withheld :is(p, li) { margin-top: 8px; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
 .field-withheld ul { padding-left: 18px; list-style: disc; }
 
@@ -69,7 +69,7 @@
 .field-sheet small { font-size: 0.95em; font-weight: 400; color: var(--paper-ink-2); }
 .field-sheet-head { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px 28px; }
 .field-sheet-head > div { grid-column: 1 / -1; }
-.field-sheet-head h2 { font: 400 27px/1.15 Lora, Georgia, serif; letter-spacing: -0.015em; }
+.field-sheet-head h2 { font: 400 27px/1.15 Overpass, system-ui, sans-serif; letter-spacing: -0.015em; }
 .field-sheet-head p, .field-sheet-head dt, .field-sheet-head dd + dd { color: var(--paper-ink-2); }
 .field-sheet-head dd strong { font-size: 1.12em; }
 .field-sheet-boundary { margin-top: 12px; padding: 7px 10px; border: 1.5px solid var(--paper-ink); }
@@ -114,7 +114,7 @@
 
 /* ------------------------------------------- the aerial to mark up */
 .markup-head { display: grid; grid-template-columns: 1fr 2.6in; gap: 28px; align-items: end; }
-.markup-sheet h2, .math-sheet h2 { font: 400 24px/1.2 Lora, Georgia, serif; letter-spacing: -0.015em; }
+.markup-sheet h2, .math-sheet h2 { font: 400 24px/1.2 Overpass, system-ui, sans-serif; letter-spacing: -0.015em; }
 .markup-head p, .math-sheet > p:first-child { color: var(--paper-ink-2); }
 .markup-sheet dl div { display: flex; gap: 8px; align-items: end; min-height: 22px; border-bottom: 1px solid var(--paper-rule); }
 .markup-sheet dt { font-size: 0.92em; color: var(--paper-ink-2); }
@@ -148,7 +148,7 @@
   .field-print--end { display: block; max-width: 560px; }
 }
 @media screen and (max-width: 640px) {
-  .field-page { padding: 16px 16px 72px; }
+  .field-page { padding: 16px 18px 72px; }
   .field-sheet { margin-inline: -8px; padding: 20px 16px; font-size: 13.5px; }
   .field-sheet-head h2 { font-size: 24px; }
   .field-sheet-head, .field-sheet-columns, .field-sheet-checks ul { grid-template-columns: minmax(0, 1fr); gap: 12px; }

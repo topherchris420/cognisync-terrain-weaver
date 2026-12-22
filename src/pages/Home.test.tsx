@@ -40,9 +40,10 @@ describe("front page", () => {
     fireEvent.change(await screen.findByRole("slider"), { target: { value: "9" } });
     const result = buildFieldBrief(fixture, { ...REFERENCE_SCENARIO, edgesPct: 9 });
     if (!result.ok) throw new Error();
-    const sheet = screen.getByRole("region", { name: fixture.data.site.name });
-    for (const m3 of [result.brief.baseline, ...result.brief.options.map((o) => o.central)]) expect(sheet).toHaveTextContent(`${formatVolume(result.brief, m3)} ft³`);
-    expect(sheet).toHaveTextContent(formatStormDepth(25.4));
+    const { brief } = result;
+    const story = document.querySelector(".story")!;
+    for (const m3 of [brief.baseline, brief.options.find((o) => o.id === "edges")!.central]) expect(story).toHaveTextContent(`${formatVolume(brief, m3)} ft³`);
+    expect(story).toHaveTextContent(formatStormDepth(25.4));
     expect(screen.getByRole("link", { name: "Open this brief" })).toHaveAttribute("href", "/demos/parking-lot/brief?storm=inch&garden=9&paving=30");
   });
 

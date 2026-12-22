@@ -95,7 +95,7 @@ describe("classifyFloodRisk", () => {
 
 describe("riskColor / riskLabel", () => {
   it("maps each band to a semantic token", () => {
-    expect(riskColor("low")).toBe("text-primary");
+    expect(riskColor("low")).toBe("text-good");
     expect(riskColor("moderate")).toBe("text-warning");
     expect(riskColor("high")).toBe("text-destructive");
   });

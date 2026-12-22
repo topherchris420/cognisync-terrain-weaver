@@ -76,9 +76,10 @@ These are research findings, not embarrassing details to hide. The interface and
 |---|---|
 | `/` | Front page. A link with `lat` and `lng` still opens the map studio |
 | `/brief` | Field brief for your own lot |
+| `/sites` | Lots you saved: checks, evidence, changes and sign-offs. Kept in the browser ([how it works](product/demonstrations.md#sites)) |
 | `/demos` | The three cases, and the Queens brief |
 | `/analyze` | The map studio described in the rest of this document |
-| `/dashboard` | Saved studies |
+| `/dashboard` | Studies: every place scanned in the map studio |
 
 Every number is stamped as an observation, reference dataset, model estimate, assumption or hypothetical change, and each case ends with *how reliable is this?* and *what decision could this support?* None is independently validated. Vegetation stress is never presented as a diagnosis: on the real vineyard the alert fired in 4 of 8 seasons, too often to send to a grower without calibration, and the page says so. Design, method and commercial notes are in [docs/product](product/README.md); the agriculture experiments are A1–A3 in [experiments/INDEX.md](../experiments/INDEX.md).
 

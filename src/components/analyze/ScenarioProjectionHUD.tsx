@@ -44,17 +44,17 @@ export function ScenarioProjectionHUD({
       className="rounded-2xl border border-white/15 bg-slate-950/88 p-3 text-white shadow-2xl backdrop-blur-xl"
     >
       <div className="mb-2 flex items-center justify-between gap-3">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+        <span className="text-[11px] font-semibold text-slate-400">
           Live projection
         </span>
-        <span className="rounded-full border border-cyan-300/25 bg-cyan-300/10 px-2 py-0.5 text-[10px] font-medium text-cyan-100">
+        <span className="rounded-full border border-cyan-300/25 bg-cyan-300/10 px-2 py-0.5 text-[11px] font-medium text-cyan-100">
           {metrics.status}
         </span>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {items.map(({ label, value, icon: Icon }) => (
           <div key={label} className="rounded-xl bg-white/[0.06] px-3 py-2">
-            <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-slate-400">
+            <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
               <Icon className="h-3 w-3" aria-hidden="true" />
               {label}
             </span>
@@ -65,7 +65,7 @@ export function ScenarioProjectionHUD({
         ))}
       </div>
       {metrics.warnings.length > 0 && (
-        <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
+        <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
           {metrics.warnings.join(" ")}
         </p>
       )}

@@ -162,7 +162,7 @@ export function EraCompare({
           data-testid="era-compare"
         >
           <div className="flex items-center justify-between border-b border-border px-4 py-2">
-            <Dialog.Title className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            <Dialog.Title className="font-mono text-[11px] font-semibold text-muted-foreground">
               Same place · four centuries
               {terrainEnabled && narrow && (
                 <span className="ml-2 normal-case tracking-normal">· flat on small screens</span>
@@ -173,7 +173,7 @@ export function EraCompare({
               variant="outline"
               size="sm"
               onClick={onClose}
-              className="flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground hover:text-foreground"
+              className="flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
             >
               <X className="h-3.5 w-3.5" />
               Close
@@ -222,7 +222,7 @@ export function EraCompare({
                           next[index] = e.target.value;
                           setEraIds(next);
                         }}
-                        className="rounded border border-border bg-background px-1.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-widest text-foreground"
+                        className="rounded border border-border bg-background px-1.5 py-1 font-mono text-[11px] font-semibold text-foreground"
                       >
                         {ERAS.map((option) => (
                           <option key={option.id} value={option.id}>
@@ -232,7 +232,7 @@ export function EraCompare({
                       </select>
                       <span
                         className={cn(
-                          "rounded border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-widest",
+                          "rounded border px-1.5 py-0.5 text-[11px] font-semibold ",
                           era.provenance === "observed"
                             ? "border-border text-muted-foreground"
                             : era.provenance === "projection"
@@ -243,7 +243,7 @@ export function EraCompare({
                         {ERA_LAYER_LABEL[era.kind]}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-[10px] leading-snug text-muted-foreground">
+                    <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">
                       {covered
                         ? era.caption
                         : `New York City (${era.label}) layer has no stated coverage here.`}
@@ -258,7 +258,7 @@ export function EraCompare({
                         }
                       />
                     )}
-                    <p className="mt-1 text-[9px] leading-snug text-muted-foreground/80">
+                    <p className="mt-1 text-[11px] leading-snug text-muted-foreground/80">
                       {era.attribution ?? era.agency}
                     </p>
                   </div>

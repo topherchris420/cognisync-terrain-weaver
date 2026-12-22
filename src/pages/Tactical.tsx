@@ -1,39 +1,33 @@
 import { Link } from "react-router-dom";
 import { AppNav } from "@/components/AppNav";
+import { SiteFooter } from "@/components/SiteFooter";
+import { usePageTitle } from "@/hooks/use-page-title";
+import "@/styles/atlas.css";
+import "@/styles/demos.css";
+import "@/styles/sites.css";
 
 /** Retired demo route: never turn arbitrary coordinates into invented hazards. */
 export default function TacticalPage() {
+  usePageTitle("Tactical map, retired");
   return (
-    <div className="atlas-app min-h-screen bg-background">
+    <div className="atlas-app demo-page">
       <AppNav />
-      <main id="main" className="mx-auto max-w-2xl px-6 py-16 space-y-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-primary">
-          Mannahatta / model boundaries
-        </p>
-        <h1 className="text-3xl font-semibold">
-          Start with a study, not an emergency map.
-        </h1>
-        <p>
-          The former Tactical demonstration generated synthetic flow paths,
-          hazard zones and operational telemetry. It has been retired from the
-          public workflow.
-        </p>
-        <p className="text-muted-foreground">
-          No completed simulation is loaded here. Coordinates in a link are not
-          evidence of flooding, safe routes or available supplies. Mannahatta
-          provides screening experiments, not an emergency operating picture.
-        </p>
-        <Link
-          className="inline-flex min-h-11 items-center border border-primary px-5 text-primary"
-          to="/analyze"
-        >
-          Open the resilience workstation
-        </Link>
-        <p className="text-sm text-muted-foreground">
-          Choose a place, inspect its inputs, then run a design storm. Any
-          fallback terrain is labeled illustrative.
-        </p>
+      <main id="main" className="sites-page">
+        <section className="sites-empty">
+          <h1>This is not an emergency map</h1>
+          <p>The Tactical demonstration made up its flow paths, hazard zones and telemetry, so we retired it.</p>
+          <p>
+            No completed simulation is loaded here. Coordinates in a link are not evidence of flooding, safe routes or available supplies. In the Map studio you can choose a place, inspect its inputs and run a design storm; any
+            fallback terrain is labeled illustrative.
+          </p>
+          <div>
+            <Link to="/analyze" className="demo-button">
+              Open the Map studio
+            </Link>
+          </div>
+        </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }

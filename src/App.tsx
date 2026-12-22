@@ -13,6 +13,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 // Dashboard pulls in the feed UI — neither should weigh down the front page.
 const Home = lazy(() => import("./pages/Home"));
 const SiteBriefPage = lazy(() => import("./pages/SiteBriefPage"));
+const SitesPage = lazy(() => import("./pages/SitesPage"));
 const Analyze = lazy(() => import("./pages/Analyze"));
 const Tactical = lazy(() => import("./pages/Tactical"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -60,28 +61,28 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Notifications />
-        <SensorOpticsProvider>
-          <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-            <ScrollToTop />
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
-                <Route path="/" element={<FrontDoor />} />
-                <Route path="/brief" element={<SiteBriefPage />} />
-                <Route path="/analyze" element={<Analyze />} />
-                <Route path="/tactical" element={<Tactical />} />
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/demos" element={<DemosIndex />} />
-                <Route path="/demos/parking-lot" element={<ParkingLotDemo />} />
-                <Route path="/demos/parking-lot/brief" element={<ParkingFieldBriefPage />} />
-                <Route path="/demos/vineyard" element={<VineyardDemo />} />
-                <Route path="/demos/restoration" element={<RestorationDemo />} />
-                <Route path="/auth" element={<Auth />} />
-                <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </BrowserRouter>
-        </SensorOpticsProvider>
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <ScrollToTop />
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route path="/" element={<FrontDoor />} />
+              <Route path="/brief" element={<SiteBriefPage />} />
+              <Route path="/sites" element={<SitesPage />} />
+              <Route path="/sites/:id" element={<SitesPage />} />
+              <Route path="/analyze" element={<SensorOpticsProvider><Analyze /></SensorOpticsProvider>} />
+              <Route path="/tactical" element={<Tactical />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/demos" element={<DemosIndex />} />
+              <Route path="/demos/parking-lot" element={<ParkingLotDemo />} />
+              <Route path="/demos/parking-lot/brief" element={<ParkingFieldBriefPage />} />
+              <Route path="/demos/vineyard" element={<VineyardDemo />} />
+              <Route path="/demos/restoration" element={<RestorationDemo />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
   </ErrorBoundary>

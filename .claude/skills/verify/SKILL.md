@@ -7,6 +7,7 @@ description: Build, serve, and drive this app in a headless browser to verify ch
 
 SPA: React + Vite, routes `/` (front page; redirects to `/analyze` when the
 query has `lat` and `lng`), `/brief` (outline a lot, compare, print),
+`/sites` and `/sites/:id` (saved lots, in `localStorage`),
 `/demos` (guided cases and the Queens brief), `/analyze` (the map studio:
 MapLibre map + study drawer), `/dashboard` (public feed), `/tactical` (retired,
 explains itself), `*` (404).
@@ -31,6 +32,8 @@ Flows worth driving:
 - `/` and a reopened `/brief?outline=…`: the maplibre vendor chunk should not load (code splitting).
 - `/brief?find=<address>` → click corners on the map → Compare options → print. Check `page.pdf({ preferCSSPageSize: true })` is one Letter page and its text matches the sheet. Needs Nominatim, ACIS (`data.rcc-acis.org`), Esri (tiles and `/tilemap/`), USDA (`sdmdataaccess.sc.egov.usda.gov`, POST) and USGS (`elevation.nationalmap.gov`, `epqs.nationalmap.gov`) through `page.route` as below. USGS takes 5–25 s and sometimes answers 502; the brief must still print. One Nominatim request a second at most.
 - `/demos/parking-lot/brief`: same sheet from the committed fixture, no network except imagery on "Aerial to mark up".
+- `/sites`: Try it with the Queens lot → record checks → propose a change → sign as two different names → reload → download and reopen the file. A file edited by hand must be refused.
+- Keys 1–6, H and Ctrl+K act in the Map studio only, and the display modes filter the map, not the page.
 - On either brief, the view switch: "Aerial to mark up" (print is disabled until the photograph loads) and "The math" (downloads an .xlsx). "Your own depth" withholds the brief until a depth is typed.
 - `/analyze`: preset chips fly the map; after `moveend` the URL syncs to `?lat=&lng=&zoom=` (flyTo animation takes ~5s — wait for it). Deep links restore the view; garbage params fall back to Manhattan default.
 - Copy-link button needs `permissions: ["clipboard-read", "clipboard-write"]` on the context.

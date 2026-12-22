@@ -43,6 +43,9 @@ validation or a claim of practitioner adoption. No interviews have been run.
 
 1. **Design storms looked up.** A firm can type its own depth and source. Reading
    NOAA Atlas 14 for the lot would save the step.
-2. **Field results back in.** Record the counts, inlets and infiltration tests
-   from the visit, so the second brief shows what the first one got wrong. This
-   is also the only route to checking the numbers.
+2. **Measured results back in.** [Sites](demonstrations.md#sites) records what a
+   visit found, but as notes. Feeding a counted stall total or a measured
+   infiltration rate back into the brief would show what the first one got
+   wrong, and is the only route to checking the numbers.
+3. **Sites shared by a team.** Records live in one browser and move as a file.
+   Shared records need accounts and a server, which this pilot leaves out.

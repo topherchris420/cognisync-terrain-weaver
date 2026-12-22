@@ -14,7 +14,7 @@ function share(part: number, total: number): number {
 export function WaterBalanceMeter({ balance, className }: WaterBalanceMeterProps) {
   const total = balance.rainfallM3;
   const segments = [
-    { key: "infiltrated", label: "Infiltrated", value: balance.infiltratedM3, className: "bg-primary" },
+    { key: "infiltrated", label: "Infiltrated", value: balance.infiltratedM3, className: "bg-good" },
     { key: "stored", label: "Stored", value: balance.storedM3, className: "bg-[hsl(var(--surface-soil))]" },
     { key: "runoff", label: "Runoff", value: balance.runoffM3, className: "bg-[#56c3df]" },
   ];

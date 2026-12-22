@@ -13,7 +13,7 @@ const CATEGORY_META = {
   green: {
     icon: Sprout,
     label: "Green infrastructure",
-    className: "text-primary",
+    className: "text-good",
   },
   blue: {
     icon: Droplets,

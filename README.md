@@ -4,7 +4,7 @@ Outline any parking lot in the United States. Mannahatta compares a rain garden 
 
 ### [Screen a parking lot](https://phaseroot.vercel.app/)
 
-[![The Mannahatta home page: an address box beside a Queens parking lot shown today, with a rain garden and with permeable paving. After one inch of rain the model sends 1,880 cubic feet of runoff off the lot today, 640 with the rain garden and 470 with permeable paving.](docs/images/home.png)](https://phaseroot.vercel.app/)
+[![The Mannahatta home page: an address box over a photograph of a Queens parking lot from above.](docs/images/home.png)](https://phaseroot.vercel.app/)
 
 *Model estimates on a mapped outline. Not surveyed geometry, a flood simulation or a construction drawing.*
 
@@ -13,8 +13,9 @@ Outline any parking lot in the United States. Mannahatta compares a rain garden 
 1. **Find the lot** and mark its corners on satellite imagery.
 2. **Compare** it today with two options: runoff, cost range, parking given up. Rain days come from the nearest complete NOAA gauge, or type your own design storm and unit costs.
 3. **Take it to the site.** One page with the mapped soil and slope, what is unknown and what to check on foot. Beside it, an aerial at an engineer's scale to mark up, and the whole calculation as a spreadsheet.
+4. **Keep the record.** Save the lot to Sites, note what you found, and have a second person sign any change.
 
-Free, with no account. Samples: a [Queens brief](docs/product/flushing-field-brief.pdf), where two published parking counts disagree, and [its calculation](docs/product/flushing-calculation.xlsx); a [Kingston, NY brief](docs/product/kingston-field-brief.pdf), outlined by hand, and [its mark-up sheet](docs/product/kingston-mark-up-sheet.pdf).
+Free, with no account. Saved lots stay in your browser. Samples: a [Queens brief](docs/product/flushing-field-brief.pdf), where two published parking counts disagree, and [its calculation](docs/product/flushing-calculation.xlsx); a [Kingston, NY brief](docs/product/kingston-field-brief.pdf), outlined by hand, and [its mark-up sheet](docs/product/kingston-mark-up-sheet.pdf).
 
 ## What it can't tell you
 

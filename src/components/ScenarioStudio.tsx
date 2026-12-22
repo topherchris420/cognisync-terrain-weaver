@@ -54,7 +54,7 @@ function formatArea(m2: number) {
 
 const riskBadgeClass = (risk: string) =>
   risk === "low"
-    ? "border-primary/30 bg-primary/10 text-primary"
+    ? "border-good/30 bg-good/10 text-good"
     : risk === "moderate"
     ? "border-warning/30 bg-warning/10 text-warning"
     : "border-destructive/30 bg-destructive/10 text-destructive";
@@ -256,7 +256,7 @@ export function ScenarioStudio({ cover, bbox, scenario, activeIntervention, onIn
                     key={label}
                     className="rounded-lg border border-border/70 bg-background/40 p-3"
                   >
-                    <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground">
+                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                       <Icon className={cn("h-3 w-3", tint)} aria-hidden="true" />
                       {label}
                     </div>

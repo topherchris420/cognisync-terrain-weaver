@@ -47,7 +47,7 @@ export function RecentScans() {
     <section className="border-b border-border/60">
       <div className="mx-auto w-full max-w-6xl px-6 py-10">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <h2 className="text-xs font-semibold text-muted-foreground">
             Recently scanned
           </h2>
           <Link
@@ -64,7 +64,7 @@ export function RecentScans() {
             const risk = classifyFloodRisk(score);
             const tone =
               risk === "low"
-                ? "text-primary"
+                ? "text-good"
                 : risk === "moderate"
                 ? "text-warning"
                 : "text-destructive";

@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
+import { SiteFooter } from "@/components/SiteFooter";
 import { BriefWorkbench } from "@/components/brief/BriefWorkbench";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { findGauge, MAX_GAUGE_KM, readGauge, type GaugeRecord } from "@/lib/agri/gaugeRain";
@@ -144,7 +145,7 @@ function OutlineStep({ initial, find, onDone }: { initial: OwnSite | null; find:
           </button>
         </form>
         <p className="outline-privacy">
-          No account, and nothing is saved here: the outline lives in the link. Searches go to OpenStreetMap and imagery comes from Esri. To make the brief, the outline goes to USDA and its position to USGS for soil and slope, and an approximate location goes to the NOAA regional climate centers for rain.
+          No account. The outline lives in the link, and a lot is kept on this device only if you save it to Sites. Searches go to OpenStreetMap and imagery comes from Esri. To make the brief, the outline goes to USDA and its position to USGS for soil and slope, and an approximate location goes to the NOAA regional climate centers for rain.
         </p>
       </div>
       <Suspense fallback={<div className="outline-map"><p className="outline-map-note">Loading the map…</p></div>}>
@@ -282,7 +283,10 @@ const SiteBriefPage = () => {
     <div className="atlas-app demo-page">
       <AppNav />
       {own && !editing ? (
-        <OwnBrief key={outline} own={own} pinnedGauge={params.get("gauge")} editQuery={new URLSearchParams({ ...ownSiteParams(own), ...scenario, edit: "1" }).toString()} />
+        <>
+          <OwnBrief key={outline} own={own} pinnedGauge={params.get("gauge")} editQuery={new URLSearchParams({ ...ownSiteParams(own), ...scenario, edit: "1" }).toString()} />
+          <SiteFooter />
+        </>
       ) : (
         <>
           {outline && !own && (

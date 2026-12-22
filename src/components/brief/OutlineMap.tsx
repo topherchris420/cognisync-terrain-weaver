@@ -76,7 +76,7 @@ export default function OutlineMap({ corners, onChange, target }: { corners: Lng
       map.addSource(SOURCE, { type: "geojson", data: shape(latest.current.corners) });
       map.addLayer({ id: "lot-fill", type: "fill", source: SOURCE, filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": "#ffffff", "fill-opacity": 0.18 } });
       map.addLayer({ id: "lot-casing", type: "line", source: SOURCE, paint: { "line-color": "#0b100f", "line-width": 6, "line-opacity": 0.6 } });
-      map.addLayer({ id: "lot-line", type: "line", source: SOURCE, paint: { "line-color": "#ffffff", "line-width": 2.5 } });
+      map.addLayer({ id: "lot-line", type: "line", source: SOURCE, paint: { "line-color": "#ffc814", "line-width": 3 } });
       draw();
     });
     map.on("zoom", () => setZoom(map.getZoom()));

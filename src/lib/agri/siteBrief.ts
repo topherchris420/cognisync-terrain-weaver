@@ -214,6 +214,7 @@ export function ownBriefSite(site: OwnSite, gauge: GaugeRecord | null, now: Date
       gradeStatement(ground.grade),
     ],
     grade: ground.grade.status === "ready" ? ground.grade.record : null,
+    soil: ground.soil.status === "ready" ? ground.soil.record : null,
     rain: gauge && { gauge: gauge.name, dailyMm: gauge.dailyMm, statement },
     planNote: "; your local rule may differ",
     retrievedAt: now.toISOString(),

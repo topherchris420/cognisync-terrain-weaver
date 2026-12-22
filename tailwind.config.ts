@@ -35,6 +35,7 @@ export default {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
+        good: "hsl(var(--good))",
         warning: {
           DEFAULT: "hsl(var(--warning))",
           foreground: "hsl(var(--warning-foreground))",
@@ -81,8 +82,10 @@ export default {
         },
       },
       fontFamily: {
-        display: ["'Cormorant Garamond'", "Georgia", "serif"],
-        editorial: ["Lora", "Georgia", "serif"],
+        sans: ["Overpass", "system-ui", "sans-serif"],
+        mono: ["'Overpass Mono'", "ui-monospace", "monospace"],
+        display: ["Overpass", "system-ui", "sans-serif"],
+        editorial: ["Overpass", "system-ui", "sans-serif"],
       },
       borderRadius: {
         lg: "var(--radius)",

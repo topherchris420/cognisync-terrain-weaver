@@ -29,7 +29,7 @@ export function StormTelemetryReadout({ seal, rerunSeal, report, className }: Pr
     >
       {/* Header */}
       <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-border/60">
-        <span className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
+        <span className="text-[11px] text-muted-foreground">
           Storm Seal
         </span>
         <span className="flex items-center gap-1">
@@ -41,7 +41,7 @@ export function StormTelemetryReadout({ seal, rerunSeal, report, className }: Pr
           />
           <span
             className={cn(
-              "text-[9px] uppercase tracking-widest",
+              "text-[11px] ",
               state === "verified" && "text-primary",
               state === "sealed" && "text-muted-foreground",
               state === "mismatch" && "text-destructive"
@@ -53,23 +53,23 @@ export function StormTelemetryReadout({ seal, rerunSeal, report, className }: Pr
       </div>
 
       {/* Telemetry rows */}
-      <dl className="px-2.5 py-2 space-y-1 text-[10px] leading-tight">
+      <dl className="px-2.5 py-2 space-y-1 text-[11px] leading-tight">
         <div className="flex justify-between gap-2">
-          <dt className="text-muted-foreground uppercase tracking-wider">Seed</dt>
+          <dt className="text-muted-foreground ">Seed</dt>
           <dd className="text-foreground">{seal.shortSeed}</dd>
         </div>
         <div className="flex justify-between gap-2">
-          <dt className="text-muted-foreground uppercase tracking-wider">Hash</dt>
+          <dt className="text-muted-foreground ">Hash</dt>
           <dd className="text-foreground truncate max-w-[120px]">{seal.storm.hash}</dd>
         </div>
         <div className="flex justify-between gap-2">
-          <dt className="text-muted-foreground uppercase tracking-wider">Force</dt>
+          <dt className="text-muted-foreground ">Force</dt>
           <dd className="text-foreground">
             {seal.storm.rainfallDepthMm} mm / {seal.storm.durationMinutes} min
           </dd>
         </div>
         <div className="flex justify-between gap-2">
-          <dt className="text-muted-foreground uppercase tracking-wider">Runs</dt>
+          <dt className="text-muted-foreground ">Runs</dt>
           <dd className="text-foreground">{rerunSeal ? "NOW+POSS" : "NOW"}</dd>
         </div>
       </dl>
@@ -77,7 +77,7 @@ export function StormTelemetryReadout({ seal, rerunSeal, report, className }: Pr
       {/* Determinism strip */}
       <div
         className={cn(
-          "flex items-center gap-1.5 px-2.5 py-1.5 border-t border-border/60 text-[9px] uppercase tracking-widest",
+          "flex items-center gap-1.5 px-2.5 py-1.5 border-t border-border/60 text-[11px] ",
           state === "verified" && "text-primary",
           state === "sealed" && "text-muted-foreground",
           state === "mismatch" && "text-destructive"

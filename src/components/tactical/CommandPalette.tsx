@@ -1,331 +1,144 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSensorOptics } from "@/lib/sensor-optics-context";
-import { SensorOpticMode, OPTIC_MODES, playTacticalSound } from "@/lib/sensor-optics";
+import { OPTIC_MODES, playTacticalSound, type SensorOpticMode } from "@/lib/sensor-optics";
 import { PRESETS, type GeocodeResult } from "@/lib/geocode";
-
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Mic,
-  MicOff,
-  Search,
-  Eye,
-  MapPin,
-  CloudLightning,
-  FileText,
-  Sliders,
-  Terminal,
-} from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { CloudRain, Eye, FileText, MapPin, Mic, MicOff, Search, Sliders, Volume2, type LucideIcon } from "lucide-react";
 
 interface CommandPaletteProps {
   onSelectCity?: (preset: GeocodeResult & { zoom?: number }) => void;
+  /** Left out until a place has been scanned, and so is the command. */
   onRunSimulation?: () => void;
   onExportPdf?: () => void;
 }
 
-export function CommandPalette({
-  onSelectCity,
-  onRunSimulation,
-  onExportPdf,
-}: CommandPaletteProps) {
-  const {
-    commandPaletteOpen,
-    setCommandPaletteOpen,
-    setMode,
-    hudOpen,
-    setHudOpen,
-    soundEnabled,
-    detectionOpen,
-    setDetectionOpen,
-  } = useSensorOptics();
+interface Command {
+  group: "Do" | "Map display" | "Go to";
+  label: string;
+  hint?: string;
+  icon: LucideIcon;
+  /** Other words people type or say for it. */
+  also?: string;
+  run: () => void;
+}
 
+const ALSO: Record<SensorOpticMode, string> = {
+  NORMAL: "normal standard rgb satellite",
+  NVG: "night vision nvg",
+  FLIR: "flir thermal false color",
+  CRT: "crt contrast",
+  NOIR: "noir monochrome mono grayscale",
+  IR: "ir infrared vegetation false color",
+};
+
+/** Words that say "do it" and nothing about what. */
+const FILLER = /^(please|switch|change|set|go|fly|jump|move|take me|show|open|close|run|start|make|export|save|the|a|to|me|map|display)\s+/;
+
+const words = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/** A command matches when every word typed starts a word it is known by. */
+export function matches(command: Pick<Command, "label" | "also">, query: string): boolean {
+  let q = words(query);
+  while (FILLER.test(q)) q = q.replace(FILLER, "");
+  const known = words(`${command.label} ${command.also ?? ""}`).split(" ");
+  return q.split(" ").every((word) => known.some((k) => k.startsWith(word)));
+}
+
+export function CommandPalette({ onSelectCity, onRunSimulation, onExportPdf }: CommandPaletteProps) {
+  const { commandPaletteOpen, setCommandPaletteOpen, setMode, hudOpen, setHudOpen, soundEnabled, setSoundEnabled } = useSensorOptics();
   const [query, setQuery] = useState("");
   const [isListening, setIsListening] = useState(false);
-  const recognitionRef = useRef<unknown>(null);
+  const recognition = useRef<{ start: () => void; stop: () => void } | null>(null);
+  const [canListen, setCanListen] = useState(false);
 
-  const handleExecute = (input: string) => {
-    const q = input.toLowerCase().trim();
-    if (!q) return;
+  const commands: Command[] = [
+    ...(onRunSimulation ? [{ group: "Do" as const, label: "Run the storm", also: "simulation simulate rain mm 50 50mm", icon: CloudRain, run: onRunSimulation }] : []),
+    ...(onExportPdf ? [{ group: "Do" as const, label: "Save the PDF report", also: "dossier export", icon: FileText, run: onExportPdf }] : []),
+    { group: "Do", label: hudOpen ? "Hide readouts" : "Show readouts", hint: "H", also: "hud heads up coordinates readouts", icon: Sliders, run: () => setHudOpen((v) => !v) },
+    { group: "Do", label: soundEnabled ? "Turn sounds off" : "Turn sounds on", also: "audio mute", icon: Volume2, run: () => setSoundEnabled((v) => !v) },
+    ...Object.values(OPTIC_MODES).map((m): Command => ({ group: "Map display", label: m.label, hint: m.shortcut, also: ALSO[m.id], icon: Eye, run: () => setMode(m.id) })),
+    ...(onSelectCity ? PRESETS.map((city): Command => ({ group: "Go to", label: city.label, icon: MapPin, run: () => onSelectCity(city) })) : []),
+  ];
+  const found = query.trim() ? commands.filter((c) => matches(c, query)) : commands;
 
-    if (soundEnabled) playTacticalSound("click");
+  const close = () => { setCommandPaletteOpen(false); setQuery(""); };
+  const run = (command: Command) => { if (soundEnabled) playTacticalSound("click"); command.run(); close(); };
 
-    // Optics commands
-    if (q.includes("night vision") || q.includes("nvg")) {
-      setMode("NVG");
-    } else if (q.includes("flir") || q.includes("thermal")) {
-      setMode("FLIR");
-    } else if (q.includes("crt")) {
-      setMode("CRT");
-    } else if (q.includes("noir") || q.includes("monochrome")) {
-      setMode("NOIR");
-    } else if (q.includes("ir") || q.includes("infrared") || q.includes("vegetation")) {
-      setMode("IR");
-    } else if (q.includes("normal") || q.includes("rgb") || q.includes("standard")) {
-      setMode("NORMAL");
-    }
-    // HUD command
-    else if (q.includes("hud") || q.includes("heads up")) {
-      setHudOpen((prev) => !prev);
-    }
-    // Simulation command
-    else if (q.includes("storm") || q.includes("simulation") || q.includes("50mm")) {
-      onRunSimulation?.();
-    }
-    // Export command
-    else if (q.includes("export") || q.includes("pdf") || q.includes("dossier")) {
-      onExportPdf?.();
-    }
-    // City jumps
-    else {
-      const city = PRESETS.find((c) => c.label.toLowerCase().includes(q));
-      if (city && onSelectCity) {
-        onSelectCity(city);
-      }
-    }
-
-    setCommandPaletteOpen(false);
-    setQuery("");
+  // Speech arrives after the render that started it, so it needs the current commands.
+  const heard = useRef<(text: string) => void>(() => {});
+  heard.current = (text) => {
+    const first = commands.find((c) => matches(c, text));
+    if (first) run(first);
+    else setQuery(text);
   };
 
-  const handleExecuteRef = useRef(handleExecute);
-  handleExecuteRef.current = handleExecute;
-
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const SpeechRecognition =
-      (window as unknown as { SpeechRecognition: new () => unknown }).SpeechRecognition ||
-      (window as unknown as { webkitSpeechRecognition: new () => unknown }).webkitSpeechRecognition;
-
-    if (SpeechRecognition) {
-      const rec = new (SpeechRecognition as new () => {
-        continuous: boolean;
-        interimResults: boolean;
-        lang: string;
-        onresult: (e: { results: Array<Array<{ transcript: string }>> }) => void;
-        onerror: () => void;
-        onend: () => void;
-        start: () => void;
-        stop: () => void;
-      })();
-      rec.continuous = false;
-      rec.interimResults = false;
-      rec.lang = "en-US";
-
-      rec.onresult = (e) => {
-        const text = e.results[0][0].transcript;
-        setQuery(text);
-        setIsListening(false);
-        handleExecuteRef.current(text);
-      };
-
-      rec.onerror = () => setIsListening(false);
-      rec.onend = () => setIsListening(false);
-
-      recognitionRef.current = rec;
-    }
+    const w = window as unknown as Record<string, (new () => {
+      lang: string;
+      onresult: (e: { results: Array<Array<{ transcript: string }>> }) => void;
+      onerror: () => void;
+      onend: () => void;
+      start: () => void;
+      stop: () => void;
+    }) | undefined>;
+    const Recognition = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+    if (!Recognition) return;
+    const rec = new Recognition();
+    rec.lang = "en-US";
+    rec.onresult = (e) => { setIsListening(false); heard.current(e.results[0][0].transcript); };
+    rec.onerror = () => setIsListening(false);
+    rec.onend = () => setIsListening(false);
+    recognition.current = rec;
+    setCanListen(true);
   }, []);
 
   const toggleListening = () => {
-    if (!recognitionRef.current) return;
-    const rec = recognitionRef.current as { start: () => void; stop: () => void };
-    if (isListening) {
-      rec.stop();
-      setIsListening(false);
-    } else {
-      rec.start();
-      setIsListening(true);
-      if (soundEnabled) playTacticalSound("click");
-    }
+    if (isListening) recognition.current?.stop();
+    else recognition.current?.start();
+    setIsListening(!isListening);
   };
 
-  const opticsList: { mode: SensorOpticMode; label: string; desc: string }[] = Object.values(
-    OPTIC_MODES
-  ).map((c) => ({
-    mode: c.id,
-    label: c.label,
-    desc: c.description,
-  }));
-
-  const filteredOptics = opticsList.filter(
-    (o) =>
-      o.label.toLowerCase().includes(query.toLowerCase()) ||
-      o.desc.toLowerCase().includes(query.toLowerCase())
-  );
-
-  const filteredCities = PRESETS.filter((c) =>
-    c.label.toLowerCase().includes(query.toLowerCase())
-  );
-
   return (
-    <Dialog open={commandPaletteOpen} onOpenChange={setCommandPaletteOpen}>
-      <DialogContent className="sm:max-w-xl font-mono p-0 gap-0 overflow-hidden bg-card/95 backdrop-blur-xl border border-border shadow-2xl">
-        <DialogHeader className="p-3 border-b border-border bg-muted/30 flex flex-row items-center justify-between">
-          <DialogTitle className="text-xs uppercase tracking-wider flex items-center gap-2 text-foreground font-semibold">
-            <Terminal className="h-4 w-4 text-primary" />
-            Spatial Intelligence Command Center
-          </DialogTitle>
-          <Badge variant="outline" className="text-[10px] font-mono border-border">
-            Voice & Terminal
-          </Badge>
-        </DialogHeader>
-
-        <div className="p-3 border-b border-border flex items-center gap-2">
-          <Search className="h-4 w-4 text-muted-foreground shrink-0" />
-          <Input
+    <Dialog open={commandPaletteOpen} onOpenChange={(open) => (open ? setCommandPaletteOpen(true) : close())}>
+      <DialogContent className="gap-0 overflow-hidden rounded-sm p-0 sm:max-w-xl sm:rounded-sm">
+        <DialogTitle className="px-5 pb-1 pt-4 text-lg font-semibold">Commands</DialogTitle>
+        <DialogDescription className="px-5 pb-3 text-sm">Type part of a command, then press Enter.</DialogDescription>
+        <div className="flex items-center gap-3 border-y border-border px-5">
+          <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                handleExecute(query);
-              }
-            }}
-            placeholder="Type command or speak (e.g., 'Switch to NVG', 'Fly to Copenhagen', 'Run 50 mm storm')..."
-            className="h-9 font-mono text-xs bg-transparent border-none focus-visible:ring-0 shadow-none px-0"
+            onKeyDown={(e) => { if (e.key === "Enter" && query.trim() && found[0]) { e.preventDefault(); run(found[0]); } }}
+            aria-label="Command"
+            placeholder="Copenhagen, black and white, readouts"
+            className="h-14 min-w-0 flex-1 bg-transparent text-base placeholder:text-muted-foreground focus-visible:outline-none"
             autoFocus
           />
-          <Button
-            variant={isListening ? "destructive" : "outline"}
-            size="icon"
-            onClick={toggleListening}
-            className="h-8 w-8 shrink-0 relative"
-            title={isListening ? "Listening... click to stop" : "Start voice recognition"}
-          >
-            {isListening ? (
-              <MicOff className="h-4 w-4 animate-pulse" />
-            ) : (
-              <Mic className="h-4 w-4 text-primary" />
-            )}
-          </Button>
+          {canListen && (
+            <button type="button" onClick={toggleListening} aria-pressed={isListening} aria-label={isListening ? "Stop listening" : "Speak a command"} className="grid h-10 w-10 shrink-0 place-items-center text-muted-foreground hover:text-foreground aria-pressed:text-primary">
+              {isListening ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
+            </button>
+          )}
         </div>
-
-        <div className="max-h-[340px] overflow-y-auto p-2 space-y-3 text-xs">
-          {/* Action Quick Items */}
-          <div className="space-y-1">
-            <div className="px-2 py-1 text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
-              Quick Actions
-            </div>
-
-            <button
-              onClick={() => {
-                setHudOpen((v) => !v);
-                setCommandPaletteOpen(false);
-              }}
-              className="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-muted/60 flex items-center justify-between text-foreground transition-colors"
-            >
-              <div className="flex items-center gap-2">
-                <Sliders className="h-3.5 w-3.5 text-primary" />
-                <span>{hudOpen ? "Close GEOINT HUD Overlay" : "Open GEOINT HUD Overlay"}</span>
-              </div>
-              <Badge variant="secondary" className="text-[10px] font-mono">Hotkey [H]</Badge>
-            </button>
-
-            <button
-              onClick={() => {
-                setDetectionOpen((v) => !v);
-                setCommandPaletteOpen(false);
-              }}
-              className="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-muted/60 flex items-center justify-between text-foreground transition-colors"
-            >
-              <div className="flex items-center gap-2">
-                <Eye className="h-3.5 w-3.5 text-primary" />
-                <span>{detectionOpen ? "Hide" : "Show"} resilience target roster</span>
-              </div>
-              <Badge variant="secondary" className="text-[10px] font-mono">Targets [T]</Badge>
-            </button>
-
-            {onRunSimulation && (
-              <button
-                onClick={() => {
-                  onRunSimulation();
-                  setCommandPaletteOpen(false);
-                }}
-                className="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-muted/60 flex items-center justify-between text-foreground transition-colors"
-              >
-                <div className="flex items-center gap-2">
-                  <CloudLightning className="h-3.5 w-3.5 text-amber-400" />
-                  <span>Execute 50 mm Design Storm Hydrograph Simulation</span>
-                </div>
-                <Badge variant="secondary" className="text-[10px] font-mono">Simulate</Badge>
-              </button>
-            )}
-
-            {onExportPdf && (
-              <button
-                onClick={() => {
-                  onExportPdf();
-                  setCommandPaletteOpen(false);
-                }}
-                className="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-muted/60 flex items-center justify-between text-foreground transition-colors"
-              >
-                <div className="flex items-center gap-2">
-                  <FileText className="h-3.5 w-3.5 text-blue-400" />
-                  <span>Generate Publication PDF Resilience Dossier</span>
-                </div>
-                <Badge variant="secondary" className="text-[10px] font-mono">Export PDF</Badge>
-              </button>
-            )}
-          </div>
-
-          {/* Sensor Optics Modes */}
-          {filteredOptics.length > 0 && (
-            <div className="space-y-1">
-              <div className="px-2 py-1 text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
-                Sensor Optic Reskin Lenses [1-6]
-              </div>
-              {filteredOptics.map((opt) => (
-                <button
-                  key={opt.mode}
-                  onClick={() => {
-                    setMode(opt.mode);
-                    setCommandPaletteOpen(false);
-                  }}
-                  className="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-muted/60 flex items-center justify-between text-foreground transition-colors"
-                >
-                  <div className="flex items-center gap-2">
-                    <Eye className="h-3.5 w-3.5 text-emerald-400" />
-                    <span>{opt.label}</span>
-                  </div>
-                  <span className="text-[11px] text-muted-foreground truncate max-w-[200px]">
-                    {opt.desc}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* Location Presets */}
-          {filteredCities.length > 0 && onSelectCity && (
-            <div className="space-y-1">
-              <div className="px-2 py-1 text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
-                Global Watershed Bookmarks
-              </div>
-              {filteredCities.map((city) => (
-                <button
-                  key={city.label}
-                  onClick={() => {
-                    onSelectCity(city);
-                    setCommandPaletteOpen(false);
-                  }}
-                  className="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-muted/60 flex items-center justify-between text-foreground transition-colors"
-                >
-                  <div className="flex items-center gap-2">
-                    <MapPin className="h-3.5 w-3.5 text-rose-400" />
-                    <span>{city.label}</span>
-                  </div>
-                  <span className="text-[11px] text-muted-foreground">
-                    [{city.lat.toFixed(3)}°, {city.lng.toFixed(3)}°]
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
+        <div className="max-h-[360px] overflow-y-auto px-2 py-2">
+          <p role="status" className={found.length ? "sr-only" : "px-3 py-4 text-muted-foreground"}>
+            {found.length ? "" : `Nothing matches “${query.trim()}”. To find any other place, use the search box beside the map.`}
+          </p>
+          {(["Do", "Map display", "Go to"] as const).map((group) => {
+            const items = found.filter((c) => c.group === group);
+            return items.length > 0 && (
+              <section key={group} aria-label={group} className="pb-2">
+                <h3 className="px-3 py-2 text-sm text-muted-foreground">{group}</h3>
+                {items.map((c) => (
+                  <button key={c.label} type="button" onClick={() => run(c)} className={`flex min-h-10 w-full items-center gap-3 rounded-sm px-3 text-left hover:bg-muted ${query.trim() && c === found[0] ? "bg-muted" : ""}`}>
+                    <c.icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <span className="flex-1">{c.label}</span>
+                    {c.hint && <kbd className="font-sans text-sm text-muted-foreground">{c.hint}</kbd>}
+                  </button>
+                ))}
+              </section>
+            );
+          })}
         </div>
       </DialogContent>
     </Dialog>

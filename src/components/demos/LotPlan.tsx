@@ -50,7 +50,7 @@ export function LotPlan({
     return sides.find(fits) ?? sides[0];
   };
   return (
-    <svg className="lot-plan" viewBox={`${left} ${y - pad} ${Math.max(w, bar + 24 * u) + 2 * pad} ${h + 2 * pad + 8 * u}`} preserveAspectRatio="xMinYMax meet" role="img" aria-label={label}>
+    <svg className="lot-plan" viewBox={`${left} ${y - pad} ${Math.max(w, bar + 24 * u) + 2 * pad} ${h + 2 * pad + 8 * u}`} preserveAspectRatio="xMinYMax meet" {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
       <defs>
         <clipPath id={`lot-${uid}`}>
           <polygon points={points} />

@@ -126,12 +126,40 @@ local rule may differ. If no gauge qualifies, or the service does not answer,
 that is the only storm offered. A link names its gauge, and a reopened brief
 uses that gauge or none.
 
-There is no account and the app stores nothing. The outline, name, typed storm
+There is no account and nothing is uploaded. The outline, name, typed storm
 and costs are in the link, so anyone with the link can read them, and like any link it
-reaches the web host when it is opened. The address
+reaches the web host when it is opened. A lot is kept in the browser only if the
+visitor saves it to [Sites](#sites). The address
 goes to OpenStreetMap's Nominatim, map tiles come from Esri, and the gauge
 search sends a box rounded to 0.01 degree, about 1 km. The outline goes to USDA
 for the soil map, and the box around it to USGS for elevation.
+
+### Sites
+
+`/sites` holds the lots a visitor has saved from a brief: all of them under one
+storm, what the visit found, and which version of the scheme stands
+(`src/lib/agri/siteRecord.ts`). It adds no estimate of its own. Every volume and
+cost is worked out again by `buildBrief` from the saved lot and scenario.
+
+- **Checks.** The six on the brief: stalls, drains, accessible routes, slope,
+  chargers, soil. Soil waits for drains and slope, because a test spot has to be
+  somewhere water can reach. Pick today's weather and the list reorders: snow rules out
+  five of the six, and rain puts drains and slope first. That is a rule of thumb
+  written down, not a forecast.
+- **Evidence.** Each input is listed as checked on site, published but unchecked,
+  entered but unchecked, in conflict or missing. A check does not change a
+  number. A conflict stays on show until the count is settled.
+- **Changes.** A proposed change shows what it does to runoff, cost and parking
+  before anyone signs. It takes effect only when a preparer and a reviewer have
+  both signed. They have to be two names, unless the signer says they
+  work alone, and then the record says so.
+- **Record.** Every step is an entry that carries the hash of the one before it, so
+  a record edited outside the app is refused. It does not prove who
+  wrote an entry: names are typed, not verified, and someone who rewrites the
+  whole file can rehash it. A sign-off here is not a professional seal.
+
+Records stay in that browser (`localStorage`) and are lost if its data is cleared.
+Downloading a copy is the only backup, and opening it elsewhere is how to share it.
 
 **Sources.** USDA TR-55 (CN 98, Ia = 0.2S). Unit costs: Headwaters Economics
 (2022), $18/ft² for bioretention and $18.25/ft² for permeable pavement; City of

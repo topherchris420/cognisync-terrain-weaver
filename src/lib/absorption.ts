@@ -114,7 +114,7 @@ export function classifyFloodRisk(score: number): FloodRisk {
 export function riskColor(risk: FloodRisk): string {
   switch (risk) {
     case "low":
-      return "text-primary";
+      return "text-good";
     case "moderate":
       return "text-warning";
     case "high":

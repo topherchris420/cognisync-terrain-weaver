@@ -164,10 +164,10 @@ describe("share and export experience", () => {
     expect(pdf.generate).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /explore an example/i }));
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Export" }), { button: 0, ctrlKey: false });
-    fireEvent.click(screen.getByRole("button", { name: /PDF resilience dossier/ }));
+    fireEvent.click(screen.getByRole("button", { name: /PDF report/ }));
     await waitFor(() => expect(pdf.generate).toHaveBeenCalledOnce());
-    await waitFor(() => expect(screen.getByRole("button", { name: /PDF resilience dossier/ })).toBeEnabled());
-    fireEvent.click(screen.getByRole("button", { name: /PDF resilience dossier/ }));
+    await waitFor(() => expect(screen.getByRole("button", { name: /PDF report/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /PDF report/ }));
     await waitFor(() => expect(pdf.save).toHaveBeenCalledOnce());
     expect(pdf.generate).toHaveBeenLastCalledWith(expect.objectContaining({ status: "example" }), expect.any(Object));
   });

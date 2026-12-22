@@ -1,14 +1,40 @@
-# Design: the field casebook and its evidence grammar
+# Design: asphalt, paper and an evidence grammar
 
-Status: describes what is built in `src/components/demos/`, `src/styles/demos.css`
-and `src/lib/agri/evidence.ts`. Each statement points at the code it comes from.
+Status: describes what is built in `src/styles/`, `src/components/demos/` and
+`src/lib/agri/evidence.ts`. Each statement points at the code it comes from.
 
-## The idea
+## The site
 
-The demonstrations read like pages of a field casebook set inside the existing
-atlas: a large site plate on the left (aerial or satellite imagery, or a
+The site is black, like the pavement it is about. Anything that ends up on a
+page is white. One color marks and presses, one is water, one is a proposal.
+
+| Token | Value | Means |
+|---|---|---|
+| Asphalt | `#000`, slab `#17191a`, rule `#2e3133` | The site |
+| Paper | `#fff` | What you print |
+| Stripe | `#ffc814` | What you mark, and what you press. Nothing else |
+| Water | `#46b4dc` | Water. Nothing else |
+| Revision | `#a970d8` | A proposed change |
+| Ochre | `#cf9438` | An assumption, a conflict or a problem |
+| Good | `hsl(84 45% 58%)` | Less runoff in the Map studio and Studies |
+
+- **Type.** Overpass, drawn from U.S. highway sign lettering, for everything
+  including the printed sheet; Overpass Mono for columns of data. Both are
+  served from the site (`src/assets/fonts/`, SIL Open Font License), so no
+  visitor is sent to a font host.
+- **Shape.** Square corners (2 px), thin rules, no decorative gradients, no
+  capitals for labels.
+- **The front page** is one parking lot in Queens, seen from above, that stays
+  put while you scroll: the photograph, the outline, the runoff, the change
+  (`LotStory.tsx`). The figures are the brief's own. The photograph is the City
+  of New York's 2016 orthoimagery (CC BY 4.0), credited on the image.
+- The palette is on `:root` in `src/index.css`, so menus and dialogs share it.
+
+## The guided cases
+
+Each case has a large site plate on the left (aerial or satellite imagery, or a
 schematic), and a narrow column of text, figures and controls on the right.
-They avoid the stock dashboard of cards and gauges. Every case follows the
+Every case follows the
 same three steps, **Understand → Transform → Compare** (`Step` in
 `DemoKit.tsx`), and ends by saying how reliable the result is and what
 decision it could support.
@@ -48,16 +74,6 @@ significant figures by default and shown as a central value with its range,
 for example "1,200 (900–1,600)". A range that collapses after rounding is
 shown as one value. Unit tests cover this (`format.test.ts`).
 
-## Type and colour
-
-- Headings and headline figures: Lora (serif), already used by the atlas.
-- Body and controls: Inter.
-- Dark ground `#0f1514` with plates `#151e1c` and ink `#ecebe0`.
-- Chart palette: vegetation `#86a947`, water `#3aa9c8`, ochre `#c98f2e`,
-  revision `#a970d8`. The session that built this checked these against the
-  dataviz palette validator for the colour pairs that appear together in a
-  chart on the dark plate; that check was not rerun for this document.
-
 ## Accessibility and layout
 
 - Visible focus outlines on links, selects and disclosure controls
@@ -68,8 +84,11 @@ shown as one value. Unit tests cover this (`format.test.ts`).
 - The two-column case layout stacks below 1024 px, with a further step at
   640 px, and motion is turned off under `prefers-reduced-motion`.
 
+- An axe audit (WCAG 2.2 AA and best practice) of every page at 1440 and 390 px
+  found no open issues. It cannot judge reading order, wording or how a screen
+  reader sounds.
+
 ## Not done yet
 
-- No automated accessibility audit (axe or similar) has been run on the demos.
-- The map-first workstation itself was not redesigned in this round; the
-  demos link into it from the existing start screen.
+- No one has used the site with a screen reader.
+- The Map studio has the new look but its layout was not rethought.

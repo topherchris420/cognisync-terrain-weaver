@@ -100,7 +100,7 @@ export function EraTimeline({
                   tabIndex={isActive ? 0 : -1}
                   onClick={() => onChange(era.id)}
                   className={cn(
-                    "rounded-md px-2.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-widest transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+                    "rounded-md px-2.5 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
                     isActive
                       ? era.provenance === "projection"
                         ? "bg-accent/20 text-accent"
@@ -122,7 +122,7 @@ export function EraTimeline({
           type="button"
           aria-label="Compare historical eras"
           onClick={onCompare}
-          className="flex shrink-0 items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+          className="flex shrink-0 items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <Columns3 className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Compare</span>
@@ -132,7 +132,7 @@ export function EraTimeline({
       <div className="atlas-era-caption mt-1.5 flex items-start gap-2 px-1">
         <span
           className={cn(
-            "mt-px shrink-0 rounded border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-widest",
+            "mt-px shrink-0 rounded border px-1.5 py-0.5 text-[11px] font-semibold ",
             active.provenance === "observed"
               ? "border-border text-muted-foreground"
               : active.provenance === "projection"
@@ -168,7 +168,7 @@ export function EraStatusLine({
   compact?: boolean;
 }) {
   if (status.phase === "ready") return null;
-  const text = compact ? "text-[10px]" : "text-[11px]";
+  const text = compact ? "text-[11px]" : "text-[11px]";
   if (status.phase === "loading") {
     return (
       <p
@@ -194,7 +194,7 @@ export function EraStatusLine({
       {alarming && <AlertTriangle className="mt-px h-3 w-3 shrink-0" aria-hidden="true" />}
       <span className="min-w-0 flex-1">
         {status.phase === "unavailable" && (
-          <span className="font-semibold uppercase tracking-widest">Unavailable · </span>
+          <span className="font-semibold ">Unavailable · </span>
         )}
         {status.message}
       </span>
@@ -202,7 +202,7 @@ export function EraStatusLine({
         <button
           type="button"
           onClick={onRetry}
-          className="flex shrink-0 items-center gap-1 rounded border border-border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-foreground hover:bg-muted"
+          className="flex shrink-0 items-center gap-1 rounded border border-border px-1.5 py-0.5 text-[11px] font-semibold text-foreground hover:bg-muted"
         >
           <RefreshCw className="h-3 w-3" aria-hidden="true" />
           Retry
@@ -215,8 +215,8 @@ export function EraStatusLine({
 /** Where the layer comes from and what it cannot show, one tap away. */
 function EraSourceDetails({ era }: { era: MapEra }) {
   return (
-    <details className="group mt-1 px-1 text-[10px] leading-snug text-muted-foreground">
-      <summary className="cursor-pointer select-none font-semibold uppercase tracking-widest hover:text-foreground">
+    <details className="group mt-1 px-1 text-[11px] leading-snug text-muted-foreground">
+      <summary className="cursor-pointer select-none font-semibold hover:text-foreground">
         Source &amp; limits
       </summary>
       <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5">

@@ -1,92 +1,76 @@
 export type SensorOpticMode = "NORMAL" | "NVG" | "FLIR" | "CRT" | "NOIR" | "IR";
 
+/** Six ways to show the map. Each is a CSS filter on one photograph; none is another sensor. */
 export interface OpticConfig {
   id: SensorOpticMode;
   label: string;
   shortcut: string;
   description: string;
   cssFilter: string;
-  backdropFilter?: string;
-  overlayClass: string;
   accentColor: string;
-  gridColor: string;
+  /** Used only by the retired tactical screen. */
   badge: string;
 }
 
 export const OPTIC_MODES: Record<SensorOpticMode, OpticConfig> = {
   NORMAL: {
     id: "NORMAL",
-    label: "Standard RGB",
+    label: "Natural color",
     shortcut: "1",
-    description: "True-color natural satellite composite & reference cartography.",
+    description: "The satellite image as published.",
     cssFilter: "none",
-    overlayClass: "",
     accentColor: "rgb(59 130 246)", // blue-500
-    gridColor: "rgba(59, 130, 246, 0.15)",
     badge: "RGB LIVE",
   },
   NVG: {
     id: "NVG",
-    label: "Night Vision (NVG)",
+    label: "Green tint",
     shortcut: "2",
-    description: "Green phosphor image intensifier matrix with low-light amplification.",
+    description: "A color filter on the same image.",
     cssFilter: "hue-rotate(90deg) contrast(2.2) saturate(2.5) brightness(1.1)",
-    backdropFilter: "brightness(1.2) contrast(1.8) hue-rotate(85deg)",
-    overlayClass: "bg-emerald-950/20 mix-blend-color-dodge pointer-events-none",
     accentColor: "rgb(16 185 129)", // emerald-500
-    gridColor: "rgba(16, 185, 129, 0.25)",
     badge: "NVG INTENSIFIED",
   },
   FLIR: {
     id: "FLIR",
-    label: "Thermal FLIR (Ironbow)",
+    label: "Pink tint",
     shortcut: "3",
-    description: "Forward-Looking Infrared false-color thermal heat distribution.",
+    description: "A color filter on the same image. Not thermal data.",
     cssFilter: "hue-rotate(280deg) contrast(2.5) saturate(3) invert(0.15)",
-    backdropFilter: "contrast(2.2) saturate(2.8) hue-rotate(240deg)",
-    overlayClass: "bg-amber-950/20 mix-blend-overlay pointer-events-none",
     accentColor: "rgb(245 158 11)", // amber-500
-    gridColor: "rgba(245, 158, 11, 0.25)",
     badge: "THERMAL FLIR",
   },
   CRT: {
     id: "CRT",
-    label: "Tactical CRT Terminal",
+    label: "Stronger color",
     shortcut: "4",
-    description: "High-density RGB scanlines with phosphor bloom & subtle curvature.",
+    description: "More contrast and saturation.",
     cssFilter: "contrast(1.4) brightness(1.05) saturate(1.3)",
-    overlayClass: "crt-scanlines pointer-events-none",
     accentColor: "rgb(6 182 212)", // cyan-500
-    gridColor: "rgba(6, 182, 212, 0.2)",
     badge: "CRT MONITOR",
   },
   NOIR: {
     id: "NOIR",
-    label: "High-Contrast Monochrome",
+    label: "Black and white",
     shortcut: "5",
-    description: "Desaturated tactical reconnaissance image with enhanced dynamic range.",
+    description: "High contrast, easier to trace over.",
     cssFilter: "grayscale(1) contrast(2.2) brightness(0.95)",
-    overlayClass: "bg-slate-950/30 mix-blend-multiply pointer-events-none",
     accentColor: "rgb(248 113 113)", // red-400
-    gridColor: "rgba(248, 113, 113, 0.2)",
     badge: "MONO RECON",
   },
   IR: {
     id: "IR",
-    label: "False-Color Vegetation (IR)",
+    label: "Warm tint",
     shortcut: "6",
-    description: "Near-infrared reflectance highlighting photosynthesizing canopy and runoff.",
+    description: "A color filter on the same image. Not infrared data.",
     cssFilter: "hue-rotate(320deg) contrast(1.8) saturate(2.4)",
-    overlayClass: "bg-fuchsia-950/15 mix-blend-color-burn pointer-events-none",
     accentColor: "rgb(217 70 239)", // fuchsia-500
-    gridColor: "rgba(217, 70, 239, 0.2)",
     badge: "NIR SPECTRUM",
   },
 };
 
 /**
  * Converts latitude and longitude to a Maidenhead Grid Locator (e.g., FN30as).
- * Standard military & radio field positioning format used in GEV intelligence feeds.
  */
 export function latLngToMaidenhead(lat: number, lng: number): string {
   const adjustedLng = lng + 180;

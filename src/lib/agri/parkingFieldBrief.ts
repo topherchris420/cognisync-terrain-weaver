@@ -200,6 +200,8 @@ export interface BriefSite {
   records: Statement[];
   /** Which way the ground falls, for the drawings only. Null when unknown. */
   grade: GradeRecord | null;
+  /** Mapped soil units, largest first, for the open questions only. Null when unknown. */
+  soil: SoilUnit[] | null;
   /** Null when no usable record was found. */
   rain: { gauge: string; dailyMm: ReadonlyArray<number | null>; statement: Statement } | null;
   planNote?: string;
@@ -244,6 +246,7 @@ export function flushingSite(fixture: Fixture<ParkingData>): BriefSite {
       soilStatement({ status: "ready", record: FLUSHING_GROUND.soil }),
       gradeStatement({ status: "ready", record: FLUSHING_GROUND.grade }),
     ],
+    soil: FLUSHING_GROUND.soil,
     grade: FLUSHING_GROUND.grade,
     rain: {
       gauge: "Central Park",

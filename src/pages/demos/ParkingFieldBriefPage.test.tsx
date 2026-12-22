@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Link, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Fixture, ParkingData } from "@/lib/agri/fixtures";
 import { formatUsd } from "@/lib/agri/format";
@@ -40,6 +41,31 @@ afterEach(() => {
 });
 
 describe("Create a field brief", () => {
+  it("does not pull a visitor back who follows a link right after moving a slider", async () => {
+    window.history.replaceState(null, "", "/demos/parking-lot/brief");
+    let arrive = () => {};
+    const Next = lazy(() => new Promise<{ default: () => JSX.Element }>((done) => { arrive = () => done({ default: () => <h1>Next page</h1> }); }));
+    render(
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/demos/parking-lot/brief" element={<><Link to="/next">Leave</Link><ParkingFieldBriefPage /></>} />
+            <Route path="/next" element={<Next />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    );
+    await sheet();
+    fireEvent.change(slider(/Rain garden/), { target: { value: "9" } });
+    fireEvent.click(screen.getByRole("link", { name: "Leave" }));
+    // The next page is still loading when the delayed address update comes due.
+    await new Promise((r) => setTimeout(r, 400));
+    arrive();
+    expect(await screen.findByRole("heading", { name: "Next page" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/next");
+    window.history.replaceState(null, "", "/");
+  });
+
   it("prints the numbers the model gives for the scenario on screen", async () => {
     const print = vi.spyOn(window, "print").mockImplementation(() => undefined);
     open();

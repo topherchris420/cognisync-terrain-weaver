@@ -3,6 +3,7 @@ import type { FixtureState } from "./useDemo";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
+import { SiteFooter } from "@/components/SiteFooter";
 import { DEMO_EVIDENCE, DEMO_VALIDATION, type DemoEvidenceKind } from "@/lib/agri/evidence";
 import { VALIDATION_META } from "@/lib/evidence/status";
 import type { FixtureProvenance } from "@/lib/agri/fixtures";
@@ -55,7 +56,7 @@ export function CaseShell({
         <div className="demo-case-head">
           <Link to="/demos" className="demo-back">
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-            All demonstrations
+            All examples
           </Link>
           <p className="demo-place">{place}</p>
           <h1>{title}</h1>
@@ -72,6 +73,7 @@ export function CaseShell({
           <div className="demo-book">{children}</div>
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

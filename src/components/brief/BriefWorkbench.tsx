@@ -4,6 +4,7 @@ import { BriefMath } from "@/components/brief/BriefMath";
 import { FieldMarkup, type MarkupStatus } from "@/components/brief/FieldMarkup";
 import { Choice, Slider, Sources } from "@/components/demos/DemoKit";
 import { ParkingFieldBrief } from "@/components/demos/ParkingFieldBrief";
+import { SaveToSites } from "@/components/sites/SaveToSites";
 import { usePageTitle } from "@/hooks/use-page-title";
 import type { FixtureProvenance } from "@/lib/agri/fixtures";
 import { downloadMath } from "@/lib/agri/briefMath";
@@ -127,7 +128,9 @@ export function BriefWorkbench({
   useEffect(() => {
     const siteMatches = Object.entries(site.params).every(([k, v]) => params.get(k) === v);
     if (siteMatches && scenarioQuery(scenario) === scenarioQuery(readScenario(params))) return;
-    const timer = setTimeout(() => setParams(query, { replace: true }), 250);
+    const here = window.location.href;
+    // This page stays up while the next one loads. Writing then would undo the visitor's click.
+    const timer = setTimeout(() => window.location.href === here && setParams(query, { replace: true }), 250);
     return () => clearTimeout(timer);
   }, [query, site, scenario, params, setParams]);
 
@@ -226,6 +229,7 @@ export function BriefWorkbench({
           </button>
         )}
         <Actions {...actions} />
+        <SaveToSites site={site} scenario={scenario} blocked={waiting ?? (readingGround ? "Still reading the soil map and lidar." : result.ok ? null : "Fix the scenario first.")} />
       </section>
 
       <div className="field-page-sheet">
