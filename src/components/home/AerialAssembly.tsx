@@ -96,7 +96,7 @@ export function AerialAssembly({ photo, first }: {
       if (start === null) start = now;
       const age = now - start;
       const p = Math.max(ramp(age, 180, 1550) * .48, scroll);
-      wrap.style.opacity = String(1 - ramp(p, .72, 1));
+      wrap.style.opacity = String(1 - ramp(p, .91, 1));
       if (img.complete && img.naturalWidth && imageKey !== img.currentSrc) {
         imageKey = img.currentSrc;
         const sampler = document.createElement("canvas");
@@ -112,7 +112,12 @@ export function AerialAssembly({ photo, first }: {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const group = ramp(p, .03, .48);
-      const flatten = ramp(p, .52, .91);
+      const flatten = ramp(p, .46, .78);
+      // Register the projected texture to the real responsive image, including CSS
+      // zoom, translation and the narrower art-directed phone crop.
+      const registration = ramp(p, .65, .91);
+      const actual = img.getBoundingClientRect();
+      const aperture = canvas.getBoundingClientRect();
       const elevation = Math.sin(Math.PI * ramp(p, .12, .9));
       const scale = Math.min(w * .89, h * 1.08);
       const tilt = mix(.59, 1.45, flatten);
@@ -124,7 +129,11 @@ export function AerialAssembly({ photo, first }: {
         const ry = x * Math.sin(yaw) + y * Math.cos(yaw);
         const depth = ry * Math.cos(tilt) + z * Math.sin(tilt);
         const lens = 1 / (1 - depth / (scale * 2.3));
-        return { x: w * .52 + rx * lens, y: h * .54 + (ry * Math.sin(tilt) - z * Math.cos(tilt)) * lens };
+        return {
+          x: mix(w * .52 + rx * lens, actual.left - aperture.left + u * actual.width, registration),
+          y: mix(h * .54 + (ry * Math.sin(tilt) - z * Math.cos(tilt)) * lens,
+            actual.top - aperture.top + v * actual.height, registration),
+        };
       };
       if (p > .18) {
         const corners = [project(0, 0), project(1, 0), project(1, 1), project(0, 1)];
@@ -132,8 +141,10 @@ export function AerialAssembly({ photo, first }: {
         drawFace(ctx, [corners[2], corners[3], project(0, 1, -thickness), project(1, 1, -thickness)], "#15434a", "#559ca5");
         drawFace(ctx, corners, "#102226", "#77d5d5");
         if (pixels) {
-          ctx.globalAlpha = mix(.16, .98, ramp(p, .29, .77));
+          ctx.globalAlpha = mix(.16, 1, ramp(p, .29, .77));
+          ctx.filter = p > .88 ? getComputedStyle(img).filter : "none";
           paintImage(ctx, img, corners);
+          ctx.filter = "none";
           ctx.globalAlpha = 1;
         }
       }
@@ -155,11 +166,11 @@ export function AerialAssembly({ photo, first }: {
           drawFace(ctx, [a, right, c, left], `rgb(${48+lum*.3} ${94+lum*.4} ${104+lum*.4})`);
         }
         const gather = ramp(group, b.z * .27, .72 + b.z * .28);
-        const x = mix(b.x * w, q.x, gather);
-        const y = mix(b.y * h, q.y, gather);
-        ctx.globalAlpha = (.23 + b.z * .66) * (1 - ramp(p, .50, .87));
+        const x = mix((b.u + (b.x - .5) * .020) * w, q.x, gather);
+        const y = mix((b.v + (b.y - .5) * .024) * h, q.y, gather);
+        ctx.globalAlpha = (.26 + b.z * .71) * (1 - ramp(p, .52, .91));
         ctx.fillStyle = b.bit === "1" ? "#c8ffff" : "#6eaeb8";
-        ctx.font = `${Math.max(7, Math.min(13, w / 66))}px ui-monospace, monospace`;
+        ctx.font = `${Math.max(8, Math.min(15, w / 56))}px ui-monospace, monospace`;
         ctx.fillText(b.bit, x, y);
       });
       ctx.globalAlpha = 1;
