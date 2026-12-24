@@ -73,6 +73,10 @@ export function AerialAssembly({ photo, first }: {
     let mounted = true;
     let pixels: Uint8ClampedArray | null = null;
     let imageKey = "";
+    // Once the opening has settled, shallow scrolling holds the same projection.
+    // Retain that exact painted bitmap until progress, dimensions or imagery change.
+    // Do not cache the later photo-registration phase: it follows live DOM geometry.
+    let heldPlate: { w: number; h: number; dpr: number; imageKey: string } | null = null;
     const draw = (now: number) => {
       frame = 0;
       if (reduce.matches || !mounted) {
@@ -90,6 +94,7 @@ export function AerialAssembly({ photo, first }: {
       if (!w || !h) return;
       const dpr = Math.min(1.5, devicePixelRatio || 1);
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        heldPlate = null;
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
       }
@@ -108,6 +113,9 @@ export function AerialAssembly({ photo, first }: {
           pixels = sample.getImageData(0, 0, cols, rows).data;
         }
       }
+
+      if (p === .48 && heldPlate?.w === w && heldPlate.h === h && heldPlate.dpr === dpr && heldPlate.imageKey === imageKey) return;
+      heldPlate = null;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
@@ -174,6 +182,7 @@ export function AerialAssembly({ photo, first }: {
         ctx.fillText(b.bit, x, y);
       });
       ctx.globalAlpha = 1;
+      if (p === .48) heldPlate = { w, h, dpr, imageKey };
       if (age < 1580 && scroll < .48) frame = requestAnimationFrame(draw);
     };
     const request = () => { if (!frame) frame = requestAnimationFrame(draw); };
@@ -181,7 +190,12 @@ export function AerialAssembly({ photo, first }: {
     resize?.observe(wrap);
     addEventListener("scroll", request, { passive: true });
     addEventListener("resize", request, { passive: true });
-    img.addEventListener("load", request);
+    const invalidatePlate = () => {
+      heldPlate = null;
+      request();
+    };
+    img.addEventListener("load", invalidatePlate);
+    canvas.addEventListener("contextrestored", invalidatePlate);
     reduce.addEventListener("change", request);
     request();
     return () => {
@@ -190,7 +204,8 @@ export function AerialAssembly({ photo, first }: {
       resize?.disconnect();
       removeEventListener("scroll", request);
       removeEventListener("resize", request);
-      img.removeEventListener("load", request);
+      img.removeEventListener("load", invalidatePlate);
+      canvas.removeEventListener("contextrestored", invalidatePlate);
       reduce.removeEventListener("change", request);
     };
   }, [first, photo]);
