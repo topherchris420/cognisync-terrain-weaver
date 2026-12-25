@@ -13,14 +13,26 @@ function Harness() {
 }
 
 function setup() {
-  const ctx = {
-    beginPath: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(), closePath: vi.fn(),
-    fill: vi.fn(), stroke: vi.fn(), save: vi.fn(), restore: vi.fn(),
-    clip: vi.fn(), transform: vi.fn(), drawImage: vi.fn(),
-    getImageData: vi.fn(() => ({ data: new Uint8ClampedArray(38 * 26 * 4).fill(150) })),
-    setTransform: vi.fn(), clearRect: vi.fn(), fillText: vi.fn(),
+  const context = () => ({
+    fillRect: vi.fn(), save: vi.fn(), restore: vi.fn(), translate: vi.fn(), scale: vi.fn(),
+    drawImage: vi.fn(), setTransform: vi.fn(), clearRect: vi.fn(), fillText: vi.fn(),
+    getImageData: vi.fn((_x: number, _y: number, w: number, h: number) => {
+      const data = new Uint8ClampedArray(w * h * 4);
+      // A synthetic alternating dark / bright signal, not a real lot.
+      for (let i = 0; i < w * h; i++) {
+        data.set(i % 2 ? [240, 240, 240, 255] : [0, 0, 0, 255], i * 4);
+      }
+      return { data };
+    }),
+  });
+  const contexts = new Map<HTMLCanvasElement, ReturnType<typeof context>>();
+  const get = (c: HTMLCanvasElement) => {
+    if (!contexts.has(c)) contexts.set(c, context());
+    return contexts.get(c)!;
   };
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (this: HTMLCanvasElement) {
+    return get(this) as unknown as CanvasRenderingContext2D;
+  });
   let frame = 0;
   const callbacks = new Map<number, FrameRequestCallback>();
   vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
@@ -28,87 +40,133 @@ function setup() {
     return frame;
   });
   vi.stubGlobal("cancelAnimationFrame", (id: number) => callbacks.delete(id));
-  const { container } = render(<Harness />);
-  const step = container.querySelector("[data-testid=first-step]")!;
-  const canvas = container.querySelector("canvas")!;
-  const photo = container.querySelector("img")!;
-  let top = 0, width = 600, source = "desktop";
+  let reduced = false;
+  const mediaEvents = new Set<() => void>();
+  vi.stubGlobal("matchMedia", () => ({
+    get matches() { return reduced; },
+    addEventListener: (_: string, fn: () => void) => mediaEvents.add(fn),
+    removeEventListener: (_: string, fn: () => void) => mediaEvents.delete(fn),
+  }));
+  const rendered = render(<Harness />);
+  const step = rendered.container.querySelector("[data-testid=first-step]")!;
+  const canvas = rendered.container.querySelector("canvas")!;
+  const photo = rendered.container.querySelector("img")!;
+  const wrap = canvas.parentElement!;
+  let top = 0, width = 600, source = "desktop", ready = true;
   Object.defineProperties(canvas, {
     clientWidth: { get: () => width }, clientHeight: { get: () => 500 },
   });
   Object.defineProperties(photo, {
-    complete: { get: () => true }, naturalWidth: { get: () => 1200 },
+    complete: { get: () => ready }, naturalWidth: { get: () => ready ? 1200 : 0 },
     naturalHeight: { get: () => 800 }, currentSrc: { get: () => source },
   });
   vi.spyOn(step, "getBoundingClientRect").mockImplementation(() => box(900, 800, top));
-  vi.spyOn(photo, "getBoundingClientRect").mockImplementation(() => box(900, 600, top));
+  vi.spyOn(photo, "getBoundingClientRect").mockImplementation(() => box(900, 600, 0));
   vi.spyOn(canvas, "getBoundingClientRect").mockImplementation(() => box(width, 500));
-  const flush = (time: number) => act(() => {
+  const flush = (time = 0) => act(() => {
     const pending = [...callbacks.values()];
     callbacks.clear();
     pending.forEach((cb) => cb(time));
   });
-  const scroll = (y: number, time: number) => {
+  const scroll = (y: number) => {
     top = -y;
     act(() => window.dispatchEvent(new Event("scroll")));
-    flush(time);
+    flush();
   };
-  flush(0);
-  flush(1600);
-  return { ctx, scroll, flush, photo, canvas, setWidth: (w: number) => { width = w; },
-    setSource: (s: string) => { source = s; } };
+  flush();
+  const ctx = get(canvas);
+  const layerContexts = () => Array.from(contexts.entries()).filter(([c]) => c !== canvas).map(([, val]) => val);
+  return { ctx, scroll, flush, photo, canvas, wrap, callbacks, layerContexts, rendered,
+    setWidth: (w: number) => { width = w; }, setSource: (s: string) => { source = s; },
+    setReady: (r: boolean) => { ready = r; },
+    setReduced: (r: boolean) => { reduced = r; act(() => mediaEvents.forEach(fn => fn())); flush(); } };
 }
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-describe("aerial assembly paint invalidation", () => {
-  it("does not repaint the settled plate for scroll events that leave its projection unchanged", () => {
-    const { ctx, scroll } = setup();
+describe("aerial assembly from signal to site", () => {
+  it("starts with the field and advances on small, successive scrolls instead of autoplay", () => {
+    const { ctx, scroll, flush, wrap, callbacks, layerContexts } = setup();
     const paints = ctx.clearRect.mock.calls.length;
-    expect(paints).toBeGreaterThan(0);
-    const plate = ctx.fillText.mock.calls.slice(-988);
-    const glyphs = ctx.fillText.mock.calls.length;
-    // Twenty successive shallow-scroll frames exercise the actual effect.
-    for (let n = 1; n <= 20; n++) scroll(n * 7.5, 1700 + n * 16);
+    expect(paints).toBe(1);
+    expect(wrap.dataset.phase).toBe("signal");
+    expect(callbacks.size).toBe(0);
+    flush(10_000);
     expect(ctx.clearRect).toHaveBeenCalledTimes(paints);
-    expect(ctx.fillText).toHaveBeenCalledTimes(glyphs);
-    scroll(380, 2100);
-    expect(ctx.clearRect).toHaveBeenCalledTimes(paints + 1);
-    scroll(150, 2200);
-    expect(ctx.clearRect).toHaveBeenCalledTimes(paints + 2);
-    expect(ctx.fillText.mock.calls.slice(-988)).toEqual(plate);
+    const cachedGlyphCalls = layerContexts().map(c => c.fillText.mock.calls.length);
+    expect(cachedGlyphCalls.filter(n => n > 0)).toHaveLength(2);
+    for (let i = 1; i <= 20; i++) scroll(i * 7.5);
+    expect(ctx.clearRect).toHaveBeenCalledTimes(paints + 20);
+    // The high-resolution glyph layers were not regenerated on any scroll.
+    expect(layerContexts().map(c => c.fillText.mock.calls.length)).toEqual(cachedGlyphCalls);
+    for (let i = 0; i < 20; i++) scroll(150);
+    expect(ctx.clearRect).toHaveBeenCalledTimes(paints + 20);
   });
 
-  it("repaints after a responsive image swap or canvas resize, even at the same progress", () => {
-    const { ctx, scroll, flush, photo, setWidth, setSource } = setup();
+  it("draws all three phases reversibly and relinquishes the photo at the end", () => {
+    const { ctx, scroll, wrap, photo } = setup();
+    scroll(180);
+    expect(wrap.dataset.phase).toBe("trace");
+    const trace = ctx.drawImage.mock.calls.slice(-3);
+    scroll(380);
+    expect(wrap.dataset.phase).toBe("reveal");
+    expect(ctx.drawImage.mock.calls.slice(-3)[0][0]).toBe(photo);
+    scroll(530);
+    expect(wrap.dataset.phase).toBe("photo");
+    expect(wrap.style.opacity).toBe("0");
+    scroll(180);
+    expect(wrap.dataset.phase).toBe("trace");
+    expect(ctx.drawImage.mock.calls.slice(-3)).toEqual(trace);
+    expect(wrap.style.opacity).toBe("1");
+  });
+
+  it("rasterizes new layers on responsive image swaps, resize and context restoration", () => {
+    const { ctx, scroll, flush, photo, canvas, setWidth, setSource, layerContexts } = setup();
     const paints = ctx.clearRect.mock.calls.length;
+    const original = layerContexts().length;
     setSource("phone");
     act(() => photo.dispatchEvent(new Event("load")));
-    flush(1700);
+    flush();
     expect(ctx.clearRect).toHaveBeenCalledTimes(paints + 1);
+    expect(layerContexts().length).toBe(original + 3);
     setWidth(450);
     act(() => window.dispatchEvent(new Event("resize")));
-    flush(1800);
+    flush();
     expect(ctx.clearRect).toHaveBeenCalledTimes(paints + 2);
-    scroll(100, 1900);
-    expect(ctx.clearRect).toHaveBeenCalledTimes(paints + 2);
-  });
-
-  it("repaints a restored canvas context and respects the same progress afterwards", () => {
-    const { ctx, canvas, flush, scroll } = setup();
-    const paints = ctx.clearRect.mock.calls.length;
     act(() => canvas.dispatchEvent(new Event("contextrestored")));
-    flush(1700);
-    expect(ctx.clearRect).toHaveBeenCalledTimes(paints + 1);
-    scroll(100, 1800);
-    expect(ctx.clearRect).toHaveBeenCalledTimes(paints + 1);
+    flush();
+    expect(ctx.clearRect).toHaveBeenCalledTimes(paints + 3);
+    scroll(0);
+    expect(ctx.clearRect).toHaveBeenCalledTimes(paints + 3);
   });
 
-  it("continues to repaint the final photo-registration phase", () => {
-    const { ctx, scroll } = setup();
-    const paints = ctx.clearRect.mock.calls.length;
-    scroll(490, 1700);
-    scroll(510, 1800);
-    expect(ctx.clearRect).toHaveBeenCalledTimes(paints + 2);
+  it("returns immediately to the real aerial when reduced motion is selected and restores the scroll scene when deselected", () => {
+    const { scroll, wrap, setReduced, callbacks } = setup();
+    scroll(180);
+    setReduced(true);
+    expect(wrap.style.opacity).toBe("0");
+    expect(callbacks.size).toBe(0);
+    setReduced(false);
+    expect(wrap.style.opacity).toBe("1");
+    expect(wrap.dataset.phase).toBe("trace");
+  });
+
+  it("leaves the actual photo visible if the image is unavailable; a load can rebuild the scene", () => {
+    const { scroll, wrap, setReady, flush, photo } = setup();
+    setReady(false);
+    scroll(100);
+    expect(wrap.style.opacity).toBe("0");
+    setReady(true);
+    act(() => photo.dispatchEvent(new Event("load")));
+    flush();
+    expect(wrap.style.opacity).toBe("1");
+  });
+
+  it("cancels queued frames on unmount", () => {
+    const { rendered, callbacks } = setup();
+    act(() => window.dispatchEvent(new Event("scroll")));
+    expect(callbacks.size).toBe(1);
+    rendered.unmount();
+    expect(callbacks.size).toBe(0);
   });
 });
