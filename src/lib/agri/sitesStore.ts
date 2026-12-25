@@ -5,7 +5,7 @@
  */
 
 import { useSyncExternalStore } from "react";
-import { readSitesFile, sitesFile, type SiteRecord } from "./siteRecord";
+import { readRecord, readSitesFile, sitesFile, type SiteRecord } from "./siteRecord";
 
 const KEY = "mannahatta.sites";
 const NAME_KEY = "mannahatta.name";
@@ -57,6 +57,11 @@ export function writeSites(records: SiteRecord[]): string | null {
   // Never over the top of a save that could not be read.
   const { problem } = (snapshot = read());
   if (problem) return problem;
+  return writeCurrent(records);
+}
+
+/** Writes a list prepared from the just-read storage snapshot. */
+function writeCurrent(records: SiteRecord[]): string | null {
   try {
     window.localStorage.setItem(KEY, sitesFile(records));
   } catch (e) {
@@ -66,10 +71,31 @@ export function writeSites(records: SiteRecord[]): string | null {
   return null;
 }
 
-/** Replaces one record, or adds it. Reads storage again first, so another tab's work is not lost. */
+/** Saves a new lot or one append to its current log. A stale tab must not
+ * replace a newer chain or recreate a lot that was removed. This check is
+ * not a cross-tab transaction: localStorage has no compare-and-swap.
+ */
 export function putSite(record: SiteRecord): string | null {
-  const { records } = (snapshot = read());
-  return writeSites(records.some((r) => r.id === record.id) ? records.map((r) => (r.id === record.id ? record : r)) : [...records, record]);
+  const { records, problem } = read();
+  if (problem) return problem;
+  const incoming = readRecord(record);
+  if (!incoming.ok) return incoming.problem;
+
+  const existing = records.find((r) => r.id === record.id);
+  if (!existing) {
+    if (record.log.length !== 1) {
+      changed();
+      return "This lot was removed. Your entry was not saved.";
+    }
+    return writeCurrent([...records, record]);
+  }
+
+  const samePrefix = existing.log.every((entry, i) => record.log[i]?.hash === entry.hash);
+  if (!samePrefix || record.log.length !== existing.log.length + 1) {
+    changed();
+    return "This lot changed in another tab. Your entry was not saved. Review the latest log before trying again.";
+  }
+  return writeCurrent(records.map((r) => (r.id === record.id ? record : r)));
 }
 
 export function removeSite(id: string): string | null {
