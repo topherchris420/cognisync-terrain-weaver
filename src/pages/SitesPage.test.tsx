@@ -4,8 +4,8 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SaveToSites } from "@/components/sites/SaveToSites";
 import { buildBrief, flushingSite, formatVolume, keptOut, REFERENCE_SCENARIO, type FieldScenario } from "@/lib/agri/parkingFieldBrief";
-import { readRecord, readSitesFile, saveSite, siteId, sitesFile } from "@/lib/agri/siteRecord";
-import { forgetSites, putSite, writeSites } from "@/lib/agri/sitesStore";
+import { append, readRecord, readSitesFile, saveSite, siteId, sitesFile, type SiteRecord } from "@/lib/agri/siteRecord";
+import { forgetSites, putSite, removeSite, writeSites } from "@/lib/agri/sitesStore";
 import SitesPage from "./SitesPage";
 
 vi.mock("@/components/AppNav", () => ({ AppNav: () => null }));
@@ -168,6 +168,111 @@ describe("one lot", () => {
   it("says where to find a lot that was saved on another device", () => {
     open("/sites/nothing");
     expect(screen.getByRole("main")).toHaveTextContent("That lot isn’t saved here");
+  });
+});
+
+describe("stale visit records", () => {
+  const withCheck = (record: SiteRecord, check: "stalls" | "drains", note: string) => {
+    const added = append(record, { kind: "checked", check, finding: "ok", note, by: "Ben Cole" }, new Date());
+    if (!added.ok) throw new Error(added.problem);
+    return added.record;
+  };
+
+  it("refuses a divergent continuation and keeps the exact newer stored bytes", () => {
+    save();
+    const base = stored()[0];
+    expect(putSite(withCheck(base, "stalls", "Count confirmed"))).toBeNull();
+    const newer = localStorage.getItem("mannahatta.sites");
+    expect(putSite(withCheck(base, "drains", "Inlet confirmed"))).toMatch(/changed|newer/i);
+    expect(localStorage.getItem("mannahatta.sites")).toBe(newer);
+    expect(state().checks.stalls.note).toBe("Count confirmed");
+    expect(state().checks.drains.finding).toBe("open");
+  });
+
+  it("never replaces a visited lot with a stale initial save", () => {
+    save();
+    const base = stored()[0];
+    expect(putSite(withCheck(base, "stalls", "Count confirmed"))).toBeNull();
+    const newer = localStorage.getItem("mannahatta.sites");
+    expect(putSite(base)).toMatch(/changed|newer/i);
+    expect(localStorage.getItem("mannahatta.sites")).toBe(newer);
+  });
+
+  it("does not resurrect a deleted lot from a stale visit form", () => {
+    save();
+    const base = stored()[0];
+    expect(removeSite(id)).toBeNull();
+    const empty = localStorage.getItem("mannahatta.sites");
+    expect(putSite(withCheck(base, "drains", "Inlet confirmed"))).toMatch(/removed|no longer/i);
+    expect(localStorage.getItem("mannahatta.sites")).toBe(empty);
+    expect(stored()).toHaveLength(0);
+  });
+
+  it("allows a fresh continuation after the conflict, keeping both checks and their log", () => {
+    save();
+    const base = stored()[0];
+    expect(putSite(withCheck(base, "stalls", "Count confirmed"))).toBeNull();
+    const fresh = stored()[0];
+    expect(putSite(withCheck(fresh, "drains", "Inlet confirmed"))).toBeNull();
+    expect(stored()[0].log).toHaveLength(3);
+    expect(state().checks.stalls.note).toBe("Count confirmed");
+    expect(state().checks.drains.note).toBe("Inlet confirmed");
+  });
+
+  it("preserves a different saved lot and refuses unreadable storage", () => {
+    save();
+    const base = stored()[0];
+    const other = saveSite({ ...queens, ring: queens.ring.map(([lng, lat]) => [lng + 0.001, lat]), name: "Synthetic second lot" }, REFERENCE_SCENARIO, "Ben Cole", new Date());
+    if (!other.ok) throw new Error(other.problem);
+    expect(putSite(other.record)).toBeNull();
+    expect(putSite(withCheck(base, "stalls", "Count confirmed"))).toBeNull();
+    expect(stored()).toHaveLength(2);
+    expect(stored()[1]).toEqual(other.record);
+    localStorage.setItem("mannahatta.sites", "{incomplete");
+    expect(putSite(withCheck(base, "drains", "Inlet confirmed"))).toMatch(/could not be read/i);
+    expect(localStorage.getItem("mannahatta.sites")).toBe("{incomplete");
+  });
+
+  it("keeps a draft visible even when another tab records the same check", () => {
+    save();
+    const base = stored()[0];
+    localStorage.setItem("mannahatta.name", "Ana Ruiz");
+    open(`/sites/${id}`);
+    const drains = within(document.getElementById("check-drains")!);
+    fireEvent.click(drains.getByRole("radio", { name: "Problem" }));
+    fireEvent.change(drains.getByLabelText("What’s the problem?"), { target: { value: "Blocked inlet" } });
+    const newer = sitesFile([withCheck(base, "drains", "Inlet confirmed")]);
+    localStorage.setItem("mannahatta.sites", newer);
+    fireEvent.click(drains.getByRole("button", { name: "Record" }));
+    expect(drains.getByRole("alert")).toHaveTextContent(/changed|newer/i);
+    expect(drains.getByLabelText("What’s the problem?")).toHaveValue("Blocked inlet");
+    expect(drains.getByText(/Currently recorded: Fine.*Inlet confirmed/)).toBeInTheDocument();
+    expect(localStorage.getItem("mannahatta.sites")).toBe(newer);
+    fireEvent.click(drains.getByRole("button", { name: "Record" }));
+    expect(stored()[0].log).toHaveLength(3);
+    expect(state().checks.drains.note).toBe("Blocked inlet");
+  });
+
+  it("shows the conflict in the visit form, retains the typed note and permits a retry", () => {
+    save();
+    const base = stored()[0];
+    localStorage.setItem("mannahatta.name", "Ana Ruiz");
+    open(`/sites/${id}`);
+    const drains = within(document.getElementById("check-drains")!);
+    fireEvent.click(drains.getByRole("radio", { name: "Problem" }));
+    fireEvent.change(drains.getByLabelText("What’s the problem?"), { target: { value: "Blocked inlet" } });
+    // Another tab wrote the record; intentionally don't dispatch its storage
+    // event yet. The current view still has the original record.
+    const newer = sitesFile([withCheck(base, "stalls", "Count confirmed")]);
+    localStorage.setItem("mannahatta.sites", newer);
+    fireEvent.click(drains.getByRole("button", { name: "Record" }));
+    expect(drains.getByRole("alert")).toHaveTextContent(/changed|newer/i);
+    expect(drains.getByLabelText("What’s the problem?")).toHaveValue("Blocked inlet");
+    expect(localStorage.getItem("mannahatta.sites")).toBe(newer);
+    fireEvent.click(drains.getByRole("button", { name: "Record" }));
+    expect(stored()[0].log).toHaveLength(3);
+    expect(state().checks.stalls.note).toBe("Count confirmed");
+    expect(state().checks.drains.note).toBe("Blocked inlet");
   });
 });
 

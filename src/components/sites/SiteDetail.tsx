@@ -31,7 +31,7 @@ function CheckItem({ check, state, conditions, log }: { check: Check; state: Sit
   const [problem, setProblem] = useState<string | null>(null);
   const [redo, setRedo] = useState(false);
   const item = useRef<HTMLLIElement>(null);
-  const done = now.finding !== "open" && !redo;
+  const done = now.finding !== "open" && !redo && finding === null;
   const id = `check-${check.id}`;
 
   const close = () => {
@@ -90,6 +90,12 @@ function CheckItem({ check, state, conditions, log }: { check: Check; state: Sit
                 record();
               }}
             >
+              {now.finding !== "open" && (
+                <p className="check-now">
+                  Currently recorded: {FINDINGS.find((f) => f.id === now.finding)!.label}. {now.count !== undefined && `Counted ${now.count} spaces. `}
+                  {now.note}
+                </p>
+              )}
               {check.id === "stalls" && finding !== "na" && (
                 <div>
                   <label htmlFor={`${id}-count`}>Spaces counted</label>
