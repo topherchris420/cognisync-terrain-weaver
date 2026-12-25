@@ -1,48 +1,86 @@
 import { useEffect, useRef, type RefObject } from "react";
 
-type Point = { x: number; y: number };
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const ramp = (x: number, a: number, b: number) => {
   const t = clamp((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-function drawFace(ctx: CanvasRenderingContext2D, points: Point[], fill: string, stroke?: string) {
-  ctx.beginPath();
-  points.forEach(({ x, y }, i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-  ctx.closePath();
-  ctx.fillStyle = fill;
-  ctx.fill();
-  if (stroke) {
-    ctx.strokeStyle = stroke;
-    ctx.stroke();
+type ImageBox = { x: number; y: number; w: number; h: number };
+type Layers = { field: HTMLCanvasElement; trace: HTMLCanvasElement; key: string };
+
+/** Stable cells make scrolling reversible, with no random flicker or idle loop. */
+function noise(index: number, salt: number) {
+  const x = Math.sin((index + salt * 121) * 127.1 + 42.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+/** Both glyph fields are rasterized only when the aperture or photo changes.
+ * The trace uses the actual responsive photo's brightness and local contrast:
+ * parked cars, asphalt, buildings and shadows become legible in the same
+ * coordinates where the photograph will emerge. This is an editorial image
+ * treatment, never inferred terrain, classified land cover or elevation.
+ */
+function makeLayers(img: HTMLImageElement, box: ImageBox, w: number, h: number, dpr: number, key: string): Layers | null {
+  const cell = w < 640 ? 9 : 14;
+  const cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
+  const sample = document.createElement("canvas");
+  sample.width = cols;
+  sample.height = rows;
+  const s = sample.getContext("2d");
+  if (!s) return null;
+  let pixels: Uint8ClampedArray;
+  try {
+    s.drawImage(img, box.x / cell, box.y / cell, box.w / cell, box.h / cell);
+    pixels = s.getImageData(0, 0, cols, rows).data;
+  } catch {
+    // Image sampling is decorative. Keep the ordinary photo if it fails.
+    return null;
   }
-}
-
-/** Paint an image rectangle onto a rotated floor. The two triangles are perspective approximations. */
-function paintImage(ctx: CanvasRenderingContext2D, img: HTMLImageElement, corners: Point[]) {
-  const [a, b, c, d] = corners;
-  const w = img.naturalWidth;
-  const h = img.naturalHeight;
-  const tri = (p: Point, q: Point, r: Point, second: boolean) => {
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    ctx.lineTo(q.x, q.y);
-    ctx.lineTo(r.x, r.y);
-    ctx.closePath();
-    ctx.clip();
-    if (!second) ctx.transform((q.x - p.x) / w, (q.y - p.y) / w, (r.x - p.x) / h, (r.y - p.y) / h, p.x, p.y);
-    else ctx.transform((p.x - q.x) / w, (p.y - q.y) / w, (p.x - r.x) / h, (p.y - r.y) / h, q.x + r.x - p.x, q.y + r.y - p.y);
-    ctx.drawImage(img, 0, 0);
-    ctx.restore();
+  const layer = () => {
+    const c = document.createElement("canvas");
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    return c;
   };
-  tri(a, b, d, false);
-  tri(c, d, b, true);
+  const field = layer(), trace = layer();
+  const f = field.getContext("2d"), t = trace.getContext("2d");
+  if (!f || !t) return null;
+  for (const ctx of [f, t]) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = `500 ${cell * .93}px ui-monospace, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+  }
+
+  const lum = (i: number) => (pixels[i * 4] * .2126 + pixels[i * 4 + 1] * .7152 + pixels[i * 4 + 2] * .0722) / 255;
+  for (let i = 0; i < cols * rows; i++) {
+    const cx = (i % cols + .5) * cell, cy = (Math.floor(i / cols) + .5) * cell;
+    const digit = noise(i, 4) > .5 ? "1" : "0";
+    const seed = noise(i, 2);
+    f.fillStyle = seed > .78 ? "#effaf6" : "#c1d5d4";
+    f.globalAlpha = .34 + .65 * noise(i, 3);
+    f.fillText(digit, cx, cy);
+
+    const a = pixels[i * 4 + 3] / 255;
+    const l = lum(i);
+    const right = i % cols < cols - 1 ? lum(i + 1) : l;
+    const below = i < cols * (rows - 1) ? lum(i + cols) : l;
+    const edge = Math.min(1, (Math.abs(l - right) + Math.abs(l - below)) * 2.3);
+    const value = Math.pow(l, 1.3);
+    // Shadow becomes negative space; bright car roofs and lot lines retain
+    // dense luminous digits. A few dim cells keep texture in the asphalt.
+    t.fillStyle = l > .52 ? "#f0f5ed" : "#86b8bb";
+    t.globalAlpha = a * clamp(.025 + value * .96 + edge * .50);
+    if (t.globalAlpha > .045) t.fillText(digit, cx, cy);
+  }
+  return { field, trace, key };
 }
 
-/** An editorial 3D study of photo pixels, not survey data, LiDAR, or estimated elevations. */
+/** A scroll-scrubbed, full-aperture transition from binary to the real Queens
+ * aerial. No third-party animation assets, simulated survey data or autoplay.
+ */
 export function AerialAssembly({ photo, first }: {
   photo: RefObject<HTMLImageElement>;
   first: RefObject<HTMLDivElement>;
@@ -50,162 +88,103 @@ export function AerialAssembly({ photo, first }: {
   const ref = useRef<HTMLCanvasElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const canvas = ref.current;
-    const wrap = surface.current;
-    const img = photo.current;
-    const step = first.current;
+    const canvas = ref.current, wrap = surface.current, img = photo.current, step = first.current;
     if (!canvas || !wrap || !img || !step) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    const cols = 38;
-    const rows = 26;
-    const bits = Array.from({ length: cols * rows }, (_, i) => {
-      const hash = (n: number) => {
-        const x = Math.sin((i + n * 121) * 127.1 + 42.7) * 43758.5453;
-        return x - Math.floor(x);
-      };
-      return { u: (i % cols + 0.5) / cols, v: (Math.floor(i / cols) + 0.5) / rows,
-        x: hash(1), y: hash(2), z: hash(3), bit: hash(4) > 0.5 ? "1" : "0" };
-    });
     let frame = 0;
-    let start: number | null = null;
-    let mounted = true;
-    let pixels: Uint8ClampedArray | null = null;
-    let imageKey = "";
-    // Once the opening has settled, shallow scrolling holds the same projection.
-    // Retain that exact painted bitmap until progress, dimensions or imagery change.
-    // Do not cache the later photo-registration phase: it follows live DOM geometry.
-    let heldPlate: { w: number; h: number; dpr: number; imageKey: string } | null = null;
-    const draw = (now: number) => {
+    let layers: Layers | null = null;
+    let painted: { key: string; progress: number } | null = null;
+    let failedKey: string | null = null;
+    const hide = () => {
+      wrap.style.opacity = "0";
+      wrap.dataset.phase = "photo";
+      wrap.parentElement?.style.removeProperty("--arrival-scrim");
+      painted = null;
+    };
+    const draw = () => {
       frame = 0;
-      if (reduce.matches || !mounted) {
-        wrap.style.opacity = "0";
-        return;
-      }
       const rect = step.getBoundingClientRect();
-      const nav = Math.max(0, step.offsetTop + (step.parentElement?.parentElement?.offsetTop ?? 0));
-      const scroll = clamp(Math.max(0, nav - rect.top) / Math.max(1, rect.height * .78));
-      if (scroll >= 1 || rect.bottom < 0) {
-        wrap.style.opacity = "0";
+      const aperture = canvas.getBoundingClientRect();
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      const raw = clamp((aperture.top - rect.top) / Math.max(1, rect.height - h * .55));
+      // At the end the actual image, credit and mapped outline own the scene.
+      if (reduce.matches || raw >= 1 || rect.bottom <= aperture.top || !w || !h || !img.complete || !img.naturalWidth) {
+        hide();
         return;
       }
-      const w = canvas.clientWidth, h = canvas.clientHeight;
-      if (!w || !h) return;
       const dpr = Math.min(1.5, devicePixelRatio || 1);
+      const actual = img.getBoundingClientRect();
+      const box = { x: actual.left - aperture.left, y: actual.top - aperture.top, w: actual.width, h: actual.height };
+      if (box.w <= 0 || box.h <= 0) { hide(); return; }
+      const key = [w, h, dpr, img.currentSrc || img.src, img.naturalWidth, img.naturalHeight,
+        ...Object.values(box).map(v => Math.round(v * 10) / 10)].join("|");
+      if (failedKey === key) { hide(); return; }
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-        heldPlate = null;
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
+        painted = null;
       }
-      if (start === null) start = now;
-      const age = now - start;
-      const p = Math.max(ramp(age, 180, 1550) * .48, scroll);
-      wrap.style.opacity = String(1 - ramp(p, .91, 1));
-      if (img.complete && img.naturalWidth && imageKey !== img.currentSrc) {
-        imageKey = img.currentSrc;
-        const sampler = document.createElement("canvas");
-        sampler.width = cols;
-        sampler.height = rows;
-        const sample = sampler.getContext("2d");
-        if (sample) {
-          sample.drawImage(img, 0, 0, cols, rows);
-          pixels = sample.getImageData(0, 0, cols, rows).data;
-        }
+      if (layers?.key !== key) {
+        layers = makeLayers(img, box, w, h, dpr, key);
+        painted = null;
       }
-
-      if (p === .48 && heldPlate?.w === w && heldPlate.h === h && heldPlate.dpr === dpr && heldPlate.imageKey === imageKey) return;
-      heldPlate = null;
-
+      if (!layers) { failedKey = key; hide(); return; }
+      // An unchanged frame (including duplicate scroll/resize notifications)
+      // needs no pixel work. Unlike the old plateau, actual scroll advances
+      // the composition from the start, and revisiting a position is exact.
+      const p = Math.round(raw * 1000) / 1000;
+      if (painted?.key === key && painted.progress === p) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      const group = ramp(p, .03, .48);
-      const flatten = ramp(p, .46, .78);
-      // Register the projected texture to the real responsive image, including CSS
-      // zoom, translation and the narrower art-directed phone crop.
-      const registration = ramp(p, .65, .91);
-      const actual = img.getBoundingClientRect();
-      const aperture = canvas.getBoundingClientRect();
-      const elevation = Math.sin(Math.PI * ramp(p, .12, .9));
-      const scale = Math.min(w * .89, h * 1.08);
-      const tilt = mix(.59, 1.45, flatten);
-      const yaw = mix(-.24, 0, flatten);
-      const project = (u: number, v: number, z = 0): Point => {
-        const x = (u - .5) * scale;
-        const y = (v - .5) * scale * .72;
-        const rx = x * Math.cos(yaw) - y * Math.sin(yaw);
-        const ry = x * Math.sin(yaw) + y * Math.cos(yaw);
-        const depth = ry * Math.cos(tilt) + z * Math.sin(tilt);
-        const lens = 1 / (1 - depth / (scale * 2.3));
-        return {
-          x: mix(w * .52 + rx * lens, actual.left - aperture.left + u * actual.width, registration),
-          y: mix(h * .54 + (ry * Math.sin(tilt) - z * Math.cos(tilt)) * lens,
-            actual.top - aperture.top + v * actual.height, registration),
-        };
-      };
-      if (p > .18) {
-        const corners = [project(0, 0), project(1, 0), project(1, 1), project(0, 1)];
-        const thickness = scale * .025 * (1 - flatten);
-        drawFace(ctx, [corners[2], corners[3], project(0, 1, -thickness), project(1, 1, -thickness)], "#15434a", "#559ca5");
-        drawFace(ctx, corners, "#102226", "#77d5d5");
-        if (pixels) {
-          ctx.globalAlpha = mix(.16, 1, ramp(p, .29, .77));
-          ctx.filter = p > .88 ? getComputedStyle(img).filter : "none";
-          paintImage(ctx, img, corners);
-          ctx.filter = "none";
-          ctx.globalAlpha = 1;
-        }
-      }
-
-      // Back-to-front on the depth axis; brighter photo pixels lift into taller, purely illustrative blocks.
-      bits.forEach((b, i) => {
-        const j = i * 4;
-        const lum = pixels ? (pixels[j] + pixels[j + 1] * 2 + pixels[j + 2]) / 4 : 80 + b.z * 110;
-        const du = .8 / cols, dv = .8 / rows;
-        const z = elevation * scale * (.019 + lum / 255 * .105) * ramp(p, .20, .48);
-        const q = project(b.u, b.v, z);
-        if (i % 3 === 0 && lum > 73 && z > 2) {
-          const a = project(b.u - du, b.v - dv, z), c = project(b.u + du, b.v + dv, z);
-          const left = project(b.u - du, b.v + dv, z), right = project(b.u + du, b.v - dv, z);
-          const lowLeft = project(b.u - du, b.v + dv), lowRight = project(b.u + du, b.v + dv);
-          ctx.globalAlpha = elevation * ramp(p, .20, .43) * .84;
-          drawFace(ctx, [left, c, lowRight, lowLeft], "#164653");
-          drawFace(ctx, [right, c, lowRight, project(b.u + du, b.v - dv)], "#1b5963");
-          drawFace(ctx, [a, right, c, left], `rgb(${48+lum*.3} ${94+lum*.4} ${104+lum*.4})`);
-        }
-        const gather = ramp(group, b.z * .27, .72 + b.z * .28);
-        const x = mix((b.u + (b.x - .5) * .020) * w, q.x, gather);
-        const y = mix((b.v + (b.y - .5) * .024) * h, q.y, gather);
-        ctx.globalAlpha = (.26 + b.z * .71) * (1 - ramp(p, .52, .91));
-        ctx.fillStyle = b.bit === "1" ? "#c8ffff" : "#6eaeb8";
-        ctx.font = `${Math.max(8, Math.min(15, w / 56))}px ui-monospace, monospace`;
-        ctx.fillText(b.bit, x, y);
-      });
+      ctx.fillStyle = "#090d10";
+      ctx.fillRect(0, 0, w, h);
+      const resolve = ramp(p, .04, .53);
+      const emerge = ramp(p, .43, .87);
+      const disappear = ramp(p, .65, .99);
+      // The shot gently settles to the original registered aerial. The
+      // luminance trace and the photo share this exact transform, so car
+      // rows never shift independently of their source.
+      const camera = mix(1.095, 1, ramp(p, .18, .91));
+      ctx.save();
+      ctx.translate(w * .65, h * .53);
+      ctx.scale(camera, camera);
+      ctx.translate(-w * .65, -h * .53);
+      ctx.globalAlpha = emerge;
+      ctx.drawImage(img, box.x, box.y, box.w, box.h);
+      ctx.globalAlpha = 1 - resolve;
+      ctx.drawImage(layers.field, 0, 0, w, h);
+      ctx.globalAlpha = resolve * (1 - disappear);
+      ctx.drawImage(layers.trace, 0, 0, w, h);
+      ctx.restore();
       ctx.globalAlpha = 1;
-      if (p === .48) heldPlate = { w, h, dpr, imageKey };
-      if (age < 1580 && scroll < .48) frame = requestAnimationFrame(draw);
+      wrap.dataset.phase = p < .20 ? "signal" : p < .53 ? "trace" : "reveal";
+      // Blend into the live responsive photograph, rather than a cut.
+      wrap.style.opacity = String(1 - ramp(p, .89, 1));
+      // Once the introductory copy has moved out of the shot, open up the
+      // whole image briefly; restore contrast before the next reading step.
+      wrap.parentElement?.style.setProperty("--arrival-scrim", String(1 - .70 * ramp(p, .32, .62) * (1 - ramp(p, .79, 1))));
+      painted = { key, progress: p };
     };
     const request = () => { if (!frame) frame = requestAnimationFrame(draw); };
+    const invalidate = () => { layers = null; painted = null; failedKey = null; request(); };
     const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(request) : null;
     resize?.observe(wrap);
     addEventListener("scroll", request, { passive: true });
     addEventListener("resize", request, { passive: true });
-    const invalidatePlate = () => {
-      heldPlate = null;
-      request();
-    };
-    img.addEventListener("load", invalidatePlate);
-    canvas.addEventListener("contextrestored", invalidatePlate);
+    img.addEventListener("load", invalidate);
+    canvas.addEventListener("contextrestored", invalidate);
     reduce.addEventListener("change", request);
     request();
     return () => {
-      mounted = false;
       cancelAnimationFrame(frame);
+      wrap.parentElement?.style.removeProperty("--arrival-scrim");
       resize?.disconnect();
       removeEventListener("scroll", request);
       removeEventListener("resize", request);
-      img.removeEventListener("load", invalidatePlate);
-      canvas.removeEventListener("contextrestored", invalidatePlate);
+      img.removeEventListener("load", invalidate);
+      canvas.removeEventListener("contextrestored", invalidate);
       reduce.removeEventListener("change", request);
     };
   }, [first, photo]);

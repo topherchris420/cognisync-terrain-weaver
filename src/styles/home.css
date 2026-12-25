@@ -18,7 +18,7 @@
 .lot-photo { --pw: max(100vw, calc(var(--screen) * 2600 / 1700)); --tx: 66vw; --ty: 47; position: absolute; left: calc(var(--tx) - 0.62 * var(--pw)); top: calc(var(--screen) * var(--ty) / 100 - 0.48 * var(--pw) * 1700 / 2600); width: var(--pw); aspect-ratio: 2600 / 1700; transform-origin: 62% 48%; transition: transform 1400ms cubic-bezier(0.3, 0, 0.1, 1); }
 .lot-photo img, .lot-photo-drawing { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lot-photo img { transition: filter 900ms; }
-.story-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #000 0%, #000 5%, rgb(0 0 0 / 0.88) 28%, rgb(0 0 0 / 0.25) 52%, transparent 64%); pointer-events: none; }
+.story-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / .97) 0%, rgb(0 0 0 / .9) 17%, rgb(0 0 0 / .78) 38%, rgb(0 0 0 / .16) 62%, transparent 76%); opacity: var(--arrival-scrim, 1); pointer-events: none; }
 .story-credit { position: absolute; right: 16px; bottom: 12px; z-index: 1; padding: 4px 8px; background: rgb(0 0 0 / 0.72); font-size: 13px; line-height: 1.5; color: #d5d9db; }
 
 .story[data-stage="1"] .lot-photo { transform: scale(1.35); }
@@ -170,14 +170,18 @@
 /* The assembly is decorative. The aerial and visitor controls remain independent. */
 .story-survey {
   position: absolute;
-  inset: 0 0 0 40%;
+  inset: 0;
   pointer-events: none;
   color: #b6d6de;
-  background: linear-gradient(135deg, rgb(7 16 20 / .95), rgb(6 13 17 / .88));
-  mask-image: linear-gradient(90deg, transparent, #000 29%);
   opacity: 0;
 }
 .story-assembly canvas { display: block; width: 100%; height: 100%; }
+/* Let the shot breathe for a little longer than one ordinary viewport.
+   The search remains on the first screen, not behind a scroll gate. */
+@media (prefers-reduced-motion: no-preference) {
+  .story-step--first { min-height: calc(var(--screen) * 1.65); align-items: flex-start; padding-top: clamp(48px, 17svh, 180px); }
+  .story-step--first .story-scroll { top: calc(var(--screen) - 72px); bottom: auto; height: 44px; }
+}
 .story-survey-label {
   position: absolute;
   inset: 24px 24px auto auto;
@@ -208,19 +212,16 @@
 #story-outline { scroll-margin-top: calc(var(--nav-h) + 24px); }
 
 @media (max-width: 860px) {
-  .story-survey {
-    inset: 47% 0 0;
-    mask-image: linear-gradient(180deg, transparent, #000 34%);
-  }
   .story-survey-label { inset: auto 12px 38px auto; }
-  .story-step--first { display: block; }
+  .story-step--first { display: block; padding-top: 0; }
   .story-step--first > div { padding-bottom: 8px; }
-  .story-scroll { position: static; margin-inline: var(--edge); }
+  .story-step--first .story-scroll { position: static; margin-inline: var(--edge); height: 44px; }
 }
 @media (max-height: 660px) {
-  .story-step--first { flex-wrap: wrap; align-content: center; gap: 14px; }
+  .story-step--first { flex-wrap: wrap; align-content: flex-start; gap: 14px; padding-top: 30px; }
   .story-scroll { position: static; }
 }
+@media (max-width: 860px) and (max-height: 660px) { .story-step--first { padding-top: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .story-survey { display: none; }
 }
