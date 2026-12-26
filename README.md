@@ -8,9 +8,19 @@ Outline any parking lot in the United States. Mannahatta compares a rain garden 
 
 *Model estimates on a mapped outline. Not surveyed geometry, a flood simulation or a construction drawing.*
 
+## With thanks to OpenCities
+
+A special thank you to [William Zhu](https://github.com/william-wei-zhu) and the contributors to [OpenCities](https://github.com/william-wei-zhu/opencities) for building and sharing an open-source 3D world of real places. OpenCities makes it possible for Mannahatta to put proposed changes to a parking lot in the context of a living neighborhood. The city viewer is their work; the screening calculations and field briefs are Mannahatta’s.
+
+Thank you, William. This is what open-source collaboration makes possible.
+
+[Explore OpenCities](https://opencities.dev/) · [Source repository](https://github.com/william-wei-zhu/opencities) · [Data licenses and attribution](https://github.com/william-wei-zhu/opencities/blob/main/DATA-LICENSE.md)
+
+OpenCities code is MIT-licensed, its city database is generally ODbL-licensed, and individual sources retain their own terms. Mannahatta retains the [OpenStreetMap contributor credits and place-specific source notices](src/lib/city/README.md).
+
 ## Walk a block in Washington, DC
 
-[Try Mannahatta × OpenCities](https://phaseroot.vercel.app/city). Pick one of three surface lots near South Capitol Street. Walk the block in [William’s OpenCities](https://github.com/william-wei-zhu/opencities), then compare two retrofits on the mapped outline. Sketch trees, print the field brief or take the estimates into R.A.I.N. Urban Studio. The tree row is a visual idea only. [Sources, data licenses and limits](src/lib/city/README.md).
+[Try Mannahatta × OpenCities](https://phaseroot.vercel.app/city). Pick one of three surface lots near South Capitol Street. Walk the block in [William’s OpenCities](https://github.com/william-wei-zhu/opencities), then compare two retrofits on the mapped outline. Sketch trees, print the field brief or export the estimates as a local study for the experimental R.A.I.N. Urban Studio. The tree row is a visual idea only. [Sources, data licenses and limits](src/lib/city/README.md).
 
 ## Explore a New York neighborhood
 
