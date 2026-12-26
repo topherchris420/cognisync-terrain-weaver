@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { buildBrief, FT3_PER_M3, REFERENCE_SCENARIO } from "@/lib/agri/parkingFieldBrief";
 import { outlineProblem } from "@/lib/agri/siteBrief";
@@ -9,10 +9,18 @@ import CityPage from "./CityPage";
 
 vi.mock("@/components/AppNav", () => ({ AppNav: () => null }));
 
+function LocationProbe() {
+  return <span data-testid="current-query">{useLocation().search}</span>;
+}
+
 function open(at = "/city") {
-  const router = createMemoryRouter([{ path: "/city", element: <CityPage /> }], { initialEntries: [at] });
-  render(<RouterProvider router={router} />);
-  return router;
+  render(
+    <MemoryRouter initialEntries={[at]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <LocationProbe />
+      <CityPage />
+    </MemoryRouter>
+  );
+  return () => screen.getByTestId("current-query").textContent!;
 }
 
 describe("Mannahatta × OpenCities", () => {
@@ -44,7 +52,7 @@ describe("Mannahatta × OpenCities", () => {
   });
 
   it("works without a remote viewer, keeps the printout in sync and leaves trees unpriced", () => {
-    const router = open();
+    const currentQuery = open();
     expect(document.querySelector("iframe")).toBeNull();
     const paper = screen.getByRole("article");
     const before = paper.textContent;
@@ -56,7 +64,7 @@ describe("Mannahatta × OpenCities", () => {
     fireEvent.click(screen.getByRole("button", { name: "Permeable paving" }));
     fireEvent.change(screen.getByRole("slider"), { target: { value: "45" } });
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "2" } });
-    const query = router.state.location.search;
+    const query = currentQuery();
     expect(query).toContain("lot=52299330");
     expect(query).toContain("garden=12&paving=45");
     expect(paper).toHaveTextContent("2.00 in");
@@ -64,7 +72,7 @@ describe("Mannahatta × OpenCities", () => {
   });
 
   it("only accepts known stops from its own sandbox and preserves the comparison on failure", () => {
-    const router = open();
+    const currentQuery = open();
     fireEvent.click(screen.getByRole("button", { name: "Explore in 3D" }));
     const frame = document.querySelector("iframe")!;
     expect(frame.getAttribute("sandbox")).toBe("allow-scripts allow-popups");
@@ -77,9 +85,9 @@ describe("Mannahatta × OpenCities", () => {
     send("lot", "bad-id");
     send("building", { name: "Test building", at: [38.877, -77.01] });
     expect(screen.getByText(/Test building/)).toBeVisible();
-    expect(router.state.location.search).toBe("");
+    expect(currentQuery()).toBe("");
     send("lot", "48102054");
-    expect(router.state.location.search).toContain("lot=48102054");
+    expect(currentQuery()).toContain("lot=48102054");
     send("error", null);
     expect(document.querySelector("iframe")).toBeNull();
     expect(screen.getByRole("article")).toHaveTextContent("L Street SW");
