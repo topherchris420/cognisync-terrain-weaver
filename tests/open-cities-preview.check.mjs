@@ -76,3 +76,62 @@ test("onError or timeout keeps controls disabled and exposes fallback; late call
   }
   assert.equal(cleaned,2);
 });
+
+test("New York and Washington hand off without replacing the user's lot or starting a geocoder", () => {
+  assert.match(html, /href="\/brief\?site=madison"/);
+  assert.doesNotMatch(html, /\/brief\?(find|outline)=/);
+  assert.match(html, /href="\/demos\/parking-lot\/brief"/);
+  assert.match(html, /href="\/city"/);
+  assert.match(read("src/pages/CityPage.tsx"), /href="\/open-cities\/index.html"/);
+  const app = read("src/pages/SiteBriefPage.tsx");
+  assert.ok(app.includes("const MADISON: LngLat = [" + fixture.center.join(", ") + "]"));
+  assert.match(html, /opendatacommons.org\/licenses\/odbl\/1.0/);
+});
+
+test("only the reviewed frame controller and the viewer module paths are allowed to run", async () => {
+  const { createHash } = await import("node:crypto");
+  const body = map.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replaceAll("\r\n", "\n");
+  const hash = createHash("sha256").update(body).digest("base64");
+  assert.ok(map.includes("script-src 'sha256-" + hash + "' https://opencities.dev/opencities.js https://opencities.dev/viewer/;"));
+  assert.doesNotMatch(map, /unsafe-eval|allow-same-origin/);
+});
+
+test("return frames the lot, lighting toggles, missing tiles recover and shutdown ignores late events", async () => {
+  const buttons = ["lot", "turn", "zoom", "light", "reset"].map(id => ({ ...widget(), id }));
+  let options, dispose, cleaned = 0;
+  const window = { parent: {}, origin: "null", addEventListener(type, handler) { if (type === "pagehide") dispose = handler; } };
+  const status = widget();
+  const load = async () => ({
+    mountCity(selector, config) { options = config; return () => cleaned++; },
+  });
+  const code = map.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
+    .replace('await import("https://opencities.dev/opencities.js")', 'await load()');
+  await vm.runInNewContext("(async()=>{" + code + "})()", {
+    document: { querySelector: () => status, querySelectorAll: () => buttons },
+    window, load, setTimeout: () => 42, clearTimeout() {},
+  });
+  const times = [];
+  let target, distance;
+  options.onReady({ goTo(at, d) { target = [...at]; distance = d; }, time(t) { times.push(t); } });
+  options.onPick({ type: "building", at: [40.711, -73.995] });
+  assert.match(status.textContent, /40.71100, -73.99500/);
+  options.onTileError(true);
+  assert.match(status.textContent, /missing/);
+  await buttons[0].handlers.click();
+  assert.deepEqual(target, fixture.center.toReversed());
+  assert.ok(distance < options.camera.distance && distance > 0);
+  assert.match(status.textContent, /missing/);
+  options.onTileError(false);
+  assert.doesNotMatch(status.textContent, /missing/);
+  await buttons[3].handlers.click();
+  assert.equal(buttons[3].textContent, "Day");
+  await buttons[3].handlers.click();
+  assert.deepEqual(times, ["night", "noon"]);
+  options.onError();
+  assert.ok(buttons.every(b => b.disabled));
+  dispose();
+  options.onTileError(false);
+  options.onReady({});
+  assert.equal(cleaned, 1);
+  assert.match(status.textContent, /could not load/);
+});
