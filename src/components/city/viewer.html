@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://opencities.dev; connect-src https://opencities.dev https://maps.opencities.dev blob:; img-src https://opencities.dev https://maps.opencities.dev data: blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>OpenCities · Washington, DC</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; background:#101719; color:#fff; font:14px/1.4 system-ui; height:100dvh; display:flex; flex-direction:column }
+  #map { position:relative; flex:1; min-height:0 }
+  #bar { display:flex; align-items:center; flex-wrap:wrap; padding:4px; gap:4px }
+  button { background:#273436; color:inherit; font:inherit; min-height:40px; border:1px solid #536364; padding:4px 11px; cursor:pointer; touch-action:none; user-select:none }
+  button:focus-visible, #map:focus-visible { outline:2px solid #ffc814; outline-offset:-2px }
+  button:active { background:#466064 }
+  button:disabled { opacity:.6 }
+  #status { margin:0; padding:5px 10px; font-size:13px; color:#e1e8eb }
+</style>
+<div id="map" tabindex="0" aria-label="Washington map"></div>
+<div id="bar">
+  <button id="mode" disabled>Walk here</button>
+  <button id="time" disabled>Night</button>
+  <button id="home" disabled>Recenter</button>
+  <div id="pad" hidden>
+    <button data-key="left" aria-label="Move left">←</button>
+    <button data-key="up" aria-label="Walk forward">↑</button>
+    <button data-key="down" aria-label="Walk back">↓</button>
+    <button data-key="right" aria-label="Move right">→</button>
+  </div>
+</div>
+<p id="status" role="status">Opening Washington…</p>
+<script type="module">
+  // The frame has an opaque origin. Only public stop IDs and public building picks cross the boundary.
+  const map = document.querySelector("#map"), mode = document.querySelector("#mode"),
+    light = document.querySelector("#time"), home = document.querySelector("#home"),
+    pad = document.querySelector("#pad"), status = document.querySelector("#status");
+  const send = (type, value) => parent.postMessage({type, value}, "*");
+  let view, remove, stops, target, walker, night = false, generation = 0, drag;
+  const hint = () => status.textContent = walker
+    ? "Drag to look around. Hold arrows or WASD to move. Esc returns overhead."
+    : "Drag to pan, pinch or scroll to zoom. Pick a building or a numbered lot.";
+  function overhead() {
+    generation++;
+    walker?.held.clear();
+    walker = drag = null;
+    view.leave();
+    pad.hidden = true;
+    mode.disabled = false;
+    mode.textContent = "Walk here";
+    view.goTo(target.at, 245);
+    hint();
+  }
+  mode.onclick = async () => {
+    if (walker) return overhead();
+    mode.disabled = true;
+    status.textContent = "Finding a street near the selected lot…";
+    const ticket = ++generation;
+    const timer = setTimeout(() => {
+      if (ticket === generation) {
+        overhead();
+        status.textContent = "Street view timed out. Try walking again or explore from above.";
+      }
+    }, 75000);
+    try {
+      const person = await view.explore("https://opencities.dev/avatars", "a", target.at, 0);
+      if (ticket !== generation) return;
+      if (!person) throw Error();
+      walker = person;
+      mode.textContent = "Overhead";
+      pad.hidden = false;
+      map.focus({preventScroll:true});
+      hint();
+    } catch {
+      if (ticket === generation) {
+        overhead();
+        status.textContent = "Walking is unavailable. You can still explore from above.";
+      }
+    } finally {
+      clearTimeout(timer);
+      if (ticket === generation) mode.disabled = false;
+    }
+  };
+  home.onclick = overhead;
+  light.onclick = () => {
+    night = !night;
+    view.time(night ? "night" : "noon");
+    light.textContent = night ? "Day" : "Night";
+  };
+  const keys = new Map(Object.entries({w:"up", a:"left", s:"down", d:"right", arrowup:"up", arrowdown:"down", arrowleft:"left", arrowright:"right"}));
+  function key(e) {
+    if (!walker || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Escape") return overhead();
+    const dir = keys.get(e.key.toLowerCase());
+    if (!dir) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "keydown") walker.held.add(dir);
+    else walker.held.delete(dir);
+  }
+  addEventListener("keydown", key, true);
+  addEventListener("keyup", key, true);
+  addEventListener("blur", () => { walker?.held.clear(); drag = null; });
+  for (const button of pad.children) {
+    button.onpointerdown = (e) => {
+      button.setPointerCapture(e.pointerId);
+      walker?.held.add(button.dataset.key);
+    };
+    button.onlostpointercapture = () => walker?.held.delete(button.dataset.key);
+  }
+  for (const event of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) {
+    map.addEventListener(event, e => {
+      if (!walker || !e.isPrimary || e.target.closest("a")) return;
+      e.stopPropagation();
+      if (event === "pointerdown") {
+        map.setPointerCapture(e.pointerId);
+        drag = {x:e.clientX, y:e.clientY, moved:0};
+      } else if (drag && event === "pointermove") {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        walker.look(dx, dy);
+        drag = {x:e.clientX, y:e.clientY, moved:drag.moved + Math.hypot(dx, dy)};
+      } else {
+        if (event === "pointerup" && drag && drag.moved < 6) {
+          const r = map.getBoundingClientRect();
+          view.tap(2 * (e.clientX - r.left) / r.width - 1, 1 - 2 * (e.clientY - r.top) / r.height);
+        }
+        drag = null;
+      }
+    }, true);
+  }
+  async function start() {
+    const { mountCity } = await import("https://opencities.dev/opencities.js");
+    remove = mountCity(map, {
+      place:"us/washington", label:"South Capitol Street, Washington, DC",
+      camera:{at:target.at, facing:0, rise:0.92, distance:245},
+      onStop(stop) {
+        if (!stops.some(s => s.id === stop.id)) return false;
+        send("lot", stop.id);
+        return true;
+      },
+      onPick(p) {
+        send("building", p?.type === "building" ? { at:p.at, name:p.facts?.name || "Building" } : null);
+      },
+      onReady(city) {
+        view = city;
+        view.tour(stops, [], target.id);
+        view.time("noon");
+        mode.disabled = home.disabled = light.disabled = false;
+        overhead();
+        send("ready");
+      },
+      onTileError(failed) { send("tiles", failed); },
+      onError() { send("error"); }
+    });
+  }
+  addEventListener("message", e => {
+    if (e.source !== parent) return;
+    if (!stops && e.data?.type === "start") {
+      stops = e.data.stops;
+      target = stops.find(s => s.id === e.data.id);
+      start().catch(() => send("error"));
+    } else if (stops && e.data?.type === "select") {
+      const next = stops.find(s => s.id === e.data.id);
+      if (!next || next === target) return;
+      target = next;
+      if (view) {
+        overhead();
+        view.select(null);
+        view.tour(stops, [], target.id);
+      }
+    }
+  });
+  addEventListener("pagehide", () => { generation++; remove?.(); });
+</script>
+</html>

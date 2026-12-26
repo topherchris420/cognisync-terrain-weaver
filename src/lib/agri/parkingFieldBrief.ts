@@ -335,7 +335,7 @@ export function buildBrief(site: BriefSite, scenario: FieldScenario): FieldBrief
 
 /* -------------------------------------------------------------- display */
 
-const FT3_PER_M3 = 35.3147;
+export const FT3_PER_M3 = 35.3147;
 const grouped = (digits: number) => new Intl.NumberFormat("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const inches = (mm: number) => grouped(2).format(mm / MM_PER_INCH);
 
