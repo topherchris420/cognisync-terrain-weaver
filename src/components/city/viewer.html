@@ -54,12 +54,10 @@
     mode.disabled = true;
     status.textContent = "Finding a street near the selected lot…";
     const ticket = ++generation;
+    // Slow WebGL startup can still be healthy. Recenter cancels the pending walk.
     const timer = setTimeout(() => {
-      if (ticket === generation) {
-        overhead();
-        status.textContent = "Street view timed out. Try walking again or explore from above.";
-      }
-    }, 75000);
+      if (ticket === generation) status.textContent = "Still loading street detail. Choose Recenter to cancel and return overhead.";
+    }, 30000);
     try {
       const person = await view.explore("https://opencities.dev/avatars", "a", target.at, 0);
       if (ticket !== generation) return;
