@@ -1,0 +1,65 @@
+/* The map and the proposal occupy separate surfaces. No control covers map credits. */
+.city-study { font-size:16px; }
+.city-interactive { padding:16px 0 48px; }
+.city-heading { margin-bottom:30px; }
+.city-heading h1 { font-weight:400; font-size:clamp(36px,4.2vw,66px); line-height:1.06; letter-spacing:-.045em; margin:10px 0 12px; text-wrap:balance; }
+.city-heading p { color:var(--ink-2); font-size:clamp(16px,1.4vw,19px); }
+.city-heading .city-kicker, .city-tag { color:var(--stripe); font:600 12px/1.4 ui-monospace,monospace; letter-spacing:.09em; text-transform:uppercase; }
+.city-columns { display:grid; grid-template-columns:minmax(0,1.13fr) minmax(0,1fr); gap:clamp(24px,4vw,64px); }
+.city-interactive h2 { font-size:clamp(22px,2vw,28px); line-height:1.1; font-weight:400; letter-spacing:-.03em; }
+.city-row, .city-trees, .city-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; }
+.city-row { min-height:48px; justify-content:space-between; margin-bottom:12px; }
+.city-row span, .city-credit, .city-note, .city-trees span, .city-actions span { color:var(--ink-2); }
+.city-study :is(button,input,select):focus-visible, .city-study a:focus-visible { outline:2px solid var(--stripe); outline-offset:3px; }
+.city-open { background:var(--stripe); color:#080a09; padding:10px 18px; min-height:44px; font-weight:600; }
+.city-open:hover { background:white; }
+.city-map, .city-drawing { height:clamp(340px,30vw,490px); background:#141c20; overflow:hidden; }
+.city-map :is(iframe,svg) { display:block; width:100%; height:100%; border:0; }
+.city-drawing { position:relative; padding:36px 20px 12px; background:radial-gradient(#384246 .8px,transparent 1px) center/16px 16px,#111819; }
+.city-tag { position:absolute; top:14px; left:16px; color:#cdb3fb; }
+.city-credit, .city-note { font-size:14px; line-height:1.55; margin-top:10px; overflow-wrap:anywhere; }
+.city-credit { font-size:12px; }
+.city-interactive a { text-decoration:underline; text-underline-offset:3px; }
+.city-interactive a:hover { color:var(--stripe); }
+.city-switch { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--rule-strong); border:1px solid var(--rule-strong); margin-top:16px; }
+.city-switch button { display:flex; justify-content:center; align-items:center; min-height:48px; gap:7px; background:#0f1112; padding:7px; font-size:15px; line-height:1.25; }
+.city-switch button:hover { background:#273739; }
+.city-switch button[aria-pressed=true] { background:var(--ink); color:#0b1013; font-weight:600; }
+.city-switch button span { border:1px solid; border-radius:50%; width:22px; flex:none; line-height:20px; font-size:13px; }
+.city-size { display:grid; grid-template-columns:1fr auto; margin-top:16px; }
+.city-size input { grid-column:1 / -1; width:100%; min-height:36px; }
+.city-size strong { font-variant-numeric:tabular-nums; }
+.city-trees { min-height:36px; gap:4px 9px; cursor:pointer; }
+.city-trees span { font-size:14px; }
+.city-trees input { width:18px; height:18px; }
+.city-trees input, .city-size input { accent-color:var(--stripe); }
+.city-summary { margin-top:36px; border-top:1px solid var(--rule-strong); padding-top:24px; }
+.city-row select { background:var(--plate); padding:8px 14px; margin-left:12px; border:1px solid var(--rule-strong); min-height:44px; }
+.city-estimates { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; padding:8px 0 12px; }
+.city-estimates > div { border-top:3px solid var(--ink-3); padding-top:14px; }
+.city-estimates [data-practice=edges] { border-color:#baf49b; }
+.city-estimates [data-practice=permeable] { border-color:#6ac7ed; }
+.city-estimates h3 { font-size:16px; font-weight:400; }
+.city-estimates strong { display:block; font-size:clamp(24px,2.2vw,36px); font-weight:500; letter-spacing:-.025em; margin:6px 0; }
+.city-estimates p { color:var(--ink-2); font-size:15px; line-height:1.5; }
+.city-actions { margin:24px 0; gap:12px 24px; font-size:15px; }
+.city-paper { max-width:816px; margin-inline:auto; }
+@media screen and (max-width:900px) {
+  .city-columns, .city-estimates { grid-template-columns:minmax(0,1fr); }
+  .city-map { height:clamp(240px,60vw,400px); }
+  .city-map:has(iframe) { height:clamp(400px,65svh,580px); }
+  .city-drawing { height:clamp(240px,57vw,400px); }
+  .city-interactive { padding-top:4px; }
+  .city-heading { margin-bottom:18px; }
+  .city-estimates { gap:14px; }
+  .city-estimates > div { padding-top:10px; }
+}
+@media screen and (max-width:560px) {
+  .city-switch button { font-size:14px; flex-direction:column; }
+  .city-row { gap:8px; }
+  .city-open { font-size:14px; padding-inline:10px; }
+  .city-heading .city-kicker { font-size:11px; }
+  .city-trees span { flex-basis:100%; }
+  .city-size { font-size:14px; }
+}
+@media print { .city-interactive { display:none; } }

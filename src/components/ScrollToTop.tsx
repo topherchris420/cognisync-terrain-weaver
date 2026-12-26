@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 
 /**
@@ -12,7 +12,11 @@ export function ScrollToTop() {
   const { pathname } = useLocation();
   const navigationType = useNavigationType();
 
+  const previous = useRef<string>();
   useEffect(() => {
+    // A slider may replace the query after a push. It is still the same page.
+    if (previous.current === pathname) return;
+    previous.current = pathname;
     if (navigationType !== "POP") {
       window.scrollTo(0, 0);
     }

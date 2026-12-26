@@ -68,7 +68,7 @@ const Home = () => {
                 <button type="submit">Find the lot</button>
               </div>
             </form>
-            <p className="home-aside">Free, with no account.</p>
+            <p className="home-aside">Free, with no account. <Link to="/city">Walk a DC block in 3D</Link></p>
           </div>
         </LotStory>
 
