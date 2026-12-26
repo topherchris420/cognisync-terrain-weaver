@@ -5,10 +5,13 @@
  */
 
 import { useSyncExternalStore } from "react";
-import { readRecord, readSitesFile, sitesFile, type SiteRecord } from "./siteRecord";
+import { mergeSites, readRecord, readSitesFile, sitesFile, type Merge, type SiteRecord } from "./siteRecord";
 
 const KEY = "mannahatta.sites";
 const NAME_KEY = "mannahatta.name";
+const LOCK = "mannahatta.sites.write";
+const NO_LOCK = "This browser cannot coordinate safe changes to saved lots. Download a backup or open Sites in a supported browser. No change was made.";
+const BUSY = "Another Sites operation is in progress. No change was made. Review the latest lots and try again.";
 
 export interface SitesSnapshot {
   records: SiteRecord[];
@@ -49,15 +52,27 @@ function subscribe(listener: () => void): () => void {
   return () => {
     listeners.delete(listener);
     window.removeEventListener("storage", onStorage);
+    if (listeners.size === 0) snapshot = null;
   };
 }
 
-/** Saves, or says why it could not. */
-export function writeSites(records: SiteRecord[]): string | null {
-  // Never over the top of a save that could not be read.
-  const { problem } = (snapshot = read());
-  if (problem) return problem;
-  return writeCurrent(records);
+/** All record mutations cooperate on one origin-scoped exclusive lock.
+ * Refuse rather than guess at a non-atomic fallback. An already open older
+ * app version or external storage editor does not participate in this lock.
+ */
+async function withSitesLock<T>(work: () => T, fail: (problem: string) => T): Promise<T> {
+  try {
+    if (!navigator.locks?.request) return fail(NO_LOCK);
+    return await navigator.locks.request(LOCK, { mode: "exclusive", ifAvailable: true }, (lock) => {
+      if (!lock) {
+        changed();
+        return fail(BUSY);
+      }
+      return work();
+    });
+  } catch {
+    return fail(NO_LOCK);
+  }
 }
 
 /** Writes a list prepared from the just-read storage snapshot. */
@@ -72,44 +87,83 @@ function writeCurrent(records: SiteRecord[]): string | null {
 }
 
 /** Saves a new lot or one append to its current log. A stale tab must not
- * replace a newer chain or recreate a lot that was removed. This check is
- * not a cross-tab transaction: localStorage has no compare-and-swap.
+ * replace a newer chain or recreate a lot that was removed. Reads, validation
+ * and writes are serialized with other cooperating tabs.
  */
-export function putSite(record: SiteRecord): string | null {
-  const { records, problem } = read();
-  if (problem) return problem;
-  const incoming = readRecord(record);
-  if (!incoming.ok) return incoming.problem;
+export function putSite(record: SiteRecord): Promise<string | null> {
+  return withSitesLock(() => {
+    const { records, problem } = read();
+    if (problem) return problem;
+    const incoming = readRecord(record);
+    if (!incoming.ok) return incoming.problem;
 
-  const existing = records.find((r) => r.id === record.id);
-  if (!existing) {
-    if (record.log.length !== 1) {
-      changed();
-      return "This lot was removed. Your entry was not saved.";
+    const existing = records.find((r) => r.id === record.id);
+    if (!existing) {
+      if (record.log.length !== 1) {
+        changed();
+        return "This lot was removed. Your entry was not saved.";
+      }
+      return writeCurrent([...records, record]);
     }
-    return writeCurrent([...records, record]);
-  }
 
-  const samePrefix = existing.log.every((entry, i) => record.log[i]?.hash === entry.hash);
-  if (!samePrefix || record.log.length !== existing.log.length + 1) {
+    const samePrefix = existing.log.every((entry, i) => record.log[i]?.hash === entry.hash);
+    if (!samePrefix || record.log.length !== existing.log.length + 1) {
+      changed();
+      return "This lot changed in another tab. Your entry was not saved. Review the latest log before trying again.";
+    }
+    return writeCurrent(records.map((r) => (r.id === record.id ? record : r)));
+  }, (problem) => problem);
+}
+
+/** Imports against the latest snapshot, never the rendered list from before
+ * an asynchronous file read. Keep the existing merge/prefix rules intact.
+ */
+export function importSites(text: string): Promise<{ ok: true; merge: Merge } | { ok: false; problem: string }> {
+  const incoming = readSitesFile(text);
+  if (!incoming.ok) return Promise.resolve(incoming);
+  return withSitesLock<{ ok: true; merge: Merge } | { ok: false; problem: string }>(() => {
+    const { records, problem } = read();
+    if (problem) return { ok: false, problem };
+    const merge = mergeSites(records, incoming.records);
+    if (!merge.added.length && !merge.updated.length) return { ok: true, merge };
+    const failed = writeCurrent(merge.records);
+    return failed ? { ok: false, problem: failed } : { ok: true, merge };
+  }, (problem) => ({ ok: false, problem }));
+}
+
+/** Remove only the exact record the visitor confirmed, not a newer log. */
+export function removeSite(expected: SiteRecord): Promise<string | null> {
+  return withSitesLock(() => {
+    const { records, problem } = read();
+    if (problem) return problem;
+    const existing = records.find((r) => r.id === expected.id);
+    if (!existing || existing.log.length !== expected.log.length ||
+        !existing.log.every((entry, i) => entry.hash === expected.log[i]?.hash)) {
+      changed();
+      return "This lot changed or was removed. Review the latest log before removing it.";
+    }
+    return writeCurrent(records.filter((r) => r.id !== expected.id));
+  }, (problem) => problem);
+}
+
+/** Clears only the exact unreadable text explicitly shown to the visitor.
+ * A concurrent restoration or newer corrupt record must not be deleted.
+ */
+export function forgetSites(expected: string): Promise<string | null> {
+  return withSitesLock(() => {
+    try {
+      const raw = window.localStorage.getItem(KEY);
+      if (!raw || raw !== expected || readSitesFile(raw).ok) {
+        changed();
+        return "Saved lots changed. Review or download what is now stored before deleting anything.";
+      }
+      window.localStorage.removeItem(KEY);
+    } catch {
+      return BLOCKED;
+    }
     changed();
-    return "This lot changed in another tab. Your entry was not saved. Review the latest log before trying again.";
-  }
-  return writeCurrent(records.map((r) => (r.id === record.id ? record : r)));
-}
-
-export function removeSite(id: string): string | null {
-  return writeSites((snapshot = read()).records.filter((r) => r.id !== id));
-}
-
-/** Clears a save that could not be read. Only on the visitor's say-so. */
-export function forgetSites(): void {
-  try {
-    window.localStorage.removeItem(KEY);
-  } catch {
-    // Nothing was stored, so there is nothing to clear.
-  }
-  changed();
+    return null;
+  }, (problem) => problem);
 }
 
 export const storedText = (): string => {
