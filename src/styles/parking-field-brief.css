@@ -20,6 +20,9 @@
 .field-controls .demo-choice label:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .field-controls .demo-choice-detail { color: var(--ink-2); }
 .field-own, .field-costs { margin-top: 14px; }
+.urban-transfer { margin-top:24px; }
+.urban-transfer p { max-width:66ch; margin:0 0 12px; line-height:1.5; font-size:15px; color:var(--ink-2); }
+
 .field-costs { border-top: 1px solid var(--rule); padding-top: 4px; }
 .field-costs summary { display: flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--ink); cursor: pointer; }
 .field-costs summary::before { content: "+"; width: 1.1em; font-size: 17px; }

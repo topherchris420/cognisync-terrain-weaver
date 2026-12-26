@@ -4,6 +4,7 @@ import { BriefMath } from "@/components/brief/BriefMath";
 import { FieldMarkup, type MarkupStatus } from "@/components/brief/FieldMarkup";
 import { Choice, Slider, Sources } from "@/components/demos/DemoKit";
 import { ParkingFieldBrief } from "@/components/demos/ParkingFieldBrief";
+import { UrbanDownload } from "@/components/city/UrbanDownload";
 import { SaveToSites } from "@/components/sites/SaveToSites";
 import { usePageTitle } from "@/hooks/use-page-title";
 import type { FixtureProvenance } from "@/lib/agri/fixtures";
@@ -11,6 +12,7 @@ import { downloadMath } from "@/lib/agri/briefMath";
 import { GI_PRACTICES } from "@/lib/agri/gi";
 import {
   BASIS_LIMIT,
+  FLUSHING_PARKING_RECORD,
   briefQuery,
   buildBrief,
   formatStormDepth,
@@ -229,6 +231,7 @@ export function BriefWorkbench({
           </button>
         )}
         <Actions {...actions} />
+        {result.ok && !waiting && <UrbanDownload brief={result.brief} trees={false} source={site.path === "/demos/parking-lot/brief" ? FLUSHING_PARKING_RECORD.osmUrl : undefined} />}
         <SaveToSites site={site} scenario={scenario} blocked={waiting ?? (readingGround ? "Still reading the soil map and lidar." : result.ok ? null : "Fix the scenario first.")} />
       </section>
 
