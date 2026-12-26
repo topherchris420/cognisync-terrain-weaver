@@ -64,6 +64,19 @@ const link = (extra: Record<string, string> = {}) => `?${new URLSearchParams({ o
 const sheet = (name = "Main Street lot") => screen.findByRole("article", { name });
 
 describe("outlining a lot", () => {
+  it("opens Madison Street without geocoding, transferring corners or screening the site", async () => {
+    open("?site=madison");
+    await screen.findByRole("button", { name: "map tap" });
+    expect(mapProps).toHaveBeenLastCalledWith(expect.objectContaining({
+      target: { center: [-73.9959592, 40.71195435], zoom: 18 },
+      corners: [],
+    }));
+    expect(screen.getByLabelText("Name on the brief")).toHaveValue("88 Madison Street");
+    expect(screen.getByRole("button", { name: "Compare options" })).toBeDisabled();
+    expect(screen.queryByRole("article")).toBeNull();
+    expect(asked).toEqual([]);
+  });
+
   it("goes from an address to a printable brief", async () => {
     const print = vi.spyOn(window, "print").mockImplementation(() => undefined);
     const { router } = open("?find=12+Main+Street");

@@ -33,6 +33,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: OpenCities preview safeguards (offline)
+        run: node --test tests/open-cities-preview.check.mjs
+
       # Re-runs every registered experiment on committed fixtures (no network)
       # and fails if a committed result no longer matches what the code produces.
       - name: Experiment results reproduce

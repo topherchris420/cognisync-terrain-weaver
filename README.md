@@ -12,6 +12,10 @@ Outline any parking lot in the United States. Mannahatta compares a rain garden 
 
 [Try Mannahatta × OpenCities](https://phaseroot.vercel.app/city). Pick one of three surface lots near South Capitol Street. Walk the block in [William’s OpenCities](https://github.com/william-wei-zhu/opencities), then compare two retrofits on the mapped outline. Sketch trees, print the field brief or take the estimates into R.A.I.N. Urban Studio. The tree row is a visual idea only. [Sources, data licenses and limits](src/lib/city/README.md).
 
+## Explore a New York neighborhood
+
+[City to Site](https://phaseroot.vercel.app/open-cities/index.html) opens at 88 Madison Street in Manhattan when you start the optional viewer. **Return to Madison Street** moves closer to the lot. **Draw a Manhattan brief** centers the aerial there with zero corners. Check the current pavement and mark it yourself before comparing options. The Queens study uses its own aerial and field brief outside the 3D model’s reach. [New York sources and viewer checks](src/lib/city/README.md#new-york).
+
 ## From address to site visit
 
 1. **Find the lot** and mark its corners on satellite imagery.

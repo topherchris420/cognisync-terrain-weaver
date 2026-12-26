@@ -1,0 +1,70 @@
+{
+  "source": "https://www.openstreetmap.org/way/325008928",
+  "version": 6,
+  "sourceUpdated": "2025-11-09T11:19:51Z",
+  "retrieved": "2026-12-26",
+  "ring": [
+    [
+      -73.9961199,
+      40.7120841
+    ],
+    [
+      -73.9961088,
+      40.712016
+    ],
+    [
+      -73.9960881,
+      40.7118898
+    ],
+    [
+      -73.9960794,
+      40.7118369
+    ],
+    [
+      -73.9960732,
+      40.7117987
+    ],
+    [
+      -73.9957985,
+      40.7118246
+    ],
+    [
+      -73.9958333,
+      40.7120364
+    ],
+    [
+      -73.9958454,
+      40.71211
+    ],
+    [
+      -73.9959122,
+      40.712103
+    ],
+    [
+      -73.9961199,
+      40.7120841
+    ]
+  ],
+  "center": [
+    -73.9959592,
+    40.71195435
+  ],
+  "city": {
+    "center": [
+      40.7598,
+      -73.9853
+    ],
+    "reachM": 7800,
+    "revision": "fdffa6683d74d0fbd08d3e35174d580abc916b67"
+  },
+  "queens": {
+    "center": [
+      -73.832078,
+      40.760081
+    ],
+    "source": "https://www.openstreetmap.org/way/546943598"
+  },
+  "dataLicense": "ODbL-1.0",
+  "attribution": "\u00a9 OpenStreetMap contributors",
+  "licenseUrl": "https://www.openstreetmap.org/copyright"
+}

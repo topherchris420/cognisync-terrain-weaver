@@ -26,14 +26,20 @@ const LOT_ZOOM = 18;
 
 type Search = { status: "idle" | "searching" | "unavailable" } | { status: "found"; results: GeocodeResult[] };
 
-function OutlineStep({ initial, find, onDone }: { initial: OwnSite | null; find: string; onDone: (site: OwnSite) => void }) {
+// Public camera target only, never an outline, parking count or runoff observation.
+const MADISON: LngLat = [-73.9959592, 40.71195435];
+
+function OutlineStep({ initial, find, madison, onDone }: { initial: OwnSite | null; find: string; madison: boolean; onDone: (site: OwnSite) => void }) {
   usePageTitle("Outline your lot");
   const [corners, setCorners] = useState<LngLat[]>(initial?.corners ?? []);
-  const [name, setName] = useState(initial?.name ?? "");
+  const [name, setName] = useState(initial?.name ?? (madison ? "88 Madison Street" : ""));
   const [spaces, setSpaces] = useState(initial?.spaces ? String(initial.spaces) : "");
   const [query, setQuery] = useState(find);
   const [search, setSearch] = useState<Search>({ status: "idle" });
-  const [target, setTarget] = useState<{ center: LngLat; zoom: number } | null>(initial ? { center: middleOf(initial.corners), zoom: LOT_ZOOM } : null);
+  const [target, setTarget] = useState<{ center: LngLat; zoom: number } | null>(() => {
+    const center = initial ? middleOf(initial.corners) : madison ? MADISON : null;
+    return center ? { center, zoom: LOT_ZOOM } : null;
+  });
   const request = useRef<AbortController | null>(null);
 
   const go = useCallback((place: GeocodeResult) => {
@@ -81,6 +87,7 @@ function OutlineStep({ initial, find, onDone }: { initial: OwnSite | null; find:
     <main id="main" className="outline-page">
       <div className="outline-panel">
         <h1>Outline your lot</h1>
+        {madison && <p>Starting at 88 Madison Street, Manhattan. <a href="/open-cities/index.html#site-title">View the mapped reference</a> · <a href="https://www.openstreetmap.org/way/325008928">© OpenStreetMap contributors</a> (<a href="https://www.openstreetmap.org/copyright">ODbL</a>). Confirm current use on site.</p>}
         <p>Mark the edge of the pavement that drains together, going around in order. Leave out buildings and planting beds: everything inside counts as asphalt.</p>
         <form
           className="place-form"
@@ -274,6 +281,7 @@ const SiteBriefPage = () => {
     [outline, name, spaces]
   );
   const editing = params.get("edit") === "1";
+  const madison = params.get("site") === "madison" && !params.has("outline") && !params.has("find");
   const scenario = Object.fromEntries(["storm", "depth", "basis", "garden", "paving", "gardencost", "pavingcost"].flatMap((k) => (params.has(k) ? [[k, params.get(k)!]] : [])));
   const finish = (site: OwnSite) => {
     const next = { ...ownSiteParams(site), ...scenario };
@@ -296,7 +304,7 @@ const SiteBriefPage = () => {
               That link’s outline could not be read, so no brief was made. Mark the lot again.
             </p>
           )}
-          <OutlineStep key={own ? "edit" : "new"} initial={own} find={params.get("find") ?? ""} onDone={finish} />
+          <OutlineStep key={own ? "edit" : madison ? "madison" : "new"} initial={own} madison={madison} find={params.get("find") ?? ""} onDone={finish} />
         </>
       )}
     </div>

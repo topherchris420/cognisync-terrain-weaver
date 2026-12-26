@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>City to site | Mannahatta × OpenCities</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><div class="wordmark">MANNAHATTA <span>×</span> OPENCITIES</div><a class="return" data-app="/demos/parking-lot" href="/demos/parking-lot">Back to Mannahatta ↗</a></header>
+<main>
+<section class="hero">
+  <p class="eyebrow"><span class="dot"></span> Mannahatta · New York field studies</p>
+  <h1>A city of<br><em>possibilities.</em></h1>
+  <p class="lede">Explore Madison Street in 3D, draw the pavement you can confirm, or compare two ways to capture rain on a mapped lot in Queens.</p>
+  <nav class="actions" aria-label="Choose a study">
+    <a href="#city-title">View Madison Street</a>
+    <a href="#site-title">Choose a New York lot</a>
+    <a href="/city" data-app="/city">Walk three lots in Washington, DC ↗</a>
+  </nav>
+</section>
+<section class="city" aria-labelledby="city-title">
+  <div class="section-head"><div><p class="eyebrow">01 / City context</p><h2 id="city-title">New York, in three dimensions.</h2></div><span class="badge">OpenCities · New York</span></div>
+  <div class="viewer" id="viewer">
+    <div class="placeholder" id="placeholder">
+      <svg aria-hidden="true" viewBox="0 0 640 260" preserveAspectRatio="xMidYMid slice">
+        <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" fill="none" stroke="#61756b" stroke-opacity=".16"/></pattern></defs>
+        <rect width="640" height="260" fill="url(#grid)"/>
+        <g fill="#385247" stroke="#728778" stroke-width="1">
+          <path d="M64 208l103-58 81 42-103 58z"/><path d="M110 173v-58l64-37v58zM174 78l39 20v58l-39-20z"/><path d="M220 177v-95l48-27v95zM268 55l38 18v95l-38-18z"/><path d="M329 193v-124l42-26v124zM371 43l35 20v124l-35-20z"/><path d="M430 208v-73l72-42v73zM502 93l35 19v73l-35-19z"/>
+          <path d="M306 203l106-61 85 44-106 60z" fill="#20382f" opacity=".7"/>
+        </g>
+      </svg>
+      <div class="placeholder-copy"><span>ILLUSTRATION · NOT MAP DATA</span><p>Start the live city viewer when you’re ready.</p></div>
+    </div>
+  </div>
+  <div class="viewer-footer">
+    <div><p><strong>Optional live 3D.</strong> Loading connects to opencities.dev and maps.opencities.dev for the public city model. No Mannahatta records, saved sites or user location are sent by this preview. Those hosts receive ordinary network requests only after you choose to load the viewer. Select a building for its coordinates or switch between day and night.</p><p><a href="https://opencities.dev/new-york" target="_blank" rel="noopener noreferrer">Open the original city explorer ↗</a> · <a href="https://github.com/william-wei-zhu/opencities/blob/fdffa6683d74d0fbd08d3e35174d580abc916b67/places/us/new-york/place.json" target="_blank" rel="noopener noreferrer">Coverage source ↗</a></p></div>
+    <button id="toggle" class="button" type="button" aria-controls="viewer" aria-expanded="false">Load live 3D city</button>
+  </div>
+  <p class="credit">City context: <a href="https://opencities.dev/" target="_blank" rel="noopener noreferrer">OpenCities / William Wei Zhu</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>) · NYC Building Footprints, NYC Forestry, terrain tiles and USDA NAIP; <a href="https://github.com/william-wei-zhu/opencities/blob/main/DATA-LICENSE.md" target="_blank" rel="noopener noreferrer">full attribution and licenses</a>. City shapes and heights can be estimated.</p>
+</section>
+<section class="sites" aria-labelledby="site-title">
+  <div class="section-head"><div><p class="eyebrow">02 / Ground studies</p><h2 id="site-title">Choose a parking lot.</h2></div><p>Two places. Different evidence.</p></div>
+  <div class="site-grid">
+    <article>
+      <div class="photo"><img src="../images/queens-aerial-2016.webp" alt="2016 aerial photograph of the Flushing parking field and its surrounding neighborhood" width="2600" height="1700"><span>2016 AERIAL · NYC</span></div>
+      <div class="card-content">
+        <p class="eyebrow">Queens · established case</p><h3>Flushing #2 Municipal Parking Field</h3>
+        <p>2,652 m² mapped outline. Compare planted basins, permeable paving and tree trenches under the existing research assumptions.</p>
+        <p class="notice"><strong>Outside current 3D extent.</strong> Approximately 12.9 km east of the New York model center; use the independent aerial and field brief instead of a simulated location.</p>
+        <div class="actions"><a class="button" data-app="/demos/parking-lot/brief" href="/demos/parking-lot/brief">Compare the retrofits ↗</a><a data-app="/demos/parking-lot" href="/demos/parking-lot">Explore the original study</a></div>
+        <small>Photo: <a href="https://data.cityofnewyork.us/d/f2kq-825w" target="_blank" rel="noopener noreferrer">City of New York, 2016</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://www.openstreetmap.org/way/546943598">Mapped lot</a>.</small>
+      </div>
+    </article>
+    <article>
+      <div class="schematic"><svg role="img" aria-label="Plan view of OpenStreetMap's mapped outline of 88 Madison Street Parking" viewBox="0 0 320 164"><defs><pattern id="permeable" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9V0H9" stroke="#b5c6b1" fill="none" stroke-width=".6"/></pattern></defs><rect width="320" height="164" fill="#233a32"/><polygon points="109.13,27.82 112.65,56.25 119.20,108.96 121.95,131.05 123.91,147.00 210.87,136.18 199.85,47.74 196.02,17.00 174.88,19.92 109.13,27.82" fill="url(#permeable)" stroke="#e8c58a" stroke-width="2"/><text x="12" y="20" fill="#b5c6b1" font-size="9">N ↑</text></svg><span>MAPPED OUTLINE · NOT SURVEYED</span></div>
+      <div class="card-content">
+        <p class="eyebrow">Manhattan · new screening candidate</p><h3>88 Madison Street Parking</h3>
+        <p>OpenStreetMap identifies this as surface asphalt parking; the mapped shape is within the published city reach. Current use, drainage and stall capacity still need verification.</p>
+        <p class="notice"><strong>Not a validated field brief.</strong> The live city opens near Madison Street; use “Return to Madison Street” to revisit its context. Draw a Manhattan brief opens the aerial at this location with no corners marked. Confirm the pavement and outline it before comparing options.</p>
+        <div class="actions"><a class="button" data-app="/brief?site=madison" href="/brief?site=madison">Draw a Manhattan brief ↗</a><a href="https://www.openstreetmap.org/way/325008928" target="_blank" rel="noopener noreferrer">Inspect mapped outline</a></div>
+        <small>© OpenStreetMap contributors, way 325008928 v6 (last changed Nov. 9, 2025; retrieved Dec. 26, 2026), ODbL 1.0. No site visit. <a href="./places.json">Source coordinates</a>.</small>
+      </div>
+    </article>
+  </div>
+</section>
+<aside class="boundary"><strong>Exhibit an alternative in R.A.I.N. Urban Studio</strong><p>Open a field brief and choose “Take this lot to R.A.I.N. Urban Studio” to download a study with exact coordinates. Import it in the <a href="https://github.com/topherchris420/lop-nur-twin/blob/main/docs/RAIN_OPEN_STUDIO.md">research commons</a> to compare four speculative plans. Keep sensitive locations private.</p><p>These are pre-feasibility tools. The 3D city offers context, not runoff or hazard measurements. None of the hypothetical designs is a drainage design, flood prediction, code determination or infiltration guarantee.</p></aside>
+</main>
+<footer>Vers3Dynamics · Mannahatta &amp; OpenCities <span>Independent experimental integration · no joint endorsement implied.</span></footer>
+<script src="./preview.js" defer></script>
+</body>
+</html>

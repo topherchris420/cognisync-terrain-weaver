@@ -120,6 +120,7 @@ export default function CityPage() {
           <div className="city-actions">
             <button type="button" className="demo-button" onClick={() => window.print()}>Print field brief</button>
             <Link to="/brief">Outline another lot</Link>
+            <a href="/open-cities/index.html">Explore Manhattan and Queens</a>
             <a href={lot.source}>OpenStreetMap way {stop.id}</a>
             <span>{stop.at.map((n) => n.toFixed(5)).join(", ")}</span>
           </div>
