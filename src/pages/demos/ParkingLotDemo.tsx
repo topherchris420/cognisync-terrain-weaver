@@ -109,6 +109,7 @@ const ParkingLotDemo = () => {
         <p className="demo-primary">
           <Link className="demo-button" to={`/demos/parking-lot/brief?storm=${stormId}`}>Create a field brief</Link>
           <span>Compare two retrofits under one storm and print a page for the site visit.</span>
+          <a href="/open-cities/index.html">Explore New York in 3D (experimental)</a>
         </p>
         </>
       }

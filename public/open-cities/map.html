@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<!-- Dedicated opaque-origin frame; never give this third-party script access to the app origin. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://opencities.dev; connect-src https://opencities.dev https://maps.opencities.dev; img-src data: blob: https://opencities.dev https://maps.opencities.dev; style-src 'unsafe-inline'; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>OpenCities New York viewer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#162321;color:#f5f2e7;font:14px system-ui,sans-serif}#city{position:absolute;inset:0 0 64px;overflow:hidden}#status{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);margin:0;padding:8px 12px;background:#172421e8;border:1px solid #68776d;border-radius:4px;z-index:2;pointer-events:none}#controls{position:absolute;bottom:0;left:0;right:0;display:flex;flex-wrap:wrap;align-content:center;gap:6px;padding:8px;background:#172421;min-height:64px}button{font:inherit;background:#e6eadf;color:#172421;border:0;border-radius:3px;padding:7px 10px;cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible{outline:3px solid #e2b968;outline-offset:2px}@media(max-width:440px){#city{bottom:90px}#controls{min-height:90px}}
+</style>
+<div id="city" aria-label="Interactive New York city model"></div>
+<p id="status" role="status">Connecting to OpenCities…</p>
+<div id="controls" aria-label="City view controls">
+  <button disabled id="lot">Return to Madison Street</button><button disabled id="turn">Rotate</button><button disabled id="zoom">Zoom in</button><button disabled id="reset">Reset</button>
+</div>
+<script type="module">
+  const status = document.querySelector("#status");
+  const controls = [...document.querySelectorAll("button")];
+  let cleanup = () => {}, settled = false;
+  const fail = () => {
+    if (settled) return;
+    settled = true;
+    cleanup();
+    status.textContent = "The 3D city could not load. Close the viewer and use the site cards below, or try again.";
+  };
+  // Refuse to execute external code in a top-level or non-opaque document.
+  if (window.parent === window || window.origin !== "null") {
+    settled = true;
+    status.textContent = "Open this viewer through the sandboxed City to site preview.";
+  }
+  const timeout = setTimeout(fail, 45000);
+  try {
+    if (!settled) {
+      const { mountCity } = await import("https://opencities.dev/opencities.js");
+      if (!settled) cleanup = mountCity("#city", {
+      place: "us/new-york",
+      // Start with a neighborhood-sized view instead of loading the entire skyline.
+      camera: { at: [40.71195435, -73.9959592], facing: 0, rise: 0.75, distance: 450 },
+      onError: fail,
+      onTileError: () => { status.textContent = "Some map data could not load; context may be incomplete."; },
+      onReady: (city) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        status.textContent = "New York · city context, not surveyed parking geometry";
+        controls.forEach((button) => { button.disabled = false; });
+        const actions = {
+          lot: () => city.goTo([40.71195435, -73.9959592]),
+          turn: () => city.turn(),
+          zoom: () => city.zoom(0.75),
+          reset: () => city.reset(),
+        };
+        controls.forEach((button) => {
+          button.addEventListener("click", () => {
+            try {
+              Promise.resolve(actions[button.id]()).then((result) => {
+                if (result === false) status.textContent = "That view could not be reached. Try Reset.";
+              }).catch(() => { status.textContent = "That view could not be reached. Try Reset."; });
+            } catch { status.textContent = "That view could not be reached. Try Reset."; }
+          });
+        });
+      },
+    });
+    }
+  } catch { fail(); }
+  window.addEventListener("pagehide", () => { clearTimeout(timeout); cleanup(); }, { once: true });
+</script>
+</html>
