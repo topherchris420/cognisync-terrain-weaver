@@ -10,6 +10,10 @@
 .field-page-body { display: grid; grid-template-columns: minmax(320px, 430px) minmax(0, 816px); gap: 44px; justify-content: space-between; align-items: start; }
 .field-page-body > * { min-width: 0; }
 .field-controls { position: sticky; top: 64px; }
+/* Only where the sheet is below the controls instead of beside them. */
+.field-jump { display: none; }
+.field-page-sheet { scroll-margin-top: calc(var(--nav-h) + 16px); }
+.field-page-sheet:focus { outline: none; }
 .field-controls h2 { font: 400 22px/1.2 Overpass, system-ui, sans-serif; }
 .field-controls > p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
 .field-controls .demo-slider { margin-top: 20px; }
@@ -148,6 +152,7 @@
 @media screen and (max-width: 1100px) {
   .field-page-body { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .field-controls { position: static; max-width: 560px; }
+  .field-jump { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 14px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   .field-print--end { display: block; max-width: 560px; }
 }
 @media screen and (max-width: 640px) {

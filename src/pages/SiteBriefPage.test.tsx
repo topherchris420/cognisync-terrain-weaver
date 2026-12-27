@@ -11,9 +11,16 @@ vi.mock("@/components/AppNav", () => ({ AppNav: () => null }));
 const LOT: LngLat[] = [[-74.0025, 41.93], [-74.001777, 41.93], [-74.001777, 41.93036], [-74.0025, 41.93036]];
 const mapProps = vi.fn();
 vi.mock("@/components/brief/OutlineMap", () => ({
-  default: (props: { corners: LngLat[]; onChange: (c: LngLat[]) => void }) => {
+  default: (props: { corners: LngLat[]; onChange: (c: LngLat[], run?: string) => void; onSelect: (i: number) => void }) => {
     mapProps(props);
-    return <button onClick={() => props.onChange([...props.corners, LOT[props.corners.length]])}>map tap</button>;
+    const drag = (by: number) => props.onChange(props.corners.map(([lng, lat], i): LngLat => (i === 1 ? [lng + by, lat] : [lng, lat])), "drag");
+    return (
+      <>
+        <button onClick={() => props.onChange([...props.corners, LOT[props.corners.length]])}>map tap</button>
+        <button onClick={() => drag(0.0002)}>drag corner 2 further</button>
+        <button onClick={() => props.onSelect(1)}>tap corner 2</button>
+      </>
+    );
   },
 }));
 
@@ -187,6 +194,53 @@ describe("outlining a lot", () => {
     expect(screen.queryByRole("button", { name: "Undo start over" })).not.toBeInTheDocument();
   });
 
+  it("undoes a drag without losing a corner", async () => {
+    open();
+    await tap(4);
+    const drawn = screen.getByText(/ft²$/).textContent;
+    fireEvent.click(screen.getByRole("button", { name: "drag corner 2 further" }));
+    fireEvent.click(screen.getByRole("button", { name: "drag corner 2 further" }));
+    expect(screen.getByText(/ft²$/).textContent).not.toBe(drawn);
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.getByText(/inside 4 corners/)).toBeInTheDocument();
+    expect(screen.getByText(/ft²$/).textContent).toBe(drawn);
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.getByText(/inside 3 corners/)).toBeInTheDocument();
+  });
+
+  it("removes the corner that was tapped, and can put it back", async () => {
+    open();
+    await tap(4);
+    expect(screen.queryByRole("button", { name: "Remove corner" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "tap corner 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove corner" }));
+    expect(mapProps).toHaveBeenLastCalledWith(expect.objectContaining({ corners: [LOT[0], LOT[2], LOT[3]], selected: null }));
+    expect(screen.queryByRole("button", { name: "Remove corner" })).not.toBeInTheDocument();
+    const undo = screen.getByRole("button", { name: "Undo" });
+    expect(undo).toHaveFocus();
+    fireEvent.click(undo);
+    expect(mapProps).toHaveBeenLastCalledWith(expect.objectContaining({ corners: LOT }));
+  });
+
+  it("lets go of a corner that is tapped twice", async () => {
+    open();
+    await tap(4);
+    fireEvent.click(screen.getByRole("button", { name: "tap corner 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "tap corner 2" }));
+    expect(screen.queryByRole("button", { name: "Remove corner" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start over" })).toBeEnabled();
+  });
+
+  it("does not offer to undo what it did not see drawn", async () => {
+    open(link({ edit: "1" }));
+    expect(await screen.findByText(/inside 4 corners/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Undo" })).toBeDisabled();
+    // The first change can be a removal. Undo has just come alive, and focus still has to reach it.
+    fireEvent.click(await screen.findByRole("button", { name: "tap corner 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove corner" }));
+    expect(screen.getByRole("button", { name: "Undo" })).toHaveFocus();
+  });
+
   it("names the lot after the latest address, unless the preparer named it", async () => {
     open("?site=madison");
     const find = async () => {
@@ -223,6 +277,18 @@ describe("a brief for your own lot", () => {
     // The link names its gauge, so no other gauge is searched for.
     expect(rainAsked().length).toBeGreaterThan(0);
     expect(rainAsked().every((u) => u.includes("StnData") && u.includes("USC00305426"))).toBe(true);
+  });
+
+  it("goes to the sheet from the top of the page, without a new address", async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    open(link());
+    const brief = await sheet();
+    const before = screen.getByTestId("query").textContent;
+    fireEvent.click(screen.getByRole("link", { name: "See the brief" }));
+    expect(scroll).toHaveBeenCalledOnce();
+    expect(document.activeElement).toContainElement(brief);
+    expect(screen.getByTestId("query").textContent).toBe(before);
   });
 
   it("does not print until the rain record has settled", async () => {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { BriefMath } from "@/components/brief/BriefMath";
 import { FieldMarkup, type MarkupStatus } from "@/components/brief/FieldMarkup";
@@ -147,11 +147,21 @@ export function BriefWorkbench({
     math: "An Excel file with working formulas. Change an input and the rest follows.",
   }[view];
   const actions = { blocked, query, view, note, onDownload: () => result.ok && downloadMath(result.brief) };
+  const sheetRef = useRef<HTMLDivElement>(null);
+  // Not a plain hash link: the address bar holds the scenario, and Back should leave the page.
+  const seeSheet = (e: MouseEvent) => {
+    e.preventDefault();
+    sheetRef.current?.scrollIntoView();
+    sheetRef.current?.focus({ preventScroll: true });
+  };
   const outOfRange = (v: number | undefined, { min, max }: { min: number; max: number }) => v !== undefined && !(v >= min && v <= max);
 
   return (
     <div className="field-page-body">
       <section className="field-controls" aria-label="Scenario">
+        <a href="#field-sheet" className="field-jump" onClick={seeSheet}>
+          See the brief
+        </a>
         <h2>Change one option</h2>
         <p>The storm, the lot and the other option stay as they are.</p>
         {PARKING_FIELD_OPTIONS.map((o) => {
@@ -235,7 +245,7 @@ export function BriefWorkbench({
         <SaveToSites site={site} scenario={scenario} blocked={waiting ?? (readingGround ? "Still reading the soil map and lidar." : result.ok ? null : "Fix the scenario first.")} />
       </section>
 
-      <div className="field-page-sheet">
+      <div className="field-page-sheet" id="field-sheet" ref={sheetRef} tabIndex={-1}>
         <div className="field-views">
           <Choice<View> name="view" legend="Show" value={view} onChange={setView} options={VIEWS} />
         </div>

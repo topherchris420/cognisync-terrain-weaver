@@ -3,6 +3,7 @@ import maplibregl, { type GeoJSONSource, type Map as MLMap, type Marker } from "
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Crosshair } from "lucide-react";
 import { IMAGERY_CREDIT, IMAGERY_TILES } from "@/lib/agri/markup";
+import { addCorner } from "@/lib/agri/outlineEdits";
 import { MAX_CORNERS, type LngLat } from "@/lib/agri/siteBrief";
 
 const SOURCE = "lot-outline";
@@ -21,21 +22,36 @@ const shape = (corners: LngLat[]): GeoJSON.Feature => ({
 /**
  * Satellite imagery with an outline drawn corner by corner. A corner goes
  * where the visitor taps, or under the fixed crosshair, so a phone or a
- * keyboard can place one as exactly as a mouse.
+ * keyboard can place one as exactly as a mouse. On a side, it splits that side.
  */
-export default function OutlineMap({ corners, onChange, target }: { corners: LngLat[]; onChange: (corners: LngLat[]) => void; target: { center: LngLat; zoom: number } | null }) {
+export default function OutlineMap({
+  corners,
+  onChange,
+  selected,
+  onSelect,
+  target,
+}: {
+  corners: LngLat[];
+  /** Changes that share a run, such as the steps of one drag, are undone together. */
+  onChange: (corners: LngLat[], run?: string) => void;
+  selected: number | null;
+  onSelect: (index: number) => void;
+  target: { center: LngLat; zoom: number } | null;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
-  const latest = useRef({ corners, onChange });
-  latest.current = { corners, onChange };
+  const latest = useRef({ corners, onChange, onSelect });
+  latest.current = { corners, onChange, onSelect };
+  const drags = useRef(0);
   const firstTarget = useRef(target);
   const [zoom, setZoom] = useState(firstTarget.current?.zoom ?? START.zoom);
   const [problem, setProblem] = useState<string | null>(null);
 
   const add = (at: LngLat) => {
     const now = latest.current;
-    if (now.corners.length < MAX_CORNERS) now.onChange([...now.corners, at]);
+    const map = mapRef.current;
+    if (map && now.corners.length < MAX_CORNERS) now.onChange(addCorner(now.corners, at, (c) => map.project(c)));
   };
   const addAtCrosshair = () => {
     const map = mapRef.current;
@@ -122,16 +138,18 @@ export default function OutlineMap({ corners, onChange, target }: { corners: Lng
       const el = document.createElement("button");
       el.type = "button";
       el.className = "outline-corner";
-      el.setAttribute("aria-label", `Corner ${i + 1}. Arrow keys move it, Delete removes it.`);
+      el.setAttribute("aria-label", `Corner ${i + 1}. Arrow keys move it, Delete removes it, Enter selects it.`);
       const marker = new maplibregl.Marker({ element: el, draggable: true }).setLngLat(corners[i]).addTo(map);
-      const move = (to: LngLat) => latest.current.onChange(latest.current.corners.map((c, n) => (n === i ? to : c)));
-      marker.on("drag", () => move(marker.getLngLat().toArray() as LngLat));
+      const move = (to: LngLat, run: string) => latest.current.onChange(latest.current.corners.map((c, n) => (n === i ? to : c)), run);
+      marker.on("dragstart", () => (drags.current += 1));
+      marker.on("drag", () => move(marker.getLngLat().toArray() as LngLat, `drag-${drags.current}`));
+      el.addEventListener("click", () => latest.current.onSelect(i));
       el.addEventListener("keydown", (e) => {
         const step = e.shiftKey ? 10 : 1;
         const shift = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
         if (shift) {
           const p = map.project(marker.getLngLat());
-          move(map.unproject([p.x + shift[0], p.y + shift[1]]).toArray() as LngLat);
+          move(map.unproject([p.x + shift[0], p.y + shift[1]]).toArray() as LngLat, `nudge-${i}`);
         } else if (e.key === "Delete" || e.key === "Backspace") {
           latest.current.onChange(latest.current.corners.filter((_, n) => n !== i));
           map.getCanvas().focus();
@@ -144,6 +162,10 @@ export default function OutlineMap({ corners, onChange, target }: { corners: Lng
     markers.forEach((m, i) => m.setLngLat(corners[i]));
     (map.getSource(SOURCE) as GeoJSONSource | undefined)?.setData(shape(corners));
   }, [corners]);
+
+  useEffect(() => {
+    markersRef.current.forEach((m, i) => m.getElement().setAttribute("aria-pressed", String(i === selected)));
+  }, [corners, selected]);
 
   const close = zoom >= MARKING_ZOOM;
   return (

@@ -45,6 +45,7 @@
 .outline-corner { width: 18px; height: 18px; border: 3px solid #000; border-radius: 50%; background: #fff; cursor: grab; touch-action: none; }
 /* A finger-sized target around a corner that still shows the pavement under it. */
 .outline-corner::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; }
+.outline-corner[aria-pressed="true"] { background: var(--stripe); box-shadow: 0 0 0 3px #fff; }
 .outline-corner:focus-visible { outline: 3px solid var(--water); outline-offset: 2px; }
 
 .field-gauge { margin-top: 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
@@ -68,5 +69,4 @@
   .outline-state p { flex: 1 1 280px; min-height: 0; font-size: 14px; }
   .outline-state > div { gap: 16px; }
   .outline-state .demo-button { display: inline-flex; min-height: 44px; padding: 0 16px; }
-  .outline-wide { display: none; }
 }
