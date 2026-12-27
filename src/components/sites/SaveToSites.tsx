@@ -9,6 +9,7 @@ import "@/styles/sites.css";
 /** Keeps this lot on the device, or, once it is kept, carries a changed scenario over as a proposal. */
 export function SaveToSites({ site, scenario, blocked }: { site: BriefSite; scenario: FieldScenario; blocked: string | null }) {
   const { records } = useSites();
+  const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
   const [name, setName] = useState(rememberedName);
   const [missing, setMissing] = useState(false);
@@ -30,22 +31,26 @@ export function SaveToSites({ site, scenario, blocked }: { site: BriefSite; scen
     );
   }
 
-  const save = () => {
+  const save = async () => {
+    if (busy) return;
     const by = name.trim();
     if (!by) {
       setMissing(true);
       return;
     }
     const saved = saveSite(site, scenario, by, new Date());
-    setProblem(saved.ok ? putSite(saved.record) : saved.problem);
-    rememberName(by);
+    setBusy(true);
+    const failed = saved.ok ? await putSite(saved.record) : saved.problem;
+    setProblem(failed);
+    if (!failed) rememberName(by);
+    setBusy(false);
   };
   return (
     <form
       className="save-site"
       onSubmit={(e) => {
         e.preventDefault();
-        if (asking || name.trim()) save();
+        if (asking || name.trim()) void save();
         else setAsking(true);
       }}
     >
@@ -60,7 +65,7 @@ export function SaveToSites({ site, scenario, blocked }: { site: BriefSite; scen
           missing={missing}
         />
       )}
-      <button type="submit" className="save-site-button" disabled={Boolean(blocked)}>
+      <button type="submit" className="save-site-button" disabled={busy || Boolean(blocked)}>
         Save to Sites
       </button>
       <p role={problem ? "alert" : undefined}>{problem ?? "Compare it with your other lots and record the visit. Kept on this device only."}</p>

@@ -7,8 +7,8 @@ import { PARKING_FIXTURE_URL, type Fixture, type ParkingData } from "@/lib/agri/
 import { formatUsd } from "@/lib/agri/format";
 import { flushingSite, formatArea, formatStormDepth, formatVolume, OWN_STORM_IN, PARKING_FIELD_OPTIONS, percent, readTyped, REFERENCE_SCENARIO, type FieldOptionId } from "@/lib/agri/parkingFieldBrief";
 import { MM_PER_INCH } from "@/lib/agri/runoff";
-import { figures, flags, mergeSites, nextSteps, readRecord, readSitesFile, saveSite, sitesFile, siteStatus, type Conditions, type Flag, type SiteFigures, type SiteRecord, type SiteState, type SiteStatus } from "@/lib/agri/siteRecord";
-import { putSite, writeSites } from "@/lib/agri/sitesStore";
+import { figures, flags, nextSteps, readRecord, saveSite, sitesFile, siteStatus, type Conditions, type Flag, type SiteFigures, type SiteRecord, type SiteState, type SiteStatus } from "@/lib/agri/siteRecord";
+import { importSites, putSite } from "@/lib/agri/sitesStore";
 import { downloadTextFile, exportFilename } from "@/lib/geo";
 import { kept, perCubicFoot, Status } from "./shared";
 
@@ -52,7 +52,7 @@ function Empty({ onError }: { onError: (problem: string) => void }) {
     try {
       const fixture = (await (await fetch(PARKING_FIXTURE_URL)).json()) as Fixture<ParkingData>;
       const saved = saveSite(flushingSite(fixture), REFERENCE_SCENARIO, "Example", new Date());
-      const problem = saved.ok ? putSite(saved.record) : saved.problem;
+      const problem = saved.ok ? await putSite(saved.record) : saved.problem;
       if (problem) onError(problem);
     } catch {
       onError("The Queens example did not load. Check your connection and try again.");
@@ -117,11 +117,14 @@ function Today({ rows }: { rows: Row[] }) {
 function Files({ records, onNote }: { records: SiteRecord[]; onNote: (note: string) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const add = async (file: File) => {
-    const read = readSitesFile(await file.text());
-    if (!read.ok) return onNote(read.problem);
-    const merge = mergeSites(records, read.records);
-    const problem = writeSites(merge.records);
-    if (problem) return onNote(problem);
+    let result: Awaited<ReturnType<typeof importSites>>;
+    try {
+      result = await importSites(await file.text());
+    } catch {
+      return onNote("That file could not be read. No lots were changed.");
+    }
+    if (!result.ok) return onNote(result.problem);
+    const { merge } = result;
     const said = [
       merge.added.length && `Added ${merge.added.join(", ")}.`,
       merge.updated.length && `Brought ${merge.updated.join(", ")} up to date.`,
@@ -193,7 +196,7 @@ export function SitesOverview({ records }: { records: SiteRecord[] }) {
       <header className="sites-head">
         <div>
           <h1>Sites</h1>
-          <p>Every lot you’re weighing, under one storm. Saved on this device only: nothing is uploaded, and clearing the browser clears them, so download a copy.</p>
+          <p>Every lot you’re weighing, under one storm. Saved on this device only: nothing is uploaded, and clearing the browser clears them, so download a copy. Reload older open Sites tabs before saving changes.</p>
         </div>
         <Files records={records} onNote={setNote} />
       </header>

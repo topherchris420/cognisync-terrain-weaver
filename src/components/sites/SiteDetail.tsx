@@ -11,7 +11,7 @@ import { downloadSites } from "./SitesOverview";
 import { NameField, scenarioRows, sentence, Status, when } from "./shared";
 
 /** Records an event, and says why if it could not. */
-type Log = (event: DistributiveOmit<SiteEvent, "by">) => string | null;
+type Log = (event: DistributiveOmit<SiteEvent, "by">) => Promise<string | null>;
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
 const FINDINGS: Array<{ id: Exclude<Finding, "open">; label: string }> = [
@@ -30,6 +30,7 @@ function CheckItem({ check, state, conditions, log }: { check: Check; state: Sit
   const [count, setCount] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [redo, setRedo] = useState(false);
+  const [busy, setBusy] = useState(false);
   const item = useRef<HTMLLIElement>(null);
   const done = now.finding !== "open" && !redo && finding === null;
   const id = `check-${check.id}`;
@@ -41,10 +42,12 @@ function CheckItem({ check, state, conditions, log }: { check: Check; state: Sit
     setProblem(null);
     setRedo(false);
   };
-  const record = () => {
-    if (!finding) return;
+  const record = async () => {
+    if (!finding || busy) return;
+    setBusy(true);
     const typed = count.trim();
-    const failed = log({ kind: "checked", check: check.id, finding, note: note.trim(), ...(typed && { count: /^\d{1,4}$/.test(typed) ? Number(typed) : Number.NaN }) });
+    const failed = await log({ kind: "checked", check: check.id, finding, note: note.trim(), ...(typed && { count: /^\d{1,4}$/.test(typed) ? Number(typed) : Number.NaN }) });
+    setBusy(false);
     if (failed) return setProblem(failed);
     close();
     // The form that had focus is gone, so hand focus to what it recorded.
@@ -77,7 +80,7 @@ function CheckItem({ check, state, conditions, log }: { check: Check; state: Sit
           <div className="check-choice" role="radiogroup" aria-label={`${check.label}: what did you find?`}>
             {FINDINGS.map((f) => (
               <label key={f.id}>
-                <input type="radio" name={id} checked={finding === f.id} onChange={() => setFinding(f.id)} />
+                <input type="radio" name={id} checked={finding === f.id} disabled={busy} onChange={() => setFinding(f.id)} />
                 <span>{f.label}</span>
               </label>
             ))}
@@ -87,7 +90,7 @@ function CheckItem({ check, state, conditions, log }: { check: Check; state: Sit
               className="check-form"
               onSubmit={(e) => {
                 e.preventDefault();
-                record();
+                void record();
               }}
             >
               {now.finding !== "open" && (
@@ -99,12 +102,12 @@ function CheckItem({ check, state, conditions, log }: { check: Check; state: Sit
               {check.id === "stalls" && finding !== "na" && (
                 <div>
                   <label htmlFor={`${id}-count`}>Spaces counted</label>
-                  <input id={`${id}-count`} value={count} inputMode="numeric" autoComplete="off" onChange={(e) => setCount(e.target.value)} />
+                  <input id={`${id}-count`} value={count} disabled={busy} inputMode="numeric" autoComplete="off" onChange={(e) => setCount(e.target.value)} />
                 </div>
               )}
               <div>
                 <label htmlFor={`${id}-note`}>{finding === "issue" ? "What’s the problem?" : "Note, if you have one"}</label>
-                <textarea id={`${id}-note`} value={note} maxLength={NOTE_MAX} rows={2} onChange={(e) => setNote(e.target.value)} />
+                <textarea id={`${id}-note`} value={note} disabled={busy} maxLength={NOTE_MAX} rows={2} onChange={(e) => setNote(e.target.value)} />
               </div>
               {problem && (
                 <p role="alert" className="check-problem">
@@ -112,10 +115,10 @@ function CheckItem({ check, state, conditions, log }: { check: Check; state: Sit
                 </p>
               )}
               <div className="check-actions">
-                <button type="submit" className="demo-button">
+                <button type="submit" className="demo-button" disabled={busy}>
                   Record
                 </button>
-                <button type="button" className="sites-quiet" onClick={close}>
+                <button type="button" className="sites-quiet" disabled={busy} onClick={close}>
                   Cancel
                 </button>
               </div>
@@ -181,6 +184,15 @@ function Difference({ site, from, to }: { site: BriefSite; from: FieldScenario; 
 
 function OpenChange({ site, change, name, log }: { site: BriefSite; change: Change; name: string; log: Log }) {
   const [alone, setAlone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const actOnChange: Log = async (event) => {
+    if (busy) return null;
+    setBusy(true);
+    const failed = await log(event);
+    setBusy(false);
+    setProblem(failed);
+    return failed;
+  };
   const [problem, setProblem] = useState<string | null>(null);
   const roles: Array<{ id: Role; label: string }> = [
     { id: "preparer", label: "Preparer" },
@@ -208,7 +220,7 @@ function OpenChange({ site, change, name, log }: { site: BriefSite; change: Chan
                     <strong>{signed.by}</strong> <small>{when(signed.at)}</small>
                   </>
                 ) : (
-                  <button type="button" className="demo-button" onClick={() => setProblem(log({ kind: "signed", change: change.id, role: id, ...(alone && { alone }) }))}>
+                  <button type="button" className="demo-button" disabled={busy} onClick={() => void actOnChange({ kind: "signed", change: change.id, role: id, ...(alone && { alone }) })}>
                     Sign as {label.toLowerCase()}
                   </button>
                 )}
@@ -219,7 +231,7 @@ function OpenChange({ site, change, name, log }: { site: BriefSite; change: Chan
       </dl>
       {signedByMe && (
         <label className="site-alone">
-          <input type="checkbox" checked={alone} onChange={(e) => setAlone(e.target.checked)} />I work alone, so I’m signing as both. The log will say so.
+          <input type="checkbox" checked={alone} disabled={busy} onChange={(e) => setAlone(e.target.checked)} />I work alone, so I’m signing as both. The log will say so.
         </label>
       )}
       {problem && (
@@ -227,7 +239,7 @@ function OpenChange({ site, change, name, log }: { site: BriefSite; change: Chan
           {problem}
         </p>
       )}
-      <button type="button" className="sites-quiet" onClick={() => setProblem(log({ kind: "withdrawn", change: change.id }))}>
+      <button type="button" className="sites-quiet" disabled={busy} onClick={() => void actOnChange({ kind: "withdrawn", change: change.id })}>
         Withdraw the change
       </button>
     </div>
@@ -236,9 +248,13 @@ function OpenChange({ site, change, name, log }: { site: BriefSite; change: Chan
 
 function Propose({ site, agreed, wanted, log, onDone }: { site: BriefSite; agreed: FieldScenario; wanted: FieldScenario; log: Log; onDone: () => void }) {
   const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const propose = () => {
-    const failed = log({ kind: "proposed", change: crypto.randomUUID?.() ?? String(Date.now()), scenario: wanted, reason: reason.trim() });
+  const propose = async () => {
+    if (busy) return;
+    setBusy(true);
+    const failed = await log({ kind: "proposed", change: crypto.randomUUID?.() ?? String(Date.now()), scenario: wanted, reason: reason.trim() });
+    setBusy(false);
     if (failed) setProblem(failed);
     else onDone();
   };
@@ -247,23 +263,23 @@ function Propose({ site, agreed, wanted, log, onDone }: { site: BriefSite; agree
       className="site-change"
       onSubmit={(e) => {
         e.preventDefault();
-        propose();
+        void propose();
       }}
     >
       <h3>Propose this change</h3>
       <Difference site={site} from={agreed} to={wanted} />
       <label htmlFor="change-reason">Why change it?</label>
-      <textarea id="change-reason" value={reason} maxLength={NOTE_MAX} rows={2} onChange={(e) => setReason(e.target.value)} />
+      <textarea id="change-reason" value={reason} disabled={busy} maxLength={NOTE_MAX} rows={2} onChange={(e) => setReason(e.target.value)} />
       {problem && (
         <p role="alert" className="check-problem">
           {problem}
         </p>
       )}
       <div className="check-actions">
-        <button type="submit" className="demo-button">
+        <button type="submit" className="demo-button" disabled={busy}>
           Propose the change
         </button>
-        <button type="button" className="sites-quiet" onClick={onDone}>
+        <button type="button" className="sites-quiet" disabled={busy} onClick={onDone}>
           Don’t propose it
         </button>
       </div>
@@ -287,11 +303,12 @@ export function SiteDetail({ record, state }: { record: SiteRecord; state: SiteS
   const [name, setName] = useState(rememberedName);
   const [nameMissing, setNameMissing] = useState(false);
   const [conditions, setConditions] = useState<Conditions | null>(null);
-  const [removing, setRemoving] = useState(false);
+  const [removing, setRemoving] = useState<SiteRecord | null>(null);
+  const [removeBusy, setRemoveBusy] = useState(false);
   const scenarioTitle = useRef<HTMLHeadingElement>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
-  const log: Log = (event) => {
+  const log: Log = async (event) => {
     if (!name.trim()) {
       setNameMissing(true);
       document.getElementById("site-name")?.focus();
@@ -299,7 +316,7 @@ export function SiteDetail({ record, state }: { record: SiteRecord; state: SiteS
     }
     const added = append(record, { ...event, by: name.trim() } as SiteEvent, new Date());
     if (!added.ok) return added.problem;
-    const failed = putSite(added.record);
+    const failed = await putSite(added.record);
     if (!failed && event.kind !== "checked") scenarioTitle.current?.focus();
     return failed;
   };
@@ -423,20 +440,23 @@ export function SiteDetail({ record, state }: { record: SiteRecord; state: SiteS
               <button
                 type="button"
                 className="sites-quiet"
-                onClick={() => {
-                  const failed = removeSite(record.id);
-                  if (failed) setProblem(failed);
+                disabled={removeBusy}
+                onClick={async () => {
+                  setRemoveBusy(true);
+                  const failed = await removeSite(removing);
+                  setRemoveBusy(false);
+                  if (failed) { setProblem(failed); setRemoving(null); }
                   else navigate("/sites");
                 }}
               >
                 Remove it
               </button>
-              <button type="button" className="sites-quiet" onClick={() => setRemoving(false)}>
+              <button type="button" className="sites-quiet" disabled={removeBusy} onClick={() => setRemoving(null)}>
                 Keep it
               </button>
             </span>
           ) : (
-            <button type="button" className="sites-quiet" onClick={() => setRemoving(true)}>
+            <button type="button" className="sites-quiet" onClick={() => setRemoving(record)}>
               Remove this lot
             </button>
           )}

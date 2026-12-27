@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AppNav } from "@/components/AppNav";
 import { SiteDetail } from "@/components/sites/SiteDetail";
@@ -27,6 +27,7 @@ const SitesPage = () => {
   const record = records.find((r) => r.id === id);
   const read = useMemo(() => (record ? readRecord(record) : null), [record]);
   const stored = problem ? storedText() : "";
+  const [deleteProblem, setDeleteProblem] = useState<string | null>(null);
   return (
     <div className="atlas-app demo-page">
       <AppNav />
@@ -38,9 +39,10 @@ const SitesPage = () => {
               <button type="button" className="demo-button" onClick={() => downloadTextFile(exportFilename("mannahatta-sites-unread", "json"), stored, "application/json")}>
                 Download what is stored
               </button>
-              <button type="button" className="sites-quiet" onClick={forgetSites}>
+              <button type="button" className="sites-quiet" onClick={async () => setDeleteProblem(await forgetSites(stored))}>
                 Delete it and start again
               </button>
+              {deleteProblem && <p role="alert">{deleteProblem}</p>}
             </div>
           )}
         </Message>
