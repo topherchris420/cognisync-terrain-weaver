@@ -1,8 +1,12 @@
-# Two retrofits. One storm. One page.
+# Mannahatta
 
-Outline any parking lot in the United States. Mannahatta compares a rain garden with permeable paving under the same rain, then prints a one-page brief for the first site visit.
+## See what a parking lot could become.
 
-### [Screen a parking lot](https://phaseroot.vercel.app/)
+Start with a real place. Trace its outline, then imagine what changes when asphalt makes room for a rain garden or permeable paving.
+
+**Two retrofits. One storm. One page.** Compare estimated runoff, cost ranges and parking tradeoffs under the same rain. Take a one-page field brief, with its sources and uncertainties, into your first site visit.
+
+**[Open Mannahatta](https://phaseroot.vercel.app/)** · [Explore Washington, DC](https://phaseroot.vercel.app/city) · [View a sample field brief](docs/product/flushing-field-brief.pdf)
 
 [![The Mannahatta home page: a Queens parking lot from above, outlined in yellow, with a rain garden taking 6% of the lot along its low side. After one inch of rain the model keeps 1,240 of 1,880 cubic feet of runoff on the lot, for about $31,000.](docs/images/home.jpg)](https://phaseroot.vercel.app/)
 
