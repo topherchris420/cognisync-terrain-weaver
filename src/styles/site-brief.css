@@ -14,17 +14,18 @@
 .outline-panel h1 { font: 400 32px/1.12 Overpass, system-ui, sans-serif; letter-spacing: -0.02em; }
 .outline-panel > p { margin-top: 10px; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
 .outline-panel .place-form { margin-top: 20px; }
-.outline-form { margin-top: 12px; }
 .outline-form label { display: block; margin: 16px 0 6px; font-size: 14px; font-weight: 600; }
 .outline-form .demo-button { width: 100%; margin-top: 20px; }
 .outline-form input[aria-invalid="true"] { border-color: var(--ochre); }
 .outline-hint { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
-.outline-state { padding: 14px 0; border-block: 1px solid var(--rule); }
+.outline-state { margin-top: 12px; padding: 14px 0; border-block: 1px solid var(--rule); }
 .outline-state p { min-height: 3em; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .outline-state strong { color: var(--ink); font-size: 17px; }
-.outline-state div { display: flex; gap: 20px; }
-.outline-state button { min-height: 44px; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
-.outline-state button:disabled { color: var(--ink-3); text-decoration: none; }
+/* The form has its own; this one is for the phone. */
+.outline-state .demo-button { display: none; }
+.outline-state > div { display: flex; gap: 20px; }
+.outline-state > div button { min-height: 44px; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.outline-state > div button:disabled { color: var(--ink-3); text-decoration: none; }
 .outline-panel .outline-privacy { font-size: 13px; }
 .outline-privacy a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .outline-privacy a:hover { text-decoration-color: var(--stripe); }
@@ -36,8 +37,9 @@
 .outline-map .maplibregl-ctrl-top-right { top: 6px; right: 6px; }
 .outline-map .maplibregl-ctrl-group { border: 0 !important; background: #fff !important; }
 .outline-map .maplibregl-ctrl-group button { width: 44px; height: 44px; background: none; }
+.outline-map .maplibregl-ctrl-group .maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon, .outline-map .maplibregl-ctrl-group .maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon { filter: none; }
 .outline-crosshair { position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; transform: translate(-50%, -50%); color: #fff; filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000); pointer-events: none; }
-.outline-map-note { position: absolute; top: 16px; left: 16px; max-width: min(24rem, calc(100% - 80px)); padding: 10px 14px; border-radius: 2px; background: var(--ground); font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+.outline-map-note { position: absolute; top: 16px; left: 16px; max-width: min(24rem, calc(100% - 80px)); padding: 10px 14px; border-radius: 2px; background: var(--ground); font-size: 14.5px; line-height: 1.5; color: var(--ink); pointer-events: none; }
 .outline-add { position: absolute; bottom: 40px; left: 50%; min-height: 48px; padding: 0 20px; transform: translateX(-50%); border-radius: 2px; background: #fff; color: #000; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .outline-add:disabled { display: none; }
 .outline-corner { width: 18px; height: 18px; border: 3px solid #000; border-radius: 50%; background: #fff; cursor: grab; touch-action: none; }
@@ -59,5 +61,12 @@
   /* Clear of the two-line imagery credit. */
   .outline-add { bottom: 64px; }
   .outline-form { order: 4; }
+  .outline-form .demo-button { display: none; }
   .outline-panel .outline-privacy { order: 5; margin-bottom: 40px; }
+  /* What the corners add up to, and the way on, stay in view while the map is being marked. */
+  .outline-panel .outline-state { order: 6; position: sticky; bottom: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; margin: 0; padding: 10px 18px max(10px, env(safe-area-inset-bottom)); border-bottom: 0; background: var(--ground); }
+  .outline-state p { flex: 1 1 280px; min-height: 0; font-size: 14px; }
+  .outline-state > div { gap: 16px; }
+  .outline-state .demo-button { display: inline-flex; min-height: 44px; padding: 0 16px; }
+  .outline-wide { display: none; }
 }
