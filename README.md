@@ -1,45 +1,62 @@
 # Mannahatta
 
-## See what a parking lot could become.
+## Every place has another possibility.
 
-Start with a real place. Trace its outline, then imagine what changes when asphalt makes room for a rain garden or permeable paving.
+A parking lot today. A rain garden tomorrow.
 
-**Two retrofits. One storm. One page.** Compare estimated runoff, cost ranges and parking tradeoffs under the same rain. Take a one-page field brief, with its sources and uncertainties, into your first site visit.
+Mannahatta is a map-based design instrument for exploring how the ground beneath our cities could change. Begin with a real place. Draw its outline, keep the rainfall the same, and compare two ways to make room for water.
 
-**[Open Mannahatta](https://phaseroot.vercel.app/)** · [Explore Washington, DC](https://phaseroot.vercel.app/city) · [View a sample field brief](docs/product/flushing-field-brief.pdf)
+**[Explore Mannahatta](https://phaseroot.vercel.app/)** · [See a sample field brief](docs/product/flushing-field-brief.pdf)
 
-[![The Mannahatta home page: a Queens parking lot from above, outlined in yellow, with a rain garden taking 6% of the lot along its low side. After one inch of rain the model keeps 1,240 of 1,880 cubic feet of runoff on the lot, for about $31,000.](docs/images/home.jpg)](https://phaseroot.vercel.app/)
+[![The Mannahatta home page showing an outlined Queens parking lot with a proposed rain garden along its low side.](docs/images/home.jpg)](https://phaseroot.vercel.app/)
 
-*Model estimates on a mapped outline. Not surveyed geometry, a flood simulation or a construction drawing.*
+*Flushing, Queens. A mapped parking lot and an illustrative rain garden covering 6% of its area. For one inch of rain, the model estimates 1,240 of 1,880 cubic feet of runoff kept out, at an estimated construction cost of about $31,000. Not a survey, flood simulation, or construction drawing.*
 
-## With thanks to OpenCities
+## From a city to a single corner.
 
-A special thank you to [William Zhu](https://github.com/william-wei-zhu) and the contributors to [OpenCities](https://github.com/william-wei-zhu/opencities) for building and sharing an open-source 3D world of real places. OpenCities makes it possible for Mannahatta to put proposed changes to a parking lot in the context of a living neighborhood. The city viewer is their work; the screening calculations and field briefs are Mannahatta’s.
+Explore neighborhoods in New York City and Washington, DC with the optional OpenCities 3D viewer. Then return to the mapped ground to examine a specific parking lot.
 
-Thank you, William. This is what open-source collaboration makes possible.
+### New York City
+
+[Explore Manhattan](https://phaseroot.vercel.app/open-cities/index.html) at 88 Madison Street. Return to the lot, then choose **Draw a Manhattan brief** to trace its outline from imagery. No corners are supplied. Confirm the current pavement yourself. The Queens field study uses its own aerial and evidence outside the 3D model’s coverage. [New York sources and viewer checks](src/lib/city/README.md#new-york).
+
+### Washington, DC
+
+[Walk South Capitol Street](https://phaseroot.vercel.app/city). Choose one of three mapped lots, compare two retrofits, sketch illustrative trees, print the result, or download a local study for the experimental [R.A.I.N. Urban Studio](https://github.com/topherchris420/lop-nur-twin). Trees are visual only and do not change the estimates. [Sources, licenses and limits](src/lib/city/README.md).
+
+[Study Half Street SW](https://phaseroot.vercel.app/city/half-street). Compare a proposed layout with the FEMA overlay, test partially full storage, and print a worksheet for the survey team. Download visit notes before leaving. [Methods and field checks](src/lib/city/README.md#half-street-sw-field-study).
+
+### With thanks to OpenCities
+
+A special thank you to [William Zhu](https://github.com/william-wei-zhu) and the contributors to [OpenCities](https://github.com/william-wei-zhu/opencities) for making an open-source 3D world of real places. The city viewer is their work. The screening calculations and field briefs are Mannahatta’s.
 
 [Explore OpenCities](https://opencities.dev/) · [Source repository](https://github.com/william-wei-zhu/opencities) · [Data licenses and attribution](https://github.com/william-wei-zhu/opencities/blob/main/DATA-LICENSE.md)
 
-OpenCities code is MIT-licensed, its city database is generally ODbL-licensed, and individual sources retain their own terms. Mannahatta retains the [OpenStreetMap contributor credits and place-specific source notices](src/lib/city/README.md).
+OpenCities code is MIT-licensed; its city database is generally ODbL-licensed, and individual sources retain their own terms. Mannahatta retains the [OpenStreetMap contributor credits and place-specific source notices](src/lib/city/README.md).
 
-## Walk a block in Washington, DC
+## Draw. Compare. Take it outside.
 
-[Half Street SW field study](https://phaseroot.vercel.app/city/half-street) · Switch between the FEMA overlay and a proposed layout. Test a storm with partially full storage, then print a worksheet for the survey team. Download visit notes before leaving the page. [Methods and field checks](src/lib/city/README.md#half-street-sw-field-study).
+### Make it your place.
 
-[Try Mannahatta × OpenCities](https://phaseroot.vercel.app/city). Pick one of three surface lots near South Capitol Street. Walk the block in [William’s OpenCities](https://github.com/william-wei-zhu/opencities), then compare two retrofits on the mapped outline. Sketch trees, print the field brief or export the estimates as a local study for the experimental R.A.I.N. Urban Studio. The tree row is a visual idea only. [Sources, data licenses and limits](src/lib/city/README.md).
+Find a U.S. address and mark its corners on satellite imagery. Add a corner along a side, adjust a point or undo your latest change without redrawing the lot.
 
-## Explore a New York neighborhood
+![Kingston, New York: an outline of a parking lot with its mapped area and optional parking count.](docs/images/outline-lot.jpg)
 
-[City to Site](https://phaseroot.vercel.app/open-cities/index.html) opens at 88 Madison Street in Manhattan when you start the optional viewer. **Return to Madison Street** moves closer to the lot. **Draw a Manhattan brief** centers the aerial there with zero corners. Check the current pavement and mark it yourself before comparing options. The Queens study uses its own aerial and field brief outside the 3D model’s reach. [New York sources and viewer checks](src/lib/city/README.md#new-york).
+*Imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community. Outline drawn on imagery, not surveyed geometry.*
 
-## From address to site visit
+### Two possibilities. One storm.
 
-1. **Find the lot** and mark its corners on satellite imagery.
-2. **Compare** it today with two options: runoff, cost range, parking given up. Rain days come from the nearest complete NOAA gauge, or type your own design storm and unit costs.
-3. **Take it to the site.** One page with the mapped soil and slope, what is unknown and what to check on foot. Beside it, an aerial at an engineer's scale to mark up, and the whole calculation as a spreadsheet.
-4. **Keep the record.** Save the lot to Sites, note what you found, and have a second person sign any change.
+Compare a rain garden and permeable paving against the lot today. The rainfall stays fixed as you change the treatment shares. See the estimated runoff, construction cost ranges and parking tradeoffs side by side. Use rain days from the nearest qualifying NOAA gauge when available, or enter your own design storm and unit costs.
 
-Free, with no account. Saved lots stay in your browser. Samples: a [Queens brief](docs/product/flushing-field-brief.pdf), where two published parking counts disagree, and [its calculation](docs/product/flushing-calculation.xlsx); a [Kingston, NY brief](docs/product/kingston-field-brief.pdf), outlined by hand, and [its mark-up sheet](docs/product/kingston-mark-up-sheet.pdf).
+### One page for the first visit.
+
+Print a field brief with mapped soil and slope, the assumptions behind your results, gaps in the evidence, and what to check on foot. Take a scaled aerial to mark up and a spreadsheet with the calculation. Save the lot to Sites, record what you find, and have a second person sign any change.
+
+![A saved Queens site record showing field checks and the agreed scenario with separate estimates for rain garden and permeable paving.](docs/images/site-record.jpg)
+
+Free, with no account required for the field brief. Saved lots stay in your browser. Map and source lookups contact external providers; sharing a scenario link reveals its included inputs. [Privacy and methods](docs/product/demonstrations.md#your-own-lot).
+
+**Explore the evidence:** [Queens field brief](docs/product/flushing-field-brief.pdf) (two published parking counts disagree) · [Queens calculation](docs/product/flushing-calculation.xlsx) · [Kingston field brief](docs/product/kingston-field-brief.pdf) · [Kingston mark-up sheet](docs/product/kingston-mark-up-sheet.pdf).
 
 ## What it can't tell you
 
