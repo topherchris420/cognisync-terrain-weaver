@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { AppNav } from "@/components/AppNav";
 import { LotStory } from "@/components/home/LotStory";
@@ -59,16 +60,24 @@ const Home = () => {
       <main id="main">
         <LotStory>
           <div className="home-pitch">
-            <h1>{SITE.tagline}</h1>
-            <p>Outline the pavement, compare a rain garden with permeable paving under the same storm, and take one page to the site.</p>
+            <h1>How much rain could <em>your lot hold?</em></h1>
+            <p>Compare runoff and cost for a rain garden or permeable paving. Bring a one-page brief to the site.</p>
             <form className="place-form" role="search" onSubmit={find}>
               <label htmlFor="home-find">Address or place in the United States</label>
               <div>
                 <input id="home-find" value={place} onChange={(e) => setPlace(e.target.value)} autoComplete="street-address" enterKeyHint="search" />
                 <button type="submit">Find the lot</button>
+                <Link className="home-example" to="/demos/parking-lot/brief">
+                  Try a real example <ArrowRight aria-hidden="true" size={18} />
+                </Link>
               </div>
             </form>
-            <p className="home-aside">Free, with no account. <Link to="/city">Walk a DC block in 3D</Link></p>
+            <nav className="home-cities" aria-label="City studies">
+              <span>Explore in 3D</span>
+              <a href="/open-cities/index.html">New York City <ArrowUpRight aria-hidden="true" size={17} /></a>
+              <Link to="/city">Washington, DC <ArrowUpRight aria-hidden="true" size={17} /></Link>
+            </nav>
+            <p className="home-aside">Free, with no account.</p>
           </div>
         </LotStory>
 
