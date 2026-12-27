@@ -22,6 +22,7 @@ let asked: string[];
 let ground: { soil?: number; grade?: number };
 const rainAsked = () => asked.filter((u) => u.startsWith("data.rcc-acis"));
 beforeEach(() => {
+  sessionStorage.clear();
   asked = [];
   ground = {};
   gauge = { ids: ["USC00305426"], values: (i) => (i === 0 ? "4.00" : i % 3 ? "0.00" : "0.40") };
@@ -61,6 +62,15 @@ const open = (query = "") => {
   return { router, ...render(<RouterProvider router={router} future={{ v7_startTransition: true }} />) };
 };
 const link = (extra: Record<string, string> = {}) => `?${new URLSearchParams({ outline: encodeOutline(LOT), name: "Main Street lot", ...extra })}`;
+/** One in the phone's bar, one under the fields; the stylesheet shows one of them. */
+const compareButton = () => {
+  const both = screen.getAllByRole("button", { name: "Compare options" });
+  expect(new Set(both.map((b) => (b as HTMLButtonElement).disabled)).size).toBe(1);
+  return both[0];
+};
+const tap = async (times: number) => {
+  for (let i = 0; i < times; i++) fireEvent.click(await screen.findByRole("button", { name: "map tap" }));
+};
 const sheet = (name = "Main Street lot") => screen.findByRole("article", { name });
 
 describe("outlining a lot", () => {
@@ -72,7 +82,7 @@ describe("outlining a lot", () => {
       corners: [],
     }));
     expect(screen.getByLabelText("Name on the brief")).toHaveValue("88 Madison Street");
-    expect(screen.getByRole("button", { name: "Compare options" })).toBeDisabled();
+    expect(compareButton()).toBeDisabled();
     expect(screen.queryByRole("article")).toBeNull();
     expect(asked).toEqual([]);
   });
@@ -82,7 +92,7 @@ describe("outlining a lot", () => {
     const { router } = open("?find=12+Main+Street");
     expect(await screen.findByText(/Showing 12, Main Street/)).toBeInTheDocument();
     expect(screen.getByLabelText("Name on the brief")).toHaveValue("12 Main Street, Kingston");
-    const compare = screen.getByRole("button", { name: "Compare options" });
+    const compare = compareButton();
     expect(compare).toBeDisabled();
     for (let i = 0; i < 4; i++) fireEvent.click(await screen.findByRole("button", { name: "map tap" }));
     expect(screen.getByText(/ft²$/)).toHaveTextContent(/^25,[789]00 ft²$/);
@@ -119,7 +129,73 @@ describe("outlining a lot", () => {
     open(link({ edit: "1" }));
     fireEvent.change(await screen.findByLabelText(/Parking spaces/), { target: { value: "about 40" } });
     expect(screen.getByText(/Use a whole number/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Compare options" })).toBeDisabled();
+    expect(compareButton()).toBeDisabled();
+  });
+
+  it("says beside Compare why an unreadable parking count stops it", async () => {
+    open(link({ edit: "1" }));
+    fireEvent.change(await screen.findByLabelText(/Parking spaces/), { target: { value: "about 40" } });
+    expect(screen.getByText(/Check the number of parking spaces/)).toBeInTheDocument();
+  });
+
+  it("brings unfinished corners back after a reload, without asking for the address again", async () => {
+    const first = open("?find=12+Main+Street");
+    await screen.findByText(/Showing 12, Main Street/);
+    await tap(4);
+    first.unmount();
+    asked = [];
+    open("?find=12+Main+Street");
+    expect(await screen.findByText(/inside 4 corners/)).toBeInTheDocument();
+    expect(screen.getByText(/unfinished outline is back/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Name on the brief")).toHaveValue("12 Main Street, Kingston");
+    expect(asked).toEqual([]);
+  });
+
+  it("starts clean at a new address", async () => {
+    const first = open("?find=9+Broad+Street");
+    await tap(4);
+    first.unmount();
+    open("?find=12+Main+Street");
+    expect(await screen.findByText(/Showing 12, Main Street/)).toBeInTheDocument();
+    expect(screen.getByText(/0 so far/)).toBeInTheDocument();
+  });
+
+  it("keeps no draft once the brief is made", async () => {
+    const first = open("?find=12+Main+Street");
+    await screen.findByText(/Showing 12, Main Street/);
+    await tap(4);
+    fireEvent.click(compareButton());
+    await sheet("12 Main Street, Kingston");
+    first.unmount();
+    open();
+    expect(await screen.findByText(/0 so far/)).toBeInTheDocument();
+  });
+
+  it("can take back Start over", async () => {
+    open();
+    await tap(4);
+    fireEvent.click(screen.getByRole("button", { name: "Start over" }));
+    expect(screen.getByText(/0 so far/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Undo start over" }));
+    expect(screen.getByText(/inside 4 corners/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Start over" }));
+    await tap(1);
+    expect(screen.queryByRole("button", { name: "Undo start over" })).not.toBeInTheDocument();
+  });
+
+  it("names the lot after the latest address, unless the preparer named it", async () => {
+    open("?site=madison");
+    const find = async () => {
+      fireEvent.change(screen.getByLabelText(/Address or place/), { target: { value: "12 Main Street" } });
+      fireEvent.click(screen.getByRole("button", { name: "Find" }));
+      await screen.findByText(/Showing 12, Main Street/);
+    };
+    await find();
+    const name = screen.getByLabelText("Name on the brief");
+    expect(name).toHaveValue("12 Main Street, Kingston");
+    fireEvent.change(name, { target: { value: "North lot" } });
+    await find();
+    await waitFor(() => expect(name).toHaveValue("North lot"));
   });
 
   it("says so when a link’s outline is damaged, and shows no numbers", async () => {
@@ -201,7 +277,8 @@ describe("a brief for your own lot", () => {
     open(link(typed));
     expect(await sheet()).toHaveTextContent("Basis: “County manual”, as entered by the preparer and not checked.");
     fireEvent.click(screen.getByRole("link", { name: "Edit the outline" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Compare options" }));
+    await screen.findByLabelText("Name on the brief");
+    fireEvent.click(compareButton());
     const brief = await sheet();
     expect(brief).toHaveTextContent("The preparer’s storm, 4.50 in (114.3 mm)");
     expect(brief).toHaveTextContent("$14.50/ft², the preparer’s");

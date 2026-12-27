@@ -409,6 +409,10 @@
 .maplibregl-ctrl-group button {
   background-color: transparent !important;
 }
+/* MapLibre draws dark icons for a white control. The locate button's active states have their own colors. */
+.maplibregl-ctrl-group button:not([class*="geolocate-"]) .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
 .maplibregl-ctrl-group button + button {
   border-top: 1px solid hsl(var(--border)) !important;
 }

@@ -153,7 +153,9 @@ export default function OutlineMap({ corners, onChange, target }: { corners: Lng
       {problem ? (
         <p className="outline-map-note" role="alert">{problem}</p>
       ) : (
-        !close && <p className="outline-map-note">Search for the lot, or zoom in until you can see parking stalls.</p>
+        (!close || !corners.length) && (
+          <p className="outline-map-note">{close ? "Tap or click each corner of the pavement, in order." : "Search for the lot, or zoom in until you can see parking stalls."}</p>
+        )
       )}
       <button type="button" className="outline-add" disabled={!close || corners.length >= MAX_CORNERS} onClick={addAtCrosshair}>
         Add corner at the crosshair

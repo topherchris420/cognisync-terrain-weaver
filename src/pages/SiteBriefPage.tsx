@@ -9,6 +9,7 @@ import { SITE } from "@/lib/site";
 import { findGauge, MAX_GAUGE_KM, readGauge, type GaugeRecord } from "@/lib/agri/gaugeRain";
 import { readGrade, readSoil, type Lookup } from "@/lib/agri/groundRecords";
 import { formatArea } from "@/lib/agri/parkingFieldBrief";
+import { clearDraft, readDraft, saveDraft } from "@/lib/agri/outlineDraft";
 import { cleanName, middleOf, NAME_LIMIT, outlineAreaM2, outlineProblem, ownBriefSite, ownSiteParams, readOwnSite, readSpaces, snapCorner, type GroundLookups, type LngLat, type OwnSite } from "@/lib/agri/siteBrief";
 import { lookupLocations, shortPlace, type GeocodeResult } from "@/lib/geocode";
 import "@/styles/atlas.css";
@@ -29,22 +30,30 @@ type Search = { status: "idle" | "searching" | "unavailable" } | { status: "foun
 // Public camera target only, never an outline, parking count or runoff observation.
 const MADISON: LngLat = [-73.9959592, 40.71195435];
 
-function OutlineStep({ initial, find, madison, onDone }: { initial: OwnSite | null; find: string; madison: boolean; onDone: (site: OwnSite) => void }) {
+function OutlineStep({ initial, from, find, madison, onDone }: { initial: OwnSite | null; from: string; find: string; madison: boolean; onDone: (site: OwnSite) => void }) {
   usePageTitle("Outline your lot");
-  const [corners, setCorners] = useState<LngLat[]>(initial?.corners ?? []);
-  const [name, setName] = useState(initial?.name ?? (madison ? "88 Madison Street" : ""));
-  const [spaces, setSpaces] = useState(initial?.spaces ? String(initial.spaces) : "");
+  const [draft] = useState(() => readDraft(from));
+  const [corners, setCorners] = useState<LngLat[]>(draft?.corners ?? initial?.corners ?? []);
+  /** What Start over removed, until another corner is placed. */
+  const [cleared, setCleared] = useState<LngLat[] | null>(null);
+  const [name, setName] = useState(draft?.name ?? initial?.name ?? (madison ? "88 Madison Street" : ""));
+  // A name filled in from an address follows the next address. A typed one stays.
+  const [named, setNamed] = useState(draft?.named ?? Boolean(initial?.name));
+  const [spaces, setSpaces] = useState(draft?.spaces ?? (initial?.spaces ? String(initial.spaces) : ""));
   const [query, setQuery] = useState(find);
   const [search, setSearch] = useState<Search>({ status: "idle" });
   const [target, setTarget] = useState<{ center: LngLat; zoom: number } | null>(() => {
-    const center = initial ? middleOf(initial.corners) : madison ? MADISON : null;
+    const drawn = draft ?? initial;
+    const center = drawn ? middleOf(drawn.corners) : madison ? MADISON : null;
     return center ? { center, zoom: LOT_ZOOM } : null;
   });
   const request = useRef<AbortController | null>(null);
 
+  const keepName = useRef(false);
+  keepName.current = named && name.trim() !== "";
   const go = useCallback((place: GeocodeResult) => {
     setTarget({ center: [place.lng, place.lat], zoom: LOT_ZOOM });
-    setName((n) => n || cleanName(shortPlace(place.label)));
+    if (!keepName.current) setName(cleanName(shortPlace(place.label)));
   }, []);
 
   // One request per submitted search: OpenStreetMap's service does not allow search-as-you-type.
@@ -66,7 +75,7 @@ function OutlineStep({ initial, find, madison, onDone }: { initial: OwnSite | nu
     [go]
   );
   useEffect(() => {
-    if (find && !initial) void run(find);
+    if (find && !initial && !draft) void run(find);
     return () => {
       request.current = null;
     };
@@ -74,12 +83,28 @@ function OutlineStep({ initial, find, madison, onDone }: { initial: OwnSite | nu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const place = useCallback((next: LngLat[]) => setCorners(next.map(snapCorner)), []);
+  const opened = useRef(false);
+  useEffect(() => {
+    // Nothing has changed yet when the page opens, and an older draft may still be wanted.
+    if (!opened.current) opened.current = true;
+    else if (corners.length) saveDraft({ from, corners, name, named, spaces });
+    else clearDraft();
+  }, [from, corners, name, named, spaces]);
+
+  const place = useCallback((next: LngLat[]) => {
+    setCorners(next.map(snapCorner));
+    setCleared(null);
+  }, []);
+  const startOver = () => {
+    setCleared(cleared ? null : corners);
+    setCorners(cleared ?? []);
+  };
   const problem = outlineProblem(corners);
   const spacesValid = spaces.trim() === "" || readSpaces(spaces) !== null;
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (problem || !spacesValid) return;
+    clearDraft();
     onDone({ corners, name: cleanName(name), spaces: readSpaces(spaces) });
   };
 
@@ -103,6 +128,7 @@ function OutlineStep({ initial, find, madison, onDone }: { initial: OwnSite | nu
             <button type="submit">Find</button>
           </div>
           <div role="status" className="place-status">
+            {search.status === "idle" && draft && corners.length > 0 && "Your unfinished outline is back. Start over to clear it."}
             {search.status === "searching" && "Searching…"}
             {search.status === "unavailable" && "Place search is not answering. You can still zoom to the lot by hand."}
             {search.status === "found" && search.results.length === 0 && "No match. Try the street and city, or zoom to the lot by hand."}
@@ -121,28 +147,33 @@ function OutlineStep({ initial, find, madison, onDone }: { initial: OwnSite | nu
           )}
         </form>
 
-        <form className="outline-form" onSubmit={submit}>
-          <div className="outline-state">
-            <p role="status">
-              {corners.length > 2 && !problem ? (
-                <>
-                  <strong>{formatArea(outlineAreaM2(corners))}</strong> inside {corners.length} corners. Drag a corner to adjust it.
-                </>
-              ) : (
-                problem
-              )}
-            </p>
-            <div>
-              <button type="button" disabled={!corners.length} onClick={() => setCorners((c) => c.slice(0, -1))}>
-                Undo corner
+        {/* Under the address on a desktop. On a phone it is pinned to the bottom of the screen, beside the map. */}
+        <div className="outline-state">
+          <p role="status">
+            {problem ?? (
+              <>
+                <strong>{formatArea(outlineAreaM2(corners))}</strong> inside {corners.length} corners. {spacesValid ? "Drag a corner to adjust it." : "Check the number of parking spaces."}
+              </>
+            )}
+          </p>
+          <div>
+            {!cleared && (
+              <button type="button" disabled={!corners.length} onClick={() => place(corners.slice(0, -1))}>
+                Undo<span className="outline-wide"> corner</span>
               </button>
-              <button type="button" disabled={!corners.length} onClick={() => setCorners([])}>
-                Start over
-              </button>
-            </div>
+            )}
+            <button type="button" disabled={!corners.length && !cleared} onClick={startOver}>
+              {cleared ? "Undo start over" : "Start over"}
+            </button>
           </div>
+          <button type="submit" form="outline-form" className="demo-button" disabled={Boolean(problem) || !spacesValid}>
+            Compare options
+          </button>
+        </div>
+
+        <form id="outline-form" className="outline-form" onSubmit={submit}>
           <label htmlFor="outline-name">Name on the brief</label>
-          <input id="outline-name" value={name} maxLength={NAME_LIMIT} onChange={(e) => setName(e.target.value)} />
+          <input id="outline-name" value={name} maxLength={NAME_LIMIT} onChange={(e) => { setName(e.target.value); setNamed(true); }} />
           <label htmlFor="outline-spaces">Parking spaces, if you have a count</label>
           <input id="outline-spaces" value={spaces} inputMode="numeric" onChange={(e) => setSpaces(e.target.value)} aria-invalid={!spacesValid} aria-describedby="outline-spaces-hint" />
           <p id="outline-spaces-hint" className="outline-hint">
@@ -153,7 +184,7 @@ function OutlineStep({ initial, find, madison, onDone }: { initial: OwnSite | nu
           </button>
         </form>
         <p className="outline-privacy">
-          No account. The outline lives in the link, and a lot is kept on this device only if you save it to Sites. Searches go to OpenStreetMap and imagery comes from Esri. To make the brief, the outline goes to USDA and its position to USGS for soil and slope, and an approximate location goes to the NOAA regional climate centers for rain.{" "}
+          No account. The outline lives in the link, and an unfinished one stays in this tab until you close it. A lot is kept on this device only if you save it to Sites. Searches go to OpenStreetMap and imagery comes from Esri. To make the brief, the outline goes to USDA and its position to USGS for soil and slope, and an approximate location goes to the NOAA regional climate centers for rain.{" "}
           <a href={SITE.feedbackUrl}>Send feedback</a> if you get stuck. It opens a public GitHub issue.
         </p>
       </div>
@@ -282,6 +313,9 @@ const SiteBriefPage = () => {
   );
   const editing = params.get("edit") === "1";
   const madison = params.get("site") === "madison" && !params.has("outline") && !params.has("find");
+  const find = (params.get("find") ?? "").trim();
+  // Which unfinished outline belongs here. A damaged link gets none, so nobody mistakes another lot for it.
+  const from = own ? `edit:${outline}` : outline ? "damaged" : madison ? "madison" : find ? `find:${find}` : "";
   const scenario = Object.fromEntries(["storm", "depth", "basis", "garden", "paving", "gardencost", "pavingcost"].flatMap((k) => (params.has(k) ? [[k, params.get(k)!]] : [])));
   const finish = (site: OwnSite) => {
     const next = { ...ownSiteParams(site), ...scenario };
@@ -304,7 +338,7 @@ const SiteBriefPage = () => {
               That link’s outline could not be read, so no brief was made. Mark the lot again.
             </p>
           )}
-          <OutlineStep key={own ? "edit" : madison ? "madison" : "new"} initial={own} madison={madison} find={params.get("find") ?? ""} onDone={finish} />
+          <OutlineStep key={own ? "edit" : madison ? "madison" : "new"} initial={own} from={from} madison={madison} find={find} onDone={finish} />
         </>
       )}
     </div>
