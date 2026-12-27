@@ -17,6 +17,9 @@ export function SiteFooter() {
             <Link to="/sites">Sites</Link>
           </li>
           <li>
+            <Link to="/drainage">Drainage study</Link>
+          </li>
+          <li>
             <Link to="/demos/parking-lot/brief">Queens example</Link>
           </li>
         </ul>
@@ -49,7 +52,7 @@ export function SiteFooter() {
         </ul>
       </nav>
       <p className="site-foot-limits">
-        Pre-feasibility screening. Not a drainage design, flood prediction, code-compliance determination or infiltration guarantee. {SITE.name} is open source, by {SITE.creator}.
+        Preliminary estimates only. Construction needs engineering review. Use official flood warnings and obtain approvals and guarantees from the relevant authority and provider. {SITE.name} is open source, by {SITE.creator}.
       </p>
     </footer>
   );

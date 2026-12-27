@@ -8,6 +8,8 @@ Mannahatta is a map-based design instrument for exploring how the ground beneath
 
 **[Explore Mannahatta](https://phaseroot.vercel.app/)** · [See a sample field brief](docs/product/flushing-field-brief.pdf)
 
+**[Study drainage](https://phaseroot.vercel.app/drainage)** · [Try a worked example](docs/product/half-street-drainage.pdf) · [Read the field guide](docs/product/drainage.md)
+
 [![The Mannahatta home page showing an outlined Queens parking lot with a proposed rain garden along its low side.](docs/images/home.jpg)](https://phaseroot.vercel.app/)
 
 *Flushing, Queens. A mapped parking lot and an illustrative rain garden covering 6% of its area. For one inch of rain, the model estimates 1,240 of 1,880 cubic feet of runoff kept out, at an estimated construction cost of about $31,000. Not a survey, flood simulation, or construction drawing.*
@@ -58,9 +60,22 @@ Free, with no account required for the field brief. Saved lots stay in your brow
 
 **Explore the evidence:** [Queens field brief](docs/product/flushing-field-brief.pdf) (two published parking counts disagree) · [Queens calculation](docs/product/flushing-calculation.xlsx) · [Kingston field brief](docs/product/kingston-field-brief.pdf) · [Kingston mark-up sheet](docs/product/kingston-mark-up-sheet.pdf).
 
-## What it can't tell you
+## After the brief
 
-This is pre-feasibility screening. It is not a drainage design, a flood prediction, a code-compliance determination or an infiltration guarantee. An outline drawn on imagery is not a survey, mapped soil and slope change no number, costs are published U.S. ranges unless you enter yours, and no built retrofit has been monitored to check the numbers.
+Follow either layout from the brief into a **[drainage study](docs/product/drainage.md)**, or enter a measured catchment area without a map. Open `/drainage` for Half Street SW. Try the same storm with half the storage occupied and see how quickly the outlet becomes a constraint.
+
+| Question | What the study provides |
+|---|---|
+| Could water reach a doorway? | A conditional flood prediction at one low point, with depth, timing, spill and an asphalt comparison. Enter a storm or request 24 hours of NWS precipitation. |
+| What could reduce ponding? | Preliminary drainage design for separate treatment areas, effective storage depth, inlet, shared pipe, downstream capacity and extra detention. |
+| Which requirements are met? | A determination against selected DC or NYC stormwater criteria, or a documented local minimum. Compare project credits and record an agency decision separately. |
+| What would an infiltration guarantee cover? | A measurable acceptance target, a check of current as-built tests against signed provider terms and a record of conditions and remedies. |
+
+Save a local study file, download one-minute data or print the report. The original one-page brief remains a pre-feasibility screen. Mapped soil and slope change no number. Costs are published U.S. ranges unless you enter yours.
+
+## Limits
+
+The drainage study starts with assumed site conditions. No built retrofit here has been monitored to establish prediction accuracy. Use official warnings for flood safety. Obtain a survey and engineering review before construction, a determination from the permitting authority for regulatory approval and an executed agreement from the provider for any guarantee.
 
 The wider project also routes water over terrain. Tested on a held-out storm, that model **did not beat simple low elevation** at locating reported street flooding ([R5 report](experiments/routing/R5-311-association-holdout/REPORT.md)). The brief does not use it.
 
@@ -69,6 +84,7 @@ The wider project also routes water over terrain. Tested on a held-out storm, th
 | | |
 |---|---|
 | [How the brief is calculated](docs/product/demonstrations.md#field-brief) | Inputs, methods, sources and limits |
+| [Drainage field guide](docs/product/drainage.md) | Equations, regulatory editions, field evidence, privacy and examples |
 | [Technical overview](docs/technical-overview.md) | The map studio, water models, evidence files and architecture |
 | [Experiments](experiments/INDEX.md) | Every registered test, including the ones that failed |
 | [Validation protocol](docs/validation-protocol.md) | What was declared in advance |

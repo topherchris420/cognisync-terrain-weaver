@@ -35,6 +35,13 @@ describe("front page", () => {
     expect(screen.getByTestId("where")).toHaveTextContent("/brief?find=12+Main+St%2C+Kingston+NY");
   });
 
+  it("opens the drainage example without carrying the address being typed", async () => {
+    open();
+    fireEvent.change(await screen.findByLabelText(/Address or place/), { target: { value: "Private address" } });
+    fireEvent.click(screen.getByRole("link", { name: "Try a drainage study" }));
+    expect(screen.getByTestId("where").textContent).toBe("/drainage");
+  });
+
   it("opens the worked Queens brief beside search without submitting the typed address", async () => {
     open();
     const search = within(await screen.findByRole("search"));

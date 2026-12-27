@@ -17,6 +17,11 @@
 .field-controls h2 { font: 400 22px/1.2 Overpass, system-ui, sans-serif; }
 .field-controls > p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
 .field-controls .demo-slider { margin-top: 20px; }
+.field-drainage { margin-top: 18px; border-top: 1px solid var(--rule); padding-top: 18px; }
+.field-drainage h3 { font-size: 17px; font-weight: 600; }
+.field-drainage p { margin-top: 5px; color: var(--ink-2); font-size: 14px; }
+.field-drainage div { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.field-drainage a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--stripe); text-decoration: underline; text-underline-offset: 4px; }
 .field-controls .demo-slider output { font-size: 15px; font-weight: 600; }
 .field-controls .demo-hint { color: var(--ink-2) !important; font-size: 13px !important; }
 .field-controls .demo-choice { margin-top: 24px; }

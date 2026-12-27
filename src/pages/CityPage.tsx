@@ -10,6 +10,7 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { formatUsdRange } from "@/lib/agri/format";
 import { briefQuery, buildBrief, formatArea, formatVolume, keptOut, PARKING_FIELD_OPTIONS, percent, readScenario, type FieldOptionId, type FieldScenario } from "@/lib/agri/parkingFieldBrief";
 import { lotById, lots, type Lot } from "@/lib/city/lots";
+import { drainageLink } from "@/lib/drainage/links";
 import "@/styles/atlas.css";
 import "@/styles/demos.css";
 import "@/styles/city.css";
@@ -128,6 +129,7 @@ export default function CityPage() {
           )}
           <div className="city-actions">
             <button type="button" className="demo-button" onClick={() => window.print()}>Print field brief</button>
+            {selected && <Link to={drainageLink(brief, selected.id)}>Study {selected.label.toLowerCase()} drainage →</Link>}
             <Link to="/brief">Outline another lot</Link>
             <a href="/open-cities/index.html">Explore Manhattan and Queens</a>
             <a href={lot.source}>OpenStreetMap way {stop.id}</a>

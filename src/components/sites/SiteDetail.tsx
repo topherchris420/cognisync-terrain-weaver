@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { LotPlan } from "@/components/demos/LotPlan";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { formatUsd } from "@/lib/agri/format";
+import { drainageLink } from "@/lib/drainage/links";
 import { briefQuery, buildBrief, formatArea, formatVolume, keptOut, PARKING_FIELD_OPTIONS, percent, readScenario, scenarioQuery, type BriefSite, type FieldScenario } from "@/lib/agri/parkingFieldBrief";
 import { append, CHECKS, evidence, NOTE_MAX, readiness, siteStatus, STANDING_LABEL, type Change, type Check, type Conditions, type Finding, type Role, type SiteEvent, type SiteRecord, type SiteState } from "@/lib/agri/siteRecord";
 import { putSite, rememberedName, rememberName, removeSite } from "@/lib/agri/sitesStore";
@@ -331,6 +332,7 @@ export function SiteDetail({ record, state }: { record: SiteRecord; state: SiteS
   const proposing = wanted && !open && scenarioQuery(wanted) !== scenarioQuery(state.scenario) && buildBrief(site, wanted).ok;
   const left = CHECKS.filter((c) => state.checks[c.id].finding === "open").length;
   const briefUrl = `${site.path}?${briefQuery(site, state.scenario)}`;
+  const agreed = buildBrief(site, state.scenario);
 
   return (
     <main id="main" className="sites-page site-detail">
@@ -382,6 +384,9 @@ export function SiteDetail({ record, state }: { record: SiteRecord; state: SiteS
             ) : (
               <>
                 <Outcome site={site} scenario={state.scenario} />
+                {agreed.ok && <p className="site-small">
+                  Study drainage separately with the <Link to={drainageLink(agreed.brief)}>rain garden</Link> or <Link to={drainageLink(agreed.brief, "permeable")}>permeable paving</Link>. Site notes stay here.
+                </p>}
                 <dl className="site-facts">
                   {scenarioRows(site, state.scenario).map(([label, value]) => (
                     <div key={label}>

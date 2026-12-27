@@ -70,12 +70,15 @@ These are research findings, not embarrassing details to hide. The interface and
 | **A vineyard in Kakheti, Georgia** | Season, spectral index (NDVI or NDMI), inter-row cover, row direction and irrigation strategy | Sentinel-2 L2A field statistics compared with the field's own history, a FAO-56 soil-water balance on reanalysis weather, RUSLE as a relative erosion index |
 | **A degraded hillslope** | Restoration strategy, storm size, slope and soil group | Illustrative only; it stands for no real place |
 
-**Before a site visit:** the [front page](https://phaseroot.vercel.app/) takes any U.S. address to a [field brief](https://phaseroot.vercel.app/brief): outline the lot, compare two retrofit options under the same storm, print one page. A scaled aerial for marking up and the full calculation, with a spreadsheet, sit beside it. The [Queens brief](https://phaseroot.vercel.app/demos/parking-lot/brief) uses the lot above and keeps its conflicting parking counts visible ([sample PDF](product/flushing-field-brief.pdf)). [How it is calculated](product/demonstrations.md#field-brief). It is not a drainage design.
+Before a site visit, the [front page](https://phaseroot.vercel.app/) takes a U.S. address to a [field brief](https://phaseroot.vercel.app/brief). Outline the lot, compare two retrofit options under the same storm and print one page. A scaled aerial for marking up and the full calculation, with a spreadsheet, sit beside it. The [Queens brief](https://phaseroot.vercel.app/demos/parking-lot/brief) uses the lot above and keeps its conflicting parking counts visible ([sample PDF](product/flushing-field-brief.pdf)). [How the brief is calculated](product/demonstrations.md#field-brief).
+
+**Drainage study.** Follow a layout or enter a measured area to run [a one-minute water balance](product/drainage.md) for two separate treatment cells, a shared outlet and a single low point. The [solver](../src/lib/drainage/route.ts) uses increments of cumulative CN 98 runoff. It accepts a manual event, an interval CSV with optional observed depths or an opt-in NWS grid series for mapped sites. The terrain-routing experiment is independent. [Code checks](../src/lib/drainage/code.ts) take project records and [native-soil credit](../src/lib/drainage/infiltration.ts) requires reviewed tests. A reported approval or signed guarantee changes no hydraulic input. [Local files](../src/lib/drainage/record.ts) carry inputs for recalculation. The app does not verify signatures.
 
 | Route | What it is |
 |---|---|
 | `/` | Front page. A link with `lat` and `lng` still opens the map studio |
 | `/brief` | Field brief for your own lot |
+| `/drainage` | Preliminary drainage design, low-point flood prediction, code checks and field acceptance. Use `?lot=queens` for Queens. |
 | `/sites` | Lots you saved: checks, evidence, changes and sign-offs. Kept in the browser ([how it works](product/demonstrations.md#sites)) |
 | `/demos` | The three cases, and the Queens brief |
 | `/analyze` | The map studio described in the rest of this document |

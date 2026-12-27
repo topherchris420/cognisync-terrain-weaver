@@ -77,7 +77,7 @@ const Home = () => {
               <a href="/open-cities/index.html">New York City <ArrowUpRight aria-hidden="true" size={17} /></a>
               <Link to="/city">Washington, DC <ArrowUpRight aria-hidden="true" size={17} /></Link>
             </nav>
-            <p className="home-aside">Free, with no account.</p>
+            <p className="home-aside">Free, with no account. <Link to="/drainage">Try a drainage study</Link></p>
           </div>
         </LotStory>
 
@@ -100,6 +100,9 @@ const Home = () => {
         <section className="home-limits" aria-labelledby="home-limits-title">
           <h2 id="home-limits-title">What it can’t tell you</h2>
           <div>
+            <p>
+              The <Link to="/drainage">drainage study</Link> goes further. Test when water may pool, size a shared outlet, check local volume rules and compare field tests with a provider’s written guarantee.
+            </p>
             <p>
               A brief is pre-feasibility screening. It is not a drainage design, a flood prediction, a code-compliance determination or an infiltration guarantee. Soil and slope come from public maps nobody has checked on your lot, and
               drains stay unknown until somebody looks. The page says so.
