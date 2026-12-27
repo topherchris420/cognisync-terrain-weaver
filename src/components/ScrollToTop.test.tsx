@@ -1,3 +1,4 @@
+import { transferableAbortController } from "node:util";
 import { act, render } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -5,6 +6,9 @@ import { ScrollToTop } from "./ScrollToTop";
 
 const scrollTo = vi.fn();
 beforeEach(() => {
+  // React Router uses Node's Request in jsdom. Give it the matching native
+  // AbortController so Node 24 accepts the signal during real navigation.
+  vi.stubGlobal("AbortController", transferableAbortController().constructor);
   scrollTo.mockClear();
   vi.stubGlobal("scrollTo", scrollTo);
 });

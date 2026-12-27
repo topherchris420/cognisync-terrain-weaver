@@ -51,6 +51,16 @@ describe("Mannahatta × OpenCities", () => {
     }
   });
 
+  it("offers the field study only at the mapped Half Street stop", () => {
+    open("/city?lot=48110941");
+    const fieldLink = () => screen.queryByRole("link", { name: /Open field study/ });
+    expect(fieldLink()).toHaveAttribute("href", "/city/half-street");
+    fireEvent.click(screen.getByRole("button", { name: /L Street SW/ }));
+    expect(fieldLink()).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /L Street SE/ }));
+    expect(fieldLink()).toBeNull();
+  });
+
   it("works without a remote viewer, keeps the printout in sync and leaves trees unpriced", () => {
     const currentQuery = open();
     expect(document.querySelector("iframe")).toBeNull();

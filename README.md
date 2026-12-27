@@ -24,6 +24,8 @@ OpenCities code is MIT-licensed, its city database is generally ODbL-licensed, a
 
 ## Walk a block in Washington, DC
 
+[Half Street SW field study](https://phaseroot.vercel.app/city/half-street) · Switch between the FEMA overlay and a proposed layout. Test a storm with partially full storage, then print a worksheet for the survey team. Download visit notes before leaving the page. [Methods and field checks](src/lib/city/README.md#half-street-sw-field-study).
+
 [Try Mannahatta × OpenCities](https://phaseroot.vercel.app/city). Pick one of three surface lots near South Capitol Street. Walk the block in [William’s OpenCities](https://github.com/william-wei-zhu/opencities), then compare two retrofits on the mapped outline. Sketch trees, print the field brief or export the estimates as a local study for the experimental R.A.I.N. Urban Studio. The tree row is a visual idea only. [Sources, data licenses and limits](src/lib/city/README.md).
 
 ## Explore a New York neighborhood

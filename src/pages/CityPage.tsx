@@ -117,6 +117,15 @@ export default function CityPage() {
             <p className="city-note">Compare each option separately. The model assumes empty storage and an asphalt lot. Published US costs exclude upkeep. Verify grade, soil, utilities and drains before design. These estimates cannot predict flooding.</p>
             {brief.cautions.map((note) => <p key={note} className="city-note">{note}</p>)}
           </section>
+          {stop.id === "48110941" && (
+            <div className="city-half">
+              <div>
+                <h2>Half Street field study</h2>
+                <p className="city-note">Test a separate, fixed layout with both paving and gardens. Check the flood zone and prepare a site visit.</p>
+              </div>
+              <Link to="/city/half-street" state={{ depth }}>Open field study →</Link>
+            </div>
+          )}
           <div className="city-actions">
             <button type="button" className="demo-button" onClick={() => window.print()}>Print field brief</button>
             <Link to="/brief">Outline another lot</Link>
