@@ -115,6 +115,10 @@ Three inputs differ, and the sheet says so:
 
 *Imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community.*
 
+A tap on a side adds a corner there; any other tap adds the next one. Tapping a
+corner selects it for removal. Undo takes back the last change, and one drag is
+one change (`src/lib/agri/outlineEdits.ts`). Undo starts empty after a reload.
+
 | Input | For your own lot |
 |---|---|
 | Area | The drawn outline, measured on the WGS84 ellipsoid (`src/lib/agri/siteBrief.ts`). The Queens outline comes out within 0.1 % of the area in its fixture. Under 1,000 ft², over 10 acres, crossed sides and slivers are refused |

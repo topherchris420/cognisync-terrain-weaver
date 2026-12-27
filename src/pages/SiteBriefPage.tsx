@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
@@ -10,7 +11,8 @@ import { findGauge, MAX_GAUGE_KM, readGauge, type GaugeRecord } from "@/lib/agri
 import { readGrade, readSoil, type Lookup } from "@/lib/agri/groundRecords";
 import { formatArea } from "@/lib/agri/parkingFieldBrief";
 import { clearDraft, readDraft, saveDraft } from "@/lib/agri/outlineDraft";
-import { cleanName, middleOf, NAME_LIMIT, outlineAreaM2, outlineProblem, ownBriefSite, ownSiteParams, readOwnSite, readSpaces, snapCorner, type GroundLookups, type LngLat, type OwnSite } from "@/lib/agri/siteBrief";
+import { editOutline, startOutline, undoOutline } from "@/lib/agri/outlineEdits";
+import { cleanName, middleOf, NAME_LIMIT, outlineAreaM2, outlineProblem, ownBriefSite, ownSiteParams, readOwnSite, readSpaces, type GroundLookups, type LngLat, type OwnSite } from "@/lib/agri/siteBrief";
 import { lookupLocations, shortPlace, type GeocodeResult } from "@/lib/geocode";
 import "@/styles/atlas.css";
 import "@/styles/demos.css";
@@ -22,6 +24,7 @@ const OutlineMap = lazy(() => import("@/components/brief/OutlineMap"));
 /** The gauge network and the published costs are for the United States. */
 const COUNTRIES = "us,pr,vi,gu";
 const LOT_ZOOM = 18;
+const START_OVER = "start-over";
 
 /* ------------------------------------------------------------ outline */
 
@@ -33,9 +36,9 @@ const MADISON: LngLat = [-73.9959592, 40.71195435];
 function OutlineStep({ initial, from, find, madison, onDone }: { initial: OwnSite | null; from: string; find: string; madison: boolean; onDone: (site: OwnSite) => void }) {
   usePageTitle("Outline your lot");
   const [draft] = useState(() => readDraft(from));
-  const [corners, setCorners] = useState<LngLat[]>(draft?.corners ?? initial?.corners ?? []);
-  /** What Start over removed, until another corner is placed. */
-  const [cleared, setCleared] = useState<LngLat[] | null>(null);
+  const [outline, setOutline] = useState(() => startOutline(draft?.corners ?? initial?.corners ?? []));
+  const { corners, selected } = outline;
+  const cleared = outline.run === START_OVER;
   const [name, setName] = useState(draft?.name ?? initial?.name ?? (madison ? "88 Madison Street" : ""));
   // A name filled in from an address follows the next address. A typed one stays.
   const [named, setNamed] = useState(draft?.named ?? Boolean(initial?.name));
@@ -91,13 +94,14 @@ function OutlineStep({ initial, from, find, madison, onDone }: { initial: OwnSit
     else clearDraft();
   }, [from, corners, name, named, spaces]);
 
-  const place = useCallback((next: LngLat[]) => {
-    setCorners(next.map(snapCorner));
-    setCleared(null);
-  }, []);
-  const startOver = () => {
-    setCleared(cleared ? null : corners);
-    setCorners(cleared ?? []);
+  const place = useCallback((next: LngLat[], run?: string) => setOutline((o) => editOutline(o, next, run)), []);
+  const select = useCallback((i: number) => setOutline((o) => ({ ...o, selected: o.selected === i ? null : i })), []);
+  const undo = () => setOutline(undoOutline);
+  const undoButton = useRef<HTMLButtonElement>(null);
+  const removeSelected = () => {
+    // The button that was pressed goes away. Undo is what a keyboard needs next, once it is enabled.
+    flushSync(() => place(corners.filter((_, i) => i !== selected)));
+    undoButton.current?.focus();
   };
   const problem = outlineProblem(corners);
   const spacesValid = spaces.trim() === "" || readSpaces(spaces) !== null;
@@ -152,19 +156,23 @@ function OutlineStep({ initial, from, find, madison, onDone }: { initial: OwnSit
           <p role="status">
             {problem ?? (
               <>
-                <strong>{formatArea(outlineAreaM2(corners))}</strong> inside {corners.length} corners. {spacesValid ? "Drag a corner to adjust it." : "Check the number of parking spaces."}
+                <strong>{formatArea(outlineAreaM2(corners))}</strong> inside {corners.length} corners. {spacesValid ? "Drag a corner, or tap a side to add one." : "Check the number of parking spaces."}
               </>
             )}
           </p>
           <div>
-            {!cleared && (
-              <button type="button" disabled={!corners.length} onClick={() => place(corners.slice(0, -1))}>
-                Undo<span className="outline-wide"> corner</span>
+            <button ref={undoButton} type="button" disabled={!outline.past.length} onClick={undo}>
+              {cleared ? "Undo start over" : "Undo"}
+            </button>
+            {selected !== null ? (
+              <button type="button" onClick={removeSelected}>
+                Remove corner
+              </button>
+            ) : (
+              <button type="button" disabled={!corners.length} onClick={() => place([], START_OVER)}>
+                Start over
               </button>
             )}
-            <button type="button" disabled={!corners.length && !cleared} onClick={startOver}>
-              {cleared ? "Undo start over" : "Start over"}
-            </button>
           </div>
           <button type="submit" form="outline-form" className="demo-button" disabled={Boolean(problem) || !spacesValid}>
             Compare options
@@ -189,7 +197,7 @@ function OutlineStep({ initial, from, find, madison, onDone }: { initial: OwnSit
         </p>
       </div>
       <Suspense fallback={<div className="outline-map"><p className="outline-map-note">Loading the map…</p></div>}>
-        <OutlineMap corners={corners} onChange={place} target={target} />
+        <OutlineMap corners={corners} onChange={place} selected={selected} onSelect={select} target={target} />
       </Suspense>
     </main>
   );
