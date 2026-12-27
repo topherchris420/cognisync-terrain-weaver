@@ -1,3 +1,4 @@
+import { transferableAbortController } from "node:util";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -22,6 +23,9 @@ let asked: string[];
 let ground: { soil?: number; grade?: number };
 const rainAsked = () => asked.filter((u) => u.startsWith("data.rcc-acis"));
 beforeEach(() => {
+  // React Router uses Node's Request in jsdom. Give it the matching native
+  // AbortController so Node 24 accepts the signal during real navigation.
+  vi.stubGlobal("AbortController", transferableAbortController().constructor);
   sessionStorage.clear();
   asked = [];
   ground = {};
