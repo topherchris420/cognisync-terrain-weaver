@@ -25,6 +25,17 @@ afterEach(() => {
 });
 
 describe("Drainage study", () => {
+  it("links to the build's guide and serves the two public examples separately from project records", () => {
+    open("?lot=measured&name=Yard&area=18000");
+    const guide = screen.getByRole("link", { name: "Field guide" });
+    expect(guide.getAttribute("href")).toMatch(/\/blob\/(?:main|[a-f0-9]{7,40})\/docs\/product\/drainage\.md$/i);
+    expect(guide).toHaveAttribute("rel", "noopener noreferrer");
+    expect(guide).toHaveAttribute("target", "_blank");
+    expect(screen.getByRole("link", { name: "Example study (PDF)" })).toHaveAttribute("download", "half-street-drainage.pdf");
+    expect(screen.getByRole("link", { name: "Example provider worksheet (PDF)" })).toHaveAttribute("download", "half-street-provider-worksheet.pdf");
+    expect(report()).not.toHaveTextContent("Half Street");
+  });
+
   it("routes a recovery trial back through the shared pipe and reports both emptying times", () => {
     open();
     click("Drainage design");

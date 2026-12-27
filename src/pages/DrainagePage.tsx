@@ -25,9 +25,14 @@ import { download, editInputs, inspectStudy, MAX_FILE_SIZE, newDraft, saveStudy,
 import { compare } from "@/lib/drainage/route";
 import { observations, stormRain } from "@/lib/drainage/storm";
 import { SITE } from "@/lib/site";
+import exampleReport from "../../docs/product/half-street-drainage.pdf?url";
+import exampleWorksheet from "../../docs/product/half-street-provider-worksheet.pdf?url";
 import "@/styles/demos.css";
 import "@/styles/drainage.css";
 
+// Preview builds and older releases should describe the equations they run.
+const build = import.meta.env.VITE_GIT_COMMIT ?? "";
+const guide = SITE.repoUrl + "/blob/" + (/^[a-f0-9]{7,40}$/i.test(build) ? build : "main") + "/docs/product/drainage.md";
 const views = ["Flood prediction", "Drainage design", "Code checks", "Infiltration"] as const;
 type View = (typeof views)[number];
 
@@ -238,7 +243,12 @@ function Study({ project, initial, switchLot }: StudyProps) {
             </p>
           </div>
           <div className="dr-head-note">
-            <p>Test a storm, size the outlet and check the evidence. Site conditions start as assumptions.</p>
+            <p>
+              Test a storm, size the outlet and check the evidence. Site conditions start as assumptions.{" "}
+              <a href={guide} target="_blank" rel="noopener noreferrer">
+                Field guide
+              </a>
+            </p>
             <p>
               <Link to="/brief">Outline your lot</Link> <span> / </span>
               {project.jurisdiction === "nyc" ? <Link to="/drainage">Try Half Street</Link> : <Link to="/drainage?lot=queens">Try Queens</Link>}
@@ -355,6 +365,16 @@ function Study({ project, initial, switchLot }: StudyProps) {
             <b>Save before leaving.</b> Changes stay in this tab. A study file includes the location and private evidence. Use Open file from any
             drainage study to resume. Printing includes those records.
           </p>
+          <p>
+            <b>Half Street sample files</b> ·{" "}
+            <a href={exampleReport} download="half-street-drainage.pdf">
+              Example study (PDF)
+            </a>{" "}
+            ·{" "}
+            <a href={exampleWorksheet} download="half-street-provider-worksheet.pdf">
+              Example provider worksheet (PDF)
+            </a>
+          </p>
           <details>
             <summary>Model, sources and limits</summary>
             <p>
@@ -377,7 +397,7 @@ function Study({ project, initial, switchLot }: StudyProps) {
               calculations. Obtain engineering and agency review before construction.
             </p>
             <p>
-              <a target="_blank" rel="noopener noreferrer" href={SITE.repoUrl + "/blob/main/docs/product/drainage.md"}>
+              <a target="_blank" rel="noopener noreferrer" href={guide + "#calculations"}>
                 Equations and field checklist
               </a>{" "}
               ·{" "}

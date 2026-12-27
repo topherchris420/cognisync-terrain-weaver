@@ -15,7 +15,7 @@ Use `/drainage` to ask how deep water could get at one low point on a parking lo
 5. Open **Code checks** and **Infiltration**. The example has no project credit schedule, reviewed native-soil tests, approval or provider agreement. The default therefore leaves compliance open and gives zero soil credit. The 9,130 ft³ still in the treatments after 72 dry hours illustrates why a surface that clears can still be vulnerable to the next storm.
 6. Return to the starting conditions. Under **Drainage design**, choose **Test underdrain rates**. The garden drains at 0.019 ft³/s and paving at 0.035 ft³/s. They empty 47 hours 22 minutes and 46 hours 45 minutes after rain ends, respectively. Peak ponding drops to about 2.13 inches. All 15,999 ft³ leave through the outlet. None infiltrates. Check that this discharge is permitted and physically possible.
 
-On a small screen, **Jump to results** moves past the inputs. Use **Print report** to take the calculations and field forms to a meeting. Use **Save study** before leaving the page.
+On a small screen, **Jump to results** moves past the inputs. Download the examples above from **Half Street sample files** at the bottom of the page. Use **Print report** for your current study and **Save study** before leaving the page.
 
 ## Start with your site
 
