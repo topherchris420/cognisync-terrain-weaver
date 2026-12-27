@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FrontDoor } from "@/App";
@@ -33,6 +33,28 @@ describe("front page", () => {
     fireEvent.change(await screen.findByLabelText(/Address or place/), { target: { value: " 12 Main St, Kingston NY " } });
     fireEvent.click(screen.getByRole("button", { name: "Find the lot" }));
     expect(screen.getByTestId("where")).toHaveTextContent("/brief?find=12+Main+St%2C+Kingston+NY");
+  });
+
+  it("opens the worked Queens brief beside search without submitting the typed address", async () => {
+    open();
+    const search = within(await screen.findByRole("search"));
+    fireEvent.change(search.getByRole("textbox"), { target: { value: "123 Private Street" } });
+    const example = search.getByRole("link", { name: "Try a real example" });
+    expect(example).toHaveAttribute("href", "/demos/parking-lot/brief");
+    fireEvent.click(example);
+    expect(screen.getByTestId("where").textContent).toBe("/demos/parking-lot/brief");
+  });
+
+  it("offers both city studies without loading a viewer, even if the Queens data fails", async () => {
+    vi.stubGlobal("fetch", async () => ({ ok: false, status: 503 }));
+    open();
+    const cities = within(await screen.findByRole("navigation", { name: "City studies" }));
+    expect(cities.getByRole("link", { name: "New York City" })).toHaveAttribute("href", "/open-cities/index.html");
+    expect(cities.getByRole("link", { name: "Washington, DC" })).toHaveAttribute("href", "/city");
+    expect(document.querySelector("iframe")).toBeNull();
+    expect(screen.getByRole("button", { name: "Find the lot" })).toBeEnabled();
+    fireEvent.click(cities.getByRole("link", { name: "Washington, DC" }));
+    expect(screen.getByTestId("where").textContent).toBe("/city");
   });
 
   it("keeps the survey art decorative and provides a direct path to the lot", async () => {

@@ -8,14 +8,14 @@
  * overprinted in purple.
  */
 .demo-page {
-  --ground: #000;
-  --plate: #151617;
-  --plate-deep: #0a0b0b;
-  --rule: #2e3133;
-  --rule-strong: #5b6063;
-  --ink: #f6f8f8;
-  --ink-2: #b4babd;
-  --ink-3: #8b9296;
+  --ground: var(--field-ground);
+  --plate: var(--field-surface);
+  --plate-deep: #0a1410;
+  --rule: var(--field-line);
+  --rule-strong: #718b7c;
+  --ink: var(--field-ink);
+  --ink-2: var(--field-muted);
+  --ink-3: #95a89b;
   --stripe: #ffc814;
   --veg: #86a947;
   --water: #46b4dc;
@@ -24,6 +24,15 @@
   min-height: 100vh;
   background: var(--ground);
   color: var(--ink);
+}
+
+/* Leave printed titles and interactive map labels in Overpass. */
+@media screen {
+  .demo-page :is(.demo-case-head, .demo-index-head, .field-page-head, .outline-panel, .sites-head, .sites-empty, .city-heading, .hs-heading) h1 {
+    font-family: var(--field-serif);
+    letter-spacing: -0.04em;
+  }
+  .demo-page :is(.demo-button, .city-open, .city-kicker, .hs-key, .place-form) { --stripe: var(--field-gold); }
 }
 
 /* ------------------------------------------------------------ case layout */

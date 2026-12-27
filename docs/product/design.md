@@ -1,34 +1,41 @@
-# Design: asphalt, paper and an evidence grammar
+# Design for the field, the map and the printed brief
 
 Status: describes what is built in `src/styles/`, `src/components/demos/` and
 `src/lib/agri/evidence.ts`. Each statement points at the code it comes from.
 
 ## The site
 
-The site is black, like the pavement it is about. Anything that ends up on a
-page is white. One color marks and presses, one is water, one is a proposal.
+The home page, city studies, guided cases and shared navigation use the
+greens, warm paper tones and serif headings of the New York study. The
+map and printed brief keep their own colors for reading evidence.
 
 | Token | Value | Means |
 |---|---|---|
-| Asphalt | `#000`, slab `#17191a`, rule `#2e3133` | The site |
+| Field | `#0d1814`, surface `#14231e`, rule `#41584b` | Reading and navigation |
+| Ink | `#edece0`, muted `#afbeb1` | Text on green |
+| Gold | `#e9c18a` | Emphasis and primary actions |
+| Asphalt | `#000`, slab `#17191a`, rule `#2e3133` | Map studio |
 | Paper | `#fff` | What you print |
-| Stripe | `#ffc814` | What you mark, and what you press. Nothing else |
+| Stripe | `#ffc814` | Outlines and map controls |
 | Water | `#46b4dc` | Water. Nothing else |
 | Revision | `#a970d8` | A proposed change |
 | Ochre | `#cf9438` | An assumption, a conflict or a problem |
 | Good | `hsl(84 45% 58%)` | Less runoff in the Map studio and Studies |
 
-- **Type.** Overpass, drawn from U.S. highway sign lettering, for everything
-  including the printed sheet; Overpass Mono for columns of data. Both are
-  served from the site (`src/assets/fonts/`, SIL Open Font License), so no
-  visitor is sent to a font host.
-- **Shape.** Square corners (2 px), thin rules, no decorative gradients, no
-  capitals for labels.
-- **The front page** is one parking lot in Queens, seen from above, that stays
-  put while you scroll: the photograph, the outline, the runoff, the change
-  (`LotStory.tsx`). The figures are the brief's own. The photograph is the City
+- **Type.** The editorial headings use Georgia or a local serif fallback.
+  Overpass is used for body text, controls and the printed sheet. Overpass
+  Mono sets columns of data. Both Overpass fonts are served from the site
+  (`src/assets/fonts/`, SIL Open Font License).
+- **Shape.** Nearly square corners (2 px) and thin rules frame the controls.
+  A shaded background keeps text readable over the aerial.
+- **The front page** pairs the address search with a direct link to the
+  Queens brief. New York City and Washington, DC have equal links to
+  their studies. A parking lot in Queens stays in view while you scroll
+  through the photograph, the outline, the runoff and the change
+  (`LotStory.tsx`). The figures come from the brief. The photograph is the City
   of New York's 2016 orthoimagery (CC BY 4.0), credited on the image.
-- The palette is on `:root` in `src/index.css`, so menus and dialogs share it.
+- `src/styles/site.css` defines the shared field colors. `src/styles/demos.css`
+  applies them to guided cases. Map and dialog defaults live in `src/index.css`.
 
 ## The guided cases
 
