@@ -63,3 +63,6 @@
   .city-size { font-size:14px; }
 }
 @media print { .city-interactive { display:none; } }
+
+.city-half { margin-top:24px; padding:22px; border-left:3px solid var(--stripe); background:var(--plate); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; }
+.city-half a { padding-block:10px; color:var(--stripe); }

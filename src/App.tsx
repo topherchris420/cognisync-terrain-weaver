@@ -12,6 +12,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 // Route-level code splitting: Analyze pulls in MapLibre GL (~800 kB) and
 // Dashboard pulls in the feed UI — neither should weigh down the front page.
 const Home = lazy(() => import("./pages/Home"));
+const HalfStreetPage = lazy(() => import("./pages/HalfStreetPage"));
 const CityPage = lazy(() => import("./pages/CityPage"));
 const SiteBriefPage = lazy(() => import("./pages/SiteBriefPage"));
 const SitesPage = lazy(() => import("./pages/SitesPage"));
@@ -68,6 +69,7 @@ const App = () => (
             <Routes>
               <Route path="/" element={<FrontDoor />} />
               <Route path="/city" element={<CityPage />} />
+              <Route path="/city/half-street" element={<HalfStreetPage />} />
               <Route path="/brief" element={<SiteBriefPage />} />
               <Route path="/sites" element={<SitesPage />} />
               <Route path="/sites/:id" element={<SitesPage />} />
