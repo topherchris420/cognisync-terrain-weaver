@@ -2,8 +2,9 @@ import { stormCapture, type GiAllocation } from "@/lib/agri/gi";
 import { OWN_STORM_IN } from "@/lib/agri/parkingFieldBrief";
 import { MM_PER_INCH } from "@/lib/agri/runoff";
 import { lotById } from "./lots";
+import { HALF_STREET_ID, HALF_STREET_LAYOUT as layout } from "./halfStreetLayout";
 
-const lot = lotById("48110941");
+const lot = lotById(HALF_STREET_ID);
 if (!lot) throw new Error("Missing Half Street SW parking outline (OSM way 48110941).");
 export const halfStreetLot = lot;
 
@@ -11,8 +12,8 @@ const FT3_PER_M3 = 1 / 0.3048 ** 3;
 
 // Separate catchments. Each receives direct rain plus runoff from its own asphalt.
 const allocations: GiAllocation[] = [
-  { practice: "permeable", footprintShare: 0.30, loadingRatio: 35 / 30 },
-  { practice: "bioretention", footprintShare: 0.06, loadingRatio: 29 / 6 },
+  { practice: "permeable", footprintShare: layout.pavingPct / 100, loadingRatio: layout.pavingRunon / layout.pavingPct },
+  { practice: "bioretention", footprintShare: layout.gardenPct / 100, loadingRatio: layout.gardenRunon / layout.gardenPct },
 ];
 
 /**

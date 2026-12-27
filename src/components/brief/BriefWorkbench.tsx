@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { drainageLink } from "@/lib/drainage/links";
 import { BriefMath } from "@/components/brief/BriefMath";
 import { FieldMarkup, type MarkupStatus } from "@/components/brief/FieldMarkup";
 import { Choice, Slider, Sources } from "@/components/demos/DemoKit";
@@ -240,6 +241,11 @@ export function BriefWorkbench({
             Reset to the reference options
           </button>
         )}
+        {result.ok && !waiting && <div className="field-drainage">
+          <h3>Test drainage and ponding</h3>
+          <p>Take one layout into a timed storm. Size the outlet, check code volumes and review infiltration evidence.</p>
+          <div>{result.brief.options.map(o => <Link key={o.id} to={drainageLink(result.brief, o.id)}>Study {o.label.toLowerCase()} →</Link>)}</div>
+        </div>}
         <Actions {...actions} />
         {result.ok && !waiting && <UrbanDownload brief={result.brief} trees={false} source={site.path === "/demos/parking-lot/brief" ? FLUSHING_PARKING_RECORD.osmUrl : undefined} />}
         <SaveToSites site={site} scenario={scenario} blocked={waiting ?? (readingGround ? "Still reading the soil map and lidar." : result.ok ? null : "Fix the scenario first.")} />

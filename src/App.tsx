@@ -13,6 +13,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 // Dashboard pulls in the feed UI — neither should weigh down the front page.
 const Home = lazy(() => import("./pages/Home"));
 const HalfStreetPage = lazy(() => import("./pages/HalfStreetPage"));
+const DrainagePage = lazy(() => import("./pages/DrainagePage"));
 const CityPage = lazy(() => import("./pages/CityPage"));
 const SiteBriefPage = lazy(() => import("./pages/SiteBriefPage"));
 const SitesPage = lazy(() => import("./pages/SitesPage"));
@@ -70,6 +71,7 @@ const App = () => (
               <Route path="/" element={<FrontDoor />} />
               <Route path="/city" element={<CityPage />} />
               <Route path="/city/half-street" element={<HalfStreetPage />} />
+              <Route path="/drainage" element={<DrainagePage />} />
               <Route path="/brief" element={<SiteBriefPage />} />
               <Route path="/sites" element={<SitesPage />} />
               <Route path="/sites/:id" element={<SitesPage />} />

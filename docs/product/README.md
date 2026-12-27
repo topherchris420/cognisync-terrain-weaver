@@ -25,6 +25,7 @@ Every statement in these documents is one of four kinds, and says which:
 |---|---|
 | [discovery.md](discovery.md) | What exists today, who else does this, which users and problems look most promising, and in what order |
 | [demonstrations.md](demonstrations.md) | The three one-minute demonstrations: question, inputs, model, uncertainty, decision supported |
+| [drainage.md](drainage.md) | How to size drainage, predict ponding at a low point, check selected rules and compare field tests with an external guarantee |
 | [agriculture.md](agriculture.md) | Mannahatta Agriculture: data feasibility, methods, the Kakheti vineyard, scientific limits, validation plan |
 | [sibling-technologies.md](sibling-technologies.md) | Whether DRR, AgriBioSecure, Anna and R.A.I.N. ATLAS should be integrated, and on what evidence |
 | [commercial.md](commercial.md) | Personas, jobs to be done, positioning, pricing hypotheses, pilot recruitment, interview guide, 90-day roadmap, investor narrative |

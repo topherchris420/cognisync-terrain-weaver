@@ -55,6 +55,8 @@ Only the chosen rain depth carries over from the tour. This fixed proposal uses 
 
 Four inches of rain gives about 6,869 ft³ of overflow with empty storage or 11,434 ft³ if half full. This volume still needs a safe destination. The 1.2, 2.6 and 8.3 inch options use rainfall totals only. A zero result cannot establish safe access, flood depth or compliance.
 
+The [drainage study](../../../docs/product/drainage.md) takes these separate catchments, rain depth, initial storage and depth choice into a timed storm. Both pages use [the same assignment of asphalt](halfStreetLayout.ts). The new page adds assumed inlet, pipe, downstream and low-point conditions. Replace these with survey and design data. The FEMA overlay and city model do not determine modeled depth, credit eligibility or infiltration.
+
 ### Before a visit
 
 - Obtain permission and a survey scope covering boundaries, elevations, thresholds, accessible routes, inlets, off-site drainage and outlet levels on a common datum.

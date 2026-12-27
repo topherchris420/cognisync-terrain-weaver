@@ -6,6 +6,7 @@ import { HalfStreetMap } from "@/components/city/HalfStreetMap";
 import { HalfStreetNotes } from "@/components/city/HalfStreetNotes";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { halfStreetLot, halfStreetStorm } from "@/lib/city/halfStreet";
+import { halfStreetLink } from "@/lib/drainage/links";
 import { SITE } from "@/lib/site";
 import "@/styles/demos.css";
 import "@/styles/half-street.css";
@@ -52,6 +53,7 @@ function StormTest() {
           : "Water above capacity needs another place to collect or drain."} Asphalt alone would generate {volume(event.baselineFt3)} of runoff.</p>
       </div>
       <p className="hs-fine">The model counts direct rain on each treatment and runoff from its assigned asphalt. It assumes no outside inflow, native infiltration or drain release during the storm. It cannot predict flood depth or safety.</p>
+      <p className="hs-screen hs-bottom"><Link to={halfStreetLink(rain, available, low)}>Study drainage, ponding and code requirements →</Link></p>
     </section>
   );
 }
