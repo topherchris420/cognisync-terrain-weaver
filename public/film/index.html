@@ -5,22 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Where does the rain go? A short creative film from Mannahatta.">
   <title>Where does the rain go? | Mannahatta</title>
+  <link rel="stylesheet" href="../brand.css">
   <style>
-    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #11271f; color: #f5f4eb; }
+    :root { color-scheme: dark; font-family: var(--mn-body); background: var(--mn-ink); color: var(--mn-white); }
     * { box-sizing: border-box; }
     body { margin: 0; }
-    main { width: min(100%, 1040px); margin: 0 auto; padding: 30px clamp(18px, 4vw, 60px) 80px; }
-    a { color: #f7d77b; text-underline-offset: .2em; overflow-wrap: anywhere; }
+    main { width: min(100%, 1220px); margin: 0 auto; padding: 30px clamp(18px, 4vw, 60px) 80px; }
+    a { color: var(--mn-action); text-underline-offset: .2em; overflow-wrap: anywhere; }
     a:focus-visible, video:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
     .back { display: inline-block; min-height: 44px; padding: 12px 0; }
-    .kicker { font-size: .85rem; font-weight: 600; color: #f7d77b; }
-    h1, h2 { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.03em; }
-    h1 { font-size: clamp(2.4rem, 8vw, 4.6rem); line-height: 1; margin: .3em 0; }
+    .kicker { font: 500 12px/1.5 var(--mn-display); letter-spacing: .09em; text-transform: uppercase; color: var(--mn-action); }
+    h1, h2 { font-family: var(--mn-display); font-weight: 400; letter-spacing: -.045em; }
+    h1 { font-size: clamp(2.4rem, 8vw, 4.6rem); line-height: 1.1; margin: .3em 0; }
     h2 { font-size: clamp(1.6rem, 5vw, 2.4rem); margin: .6em 0; }
     p, li { line-height: 1.6; }
-    video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border: 1px solid #8d9c90; margin: 28px 0; }
-    section { margin-top: 42px; border-top: 1px solid #607669; padding-top: 20px; }
+    video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--mn-line); margin: 28px 0; }
+    section { margin-top: 42px; border-top: 1px solid var(--mn-line); padding-top: 20px; }
     ol, ul { padding-left: 1.5em; }
+    section p, section li { max-width: 76ch; }
+    .back { font-family: var(--mn-display); font-size: 13px; }
+    .back:hover { color: var(--mn-white); }
+    #description { max-width: 22ch; }
   </style>
 </head>
 <body>

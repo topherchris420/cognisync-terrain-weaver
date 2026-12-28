@@ -1,8 +1,3 @@
-/* Overpass descends from the lettering on US highway signs. Served from here, so no visitor is sent to a font host.
-   The overrides centre capitals on the line; the file's own metrics set them a tenth of an em high. */
-@font-face { font-family: Overpass; src: url("@/assets/fonts/overpass.woff2") format("woff2"); font-weight: 300 800; font-display: swap; ascent-override: 98%; descent-override: 28%; line-gap-override: 0%; }
-@font-face { font-family: "Overpass Mono"; src: url("@/assets/fonts/overpass-mono.woff2") format("woff2"); font-weight: 400 600; font-display: swap; ascent-override: 98%; descent-override: 28%; line-gap-override: 0%; }
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -11,24 +6,24 @@
 
 @layer base {
   :root {
-    --background: 0 0% 0%;
-    --foreground: 200 8% 97%;
+    --background: 200 27% 4.3%;
+    --foreground: 100 20% 97%;
 
-    --card: 210 6% 8%;
+    --card: 191 23% 9.2%;
     --card-foreground: 200 8% 97%;
 
-    --popover: 210 6% 8%;
+    --popover: 191 23% 9.2%;
     --popover-foreground: 200 8% 97%;
 
     /* Parking-stripe yellow: what you mark, and what you press. Water stays blue. */
     --primary: 47 100% 54%;
     --primary-foreground: 0 0% 0%;
 
-    --secondary: 210 5% 14%;
+    --secondary: 191 18% 14%;
     --secondary-foreground: 200 8% 97%;
 
-    --muted: 210 5% 14%;
-    --muted-foreground: 205 6% 70%;
+    --muted: 191 18% 14%;
+    --muted-foreground: 180 10% 76%;
 
     --accent: 47 100% 54%;
     --accent-foreground: 0 0% 0%;
@@ -41,8 +36,8 @@
     --warning: 38 95% 55%;
     --warning-foreground: 30 40% 8%;
 
-    --border: 210 4% 23%;
-    --input: 210 5% 14%;
+    --border: 188 17% 25.5%;
+    --input: 191 18% 14%;
     --ring: 47 100% 54%;
 
     --radius: 0.125rem;
@@ -60,13 +55,13 @@
     --shadow-glow: none;
     --shadow-panel: 0 18px 46px -22px hsl(0 0% 0% / 0.95);
 
-    --sidebar-background: 210 6% 8%;
+    --sidebar-background: 191 23% 9.2%;
     --sidebar-foreground: 200 8% 97%;
     --sidebar-primary: 47 100% 54%;
     --sidebar-primary-foreground: 0 0% 0%;
     --sidebar-accent: 210 5% 14%;
     --sidebar-accent-foreground: 200 8% 97%;
-    --sidebar-border: 210 4% 23%;
+    --sidebar-border: 188 17% 25.5%;
     --sidebar-ring: 47 100% 54%;
 
     /* Catalyst — hidden layer. One restrained gold, used nowhere else. */
@@ -92,7 +87,7 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: Overpass, system-ui, sans-serif;
+    font-family: var(--mn-body);
   }
 
   .font-mono {
@@ -291,13 +286,13 @@
   }
 
   .catalyst-serif {
-    font-family: Overpass, system-ui, sans-serif;
+    font-family: var(--mn-body);
     font-weight: 400;
     letter-spacing: 0.22em;
   }
 
   .catalyst-body {
-    font-family: Overpass, system-ui, sans-serif;
+    font-family: var(--mn-body);
   }
 
   /* The contour that moves into the map when the layer opens. */
@@ -427,3 +422,19 @@
 .maplibregl-canvas {
   outline: none !important;
 }
+
+/* Consistent page labels, without changing observation/estimate colors. */
+.editorial-kicker {
+  color: var(--mn-action);
+  font: 500 12px/1.5 var(--mn-display);
+  letter-spacing: .095em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display: block;
+}
+.account-shell { background: var(--mn-ink); color: var(--mn-white); }
+.account-shell .account-card { border-radius: 0; border: 1px solid var(--mn-line); border-top: 3px solid var(--mn-action); background: var(--mn-surface); }
+.account-shell .account-card h3 { font: 400 clamp(26px, 5vw, 37px)/1.12 var(--mn-display); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.account-shell .account-card input:not([aria-invalid="true"]) { border-color: var(--mn-rule); background: var(--mn-deep); }
+.account-shell .account-card button[type="submit"] { background: var(--mn-action); color: var(--mn-ink); }
+.account-shell .account-card button[type="submit"]:hover:not(:disabled) { background: var(--mn-white); }

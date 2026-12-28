@@ -195,6 +195,7 @@ export function SitesOverview({ records }: { records: SiteRecord[] }) {
     <main id="main" className="sites-page">
       <header className="sites-head">
         <div>
+          <p className="editorial-kicker">Field portfolio / Local records</p>
           <h1>Sites</h1>
           <p>Every lot you’re weighing, under one storm. Saved on this device only: nothing is uploaded, and clearing the browser clears them, so download a copy. Reload older open Sites tabs before saving changes.</p>
         </div>

@@ -1,4 +1,4 @@
-/* Drainage uses the field brief’s dark work surface and yellow action color. */
+/* Drainage uses the dark work surface; yellow survey marks remain distinct. */
 .dr-page {
   --water-light: #8fdbff;
   --caution: #ffcd91;
@@ -285,3 +285,14 @@
 .dr-options h4 { color: var(--water-light); font-size: 17px; font-weight: 600; }
 .dr-options p { font-size: 15px; color: var(--ink-2); }
 .dr-options section div { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+@media screen {
+  .dr-wrap :is(.dr-head h1, h2, .dr-decision, .dr-metric dd) { font-family: var(--mn-display); letter-spacing: -.04em; }
+  .dr-wrap .dr-head { padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
+  .dr-wrap .dr-kicker { color: var(--mn-action); }
+  .dr-wrap .dr-btn.dr-primary { background: var(--mn-action); border-color: var(--mn-action); border-radius: 0; color: var(--mn-ink); }
+  .dr-wrap .dr-btn.dr-primary:hover:not(:disabled) { background: var(--mn-white); border-color: var(--mn-white); }
+  .dr-wrap .dr-nav button[aria-pressed=true] { box-shadow: inset 0 -3px var(--mn-action); }
+  .dr-wrap .dr-nav button[aria-pressed=true] span { color: var(--mn-action); }
+  .dr-wrap .dr-panel { background: var(--mn-surface); border: 1px solid var(--rule); }
+}

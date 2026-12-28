@@ -1,0 +1,23 @@
+/* Shared editorial identity. Kept in public/ so the first-party film and
+   city-to-site pages use the very same local fonts and surface tokens.
+   The opaque-origin OpenCities frame intentionally uses no external fonts. */
+@font-face { font-family: Overpass; src: url("./fonts/overpass.woff2") format("woff2"); font-weight: 300 800; font-display: swap; ascent-override: 98%; descent-override: 28%; line-gap-override: 0%; }
+@font-face { font-family: "Overpass Mono"; src: url("./fonts/overpass-mono.woff2") format("woff2"); font-weight: 400 600; font-display: swap; ascent-override: 98%; descent-override: 28%; line-gap-override: 0%; }
+
+:root {
+  --mn-ink: #080c0e;
+  --mn-surface: #121b1d;
+  --mn-deep: #0b1113;
+  --mn-line: #36494c;
+  --mn-rule: #71878a;
+  --mn-white: #f7f9f6;
+  --mn-muted: #bdc9c9;
+  --mn-subtle: #9aadae;
+  --mn-paper: #f5f7f4;
+  --mn-paper-line: #c4d0cf;
+  --mn-paper-muted: #3e5356;
+  --mn-action: #7be4e9;
+  --mn-action-dark: #14676e;
+  --mn-display: "Overpass Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --mn-body: Overpass, system-ui, -apple-system, sans-serif;
+}

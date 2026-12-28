@@ -70,3 +70,10 @@
   .outline-state > div { gap: 16px; }
   .outline-state .demo-button { display: inline-flex; min-height: 44px; padding: 0 16px; }
 }
+
+@media screen {
+  .outline-panel h1 { font-family: var(--mn-display); letter-spacing: -.05em; }
+  .outline-panel { background: var(--mn-ink); }
+  .outline-panel .place-form button[type="submit"] { border-radius: 0; background: var(--mn-action); }
+  .outline-panel .place-form button[type="submit"]:hover { background: var(--mn-white); }
+}

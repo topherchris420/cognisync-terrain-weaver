@@ -74,8 +74,8 @@ export default function OAuthConsent() {
   const clientName = details?.client?.name ?? "this client";
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4">
-      <Card className="w-full max-w-md glass-panel">
+    <main className="account-shell min-h-screen flex items-center justify-center px-4">
+      <Card className="account-card w-full max-w-md">
         {error ? (
           <CardHeader>
             <CardTitle>Authorization failed</CardTitle>

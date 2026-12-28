@@ -262,6 +262,7 @@ function OwnBrief({ own, pinnedGauge, editQuery }: { own: OwnSite; pinnedGauge: 
           <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           Edit the outline
         </Link>
+        <span className="editorial-kicker">Field brief / Your site</span>
         <h1>Compare two retrofits</h1>
         <p>Same lot, same storm. Change one option, see what moves, and print the page for your visit.</p>
       </header>

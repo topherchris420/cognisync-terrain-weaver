@@ -525,3 +525,20 @@
 .atlas-substrate small { color: hsl(var(--muted-foreground)); font-size: 10px; }
 @keyframes atlas-sheet-lower { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .atlas-results[data-sheet=peek] { animation: none; } }
+
+/* Studio and study feed: the same system as the front door, with fast compact
+   instruments. The yellow outline/selection and all evidence keys stay intact. */
+@media screen {
+  .atlas-app .atlas-intro { background: var(--mn-ink); border-color: var(--mn-line); }
+  .atlas-app .atlas-intro h1 { font: 400 clamp(29px, 3.2vw, 36px)/1.14 var(--mn-display); letter-spacing: -.05em; text-wrap: wrap; margin-top: 8px; }
+  .atlas-app :is(.atlas-results-title, .atlas-section-title, .atlas-index-head h1, .atlas-index-empty h2) { font-family: var(--mn-display); letter-spacing: -.04em; }
+  .atlas-app .atlas-index-head { border-bottom: 1px solid var(--mn-line); padding-bottom: 28px; }
+  .atlas-app .atlas-index-head h1 { line-height: 1.1; }
+  .atlas-app .atlas-primary { border-radius: 0; background: var(--mn-action); color: var(--mn-ink); }
+  .atlas-app .atlas-primary:hover:not(:disabled) { background: var(--mn-white); }
+  .atlas-app .atlas-demos-link { border-color: var(--mn-rule); }
+  .atlas-app .atlas-demos-link:hover { border-color: var(--mn-action); }
+  .atlas-app .atlas-ledger-row--head { font-family: var(--mn-display); font-size: 12px; }
+  .atlas-app .atlas-ledger-score { font-family: var(--mn-display); }
+  .atlas-app .atlas-index-empty { border-radius: 0; background: var(--mn-surface); border-style: solid; }
+}

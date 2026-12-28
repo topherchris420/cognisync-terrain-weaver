@@ -342,6 +342,7 @@ export function SiteDetail({ record, state }: { record: SiteRecord; state: SiteS
       </Link>
       <header className="sites-head">
         <div>
+          <p className="editorial-kicker">Field portfolio / Site visit</p>
           <h1>{site.name}</h1>
           <p>
             {site.location}. {formatArea(site.areaM2)}. <Status status={siteStatus(state)} />

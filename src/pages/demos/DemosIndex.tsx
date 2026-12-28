@@ -40,6 +40,7 @@ const DemosIndex = () => {
       <AppNav />
       <main id="main" className="demo-index">
         <div className="demo-index-head">
+          <span className="editorial-kicker">Field casebook / Worked examples</span>
           <h1>Three places, three decisions</h1>
           <p>
             See what the data show, change one thing and compare. Every number is marked as an observation, a model estimate, an assumption or a what-if. None of them has been independently validated.

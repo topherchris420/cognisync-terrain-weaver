@@ -1,14 +1,14 @@
-/* The reading pages share the New York study’s palette. Maps, evidence
-   marks and print layouts keep their own functional colors. */
+/* The editorial identity is shared by every first-party page. Map marks,
+   scientific evidence colors and print layouts retain their own grammar. */
 :root {
   --nav-h: 64px;
-  --field-ground: #0d1814;
-  --field-surface: #14231e;
-  --field-line: #41584b;
-  --field-ink: #edece0;
-  --field-muted: #afbeb1;
-  --field-gold: #e9c18a;
-  --field-serif: Georgia, "Times New Roman", serif;
+  --field-ground: var(--mn-ink);
+  --field-surface: var(--mn-surface);
+  --field-line: var(--mn-line);
+  --field-ink: var(--mn-white);
+  --field-muted: var(--mn-muted);
+  --field-gold: var(--mn-action);
+  --field-display: var(--mn-display);
 }
 
 .site-nav { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 28px; height: var(--nav-h); padding: 0 28px; border-bottom: 1px solid var(--field-line); background: var(--field-ground); color: var(--field-ink); font-size: 16px; }
@@ -24,12 +24,12 @@
 .site-start { display: flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 2px; background: var(--field-gold); color: var(--field-ground); font-weight: 600; white-space: nowrap; transition: background 120ms; }
 .site-start:hover { background: #fff; }
 /* Already there: the button stops asking. */
-.site-start[aria-current] { background: none; box-shadow: inset 0 0 0 1px #718b7c; color: var(--field-ink); }
+.site-start[aria-current] { background: none; box-shadow: inset 0 0 0 1px var(--mn-rule); color: var(--field-ink); }
 
 .site-foot { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px 64px; padding: 88px max(28px, calc((100vw - 1380px) / 2)) 40px; border-top: 1px solid var(--field-line); background: var(--field-ground); color: var(--field-ink); }
-.site-foot-line { font-family: var(--field-serif); max-width: 11em; font-size: clamp(28px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+.site-foot-line { font-family: var(--field-display); max-width: 11em; font-size: clamp(28px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
 .site-foot nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.site-foot nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; text-decoration: underline; text-decoration-color: #718b7c; text-decoration-thickness: 1px; text-underline-offset: 6px; transition: text-decoration-color 120ms; }
+.site-foot nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; text-decoration: underline; text-decoration-color: var(--mn-rule); text-decoration-thickness: 1px; text-underline-offset: 6px; transition: text-decoration-color 120ms; }
 .site-foot nav a:hover { text-decoration-color: var(--field-gold); }
 .site-foot-note { max-width: 24ch; font-size: 14.5px; line-height: 1.45; color: var(--field-muted); }
 .site-foot a:focus-visible { outline: 2px solid var(--field-gold); outline-offset: 3px; }
@@ -51,16 +51,7 @@
 @media (max-width: 359px) { .site-nav nav a { padding: 0 8px; white-space: nowrap; } .site-nav nav a[aria-current]::after { inset-inline: 8px; } }
 @media print { .site-nav, .site-foot { display: none !important; } }
 
-/* Shared editorial navigation. The map, screening surfaces, reports and
-   evidence colors still use their original route-specific design tokens. */
-.site-nav, .site-foot {
-  --field-ground: #080c0e;
-  --field-line: #36494c;
-  --field-ink: #f7f9f6;
-  --field-muted: #bdc9c9;
-  --field-gold: #7be4e9;
-}
-.site-nav nav, .site-start, .site-foot-line { font-family: "Overpass Mono", ui-monospace, SFMono-Regular, Consolas, monospace; }
+.site-nav nav, .site-start, .site-foot-line { font-family: var(--mn-display); }
 .site-nav nav a { padding-inline: 14px; font-size: 14px; }
 .site-start { border-radius: 0; font-size: 14px; }
 .site-name { font-weight: 700; }
