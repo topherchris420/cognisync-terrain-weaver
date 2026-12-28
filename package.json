@@ -20,6 +20,7 @@
     "validate:substrate": "vite-node scripts/experiment.ts substrate",
     "validate:agriculture": "vite-node scripts/experiment.ts agriculture",
     "replay": "vite-node scripts/replay.ts",
+    "seed:build": "vite-node scripts/build-restore-seed.ts",
     "data:fetch": "vite-node scripts/fetch-reference-data.ts",
     "substrate:fetch": "vite-node scripts/fetch-substrate-sources.ts",
     "substrate:compile": "vite-node scripts/substrate.ts compile",

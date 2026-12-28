@@ -1,7 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseAnon } from "../supabase";
-import { withCurrentScore } from "@/lib/score-integrity";
+import { withCurrentScore } from "../../score-integrity";
 
 export default defineTool({
   name: "list_scans",

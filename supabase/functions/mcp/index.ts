@@ -67,8 +67,56 @@ function supabaseForUser(ctx) {
   });
 }
 
+// src/lib/absorption.ts
+var ABSORPTION_WEIGHTS = {
+  vegetation: 0.8,
+  soil: 0.7,
+  buildings: 0.1,
+  pavement: 0.12
+};
+function computeAbsorptionScore(cover) {
+  const veg = Number(cover.vegetation) || 0;
+  const soil = Number(cover.soil) || 0;
+  const bldg = Number(cover.buildings) || 0;
+  const pave = Number(cover.pavement) || 0;
+  const land = veg + soil + bldg + pave;
+  if (land <= 0) return 0;
+  const absorbed = veg * ABSORPTION_WEIGHTS.vegetation + soil * ABSORPTION_WEIGHTS.soil + bldg * ABSORPTION_WEIGHTS.buildings + pave * ABSORPTION_WEIGHTS.pavement;
+  return Math.round(absorbed / land * 100 * 10) / 10;
+}
+var RISK_BANDS = { moderate: 35, low: 55 };
+function classifyFloodRisk(score) {
+  if (score >= RISK_BANDS.low) return "low";
+  if (score >= RISK_BANDS.moderate) return "moderate";
+  if (score >= 0) return "high";
+  return "unknown";
+}
+
+// src/lib/score-integrity.ts
+var KEYS = ["vegetation", "soil", "buildings", "pavement", "water"];
+function usableCover(value) {
+  if (!value || typeof value !== "object") return null;
+  const raw = value;
+  if (!KEYS.every((k) => typeof raw[k] === "number" && Number.isFinite(raw[k]) && raw[k] >= 0)) return null;
+  return raw;
+}
+function withCurrentScore(record) {
+  const stored = Number(record.absorption_score);
+  const cover = usableCover(record.land_cover);
+  if (!cover) {
+    return { ...record, absorption_score: stored, flood_risk: classifyFloodRisk(stored) };
+  }
+  const score = computeAbsorptionScore(cover);
+  const differs = !Number.isFinite(stored) || Math.abs(stored - score) > 0.05;
+  return {
+    ...record,
+    absorption_score: score,
+    flood_risk: classifyFloodRisk(score),
+    ...differs ? { stored_absorption_score: stored } : {}
+  };
+}
+
 // src/lib/mcp/tools/list-scans.ts
-import { withCurrentScore } from "npm:@/lib/score-integrity";
 var list_scans_default = defineTool({
   name: "list_scans",
   title: "List terrain scans",
@@ -95,7 +143,6 @@ var list_scans_default = defineTool({
 // src/lib/mcp/tools/get-scan.ts
 import { defineTool as defineTool2, ToolError } from "npm:@lovable.dev/mcp-js@0.26.1";
 import { z as z2 } from "npm:zod@^4";
-import { withCurrentScore as withCurrentScore2 } from "npm:@/lib/score-integrity";
 var get_scan_default = defineTool2({
   name: "get_scan",
   title: "Get terrain scan",
@@ -106,7 +153,7 @@ var get_scan_default = defineTool2({
     const { data, error } = await supabaseAnon().from("analyses").select("*").eq("id", id).maybeSingle();
     if (error) throw new ToolError(error.message);
     if (!data) throw new ToolError(`No scan found with id ${id}`);
-    const scan = withCurrentScore2(data);
+    const scan = withCurrentScore(data);
     return {
       content: [{ type: "text", text: JSON.stringify(scan, null, 2) }],
       structuredContent: { scan }
@@ -117,7 +164,6 @@ var get_scan_default = defineTool2({
 // src/lib/mcp/tools/find-scans-near.ts
 import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.26.1";
 import { z as z3 } from "npm:zod@^4";
-import { withCurrentScore as withCurrentScore3 } from "npm:@/lib/score-integrity";
 var EARTH_KM_PER_DEG = 111.32;
 var find_scans_near_default = defineTool3({
   name: "find_scans_near",
@@ -138,7 +184,7 @@ var find_scans_near_default = defineTool3({
       "id,name,location_label,center_lat,center_lng,absorption_score,flood_risk,land_cover,created_at"
     ).gte("center_lat", lat - latPad).lte("center_lat", lat + latPad).gte("center_lng", lng - lngPad).lte("center_lng", lng + lngPad).limit(200);
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    const scans = (data ?? []).map(withCurrentScore3).map((row) => {
+    const scans = (data ?? []).map(withCurrentScore).map((row) => {
       const dLat = (row.center_lat - lat) * EARTH_KM_PER_DEG;
       const dLng = (row.center_lng - lng) * EARTH_KM_PER_DEG * Math.cos(lat * Math.PI / 180);
       return { ...row, distance_km: Math.round(Math.hypot(dLat, dLng) * 100) / 100 };
@@ -180,7 +226,6 @@ function validateLandCover(value) {
 // src/lib/mcp/tools/score-land-cover.ts
 import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.26.1";
 import { z as z4 } from "npm:zod@^4";
-import { classifyFloodRisk, computeAbsorptionScore } from "npm:@/lib/absorption";
 var score_land_cover_default = defineTool4({
   name: "score_land_cover",
   title: "Score a land-cover mix",
@@ -212,7 +257,6 @@ var score_land_cover_default = defineTool4({
 // src/lib/mcp/tools/create-analysis.ts
 import { defineTool as defineTool5, ToolError as ToolError2 } from "npm:@lovable.dev/mcp-js@0.26.1";
 import { z as z5 } from "npm:zod@^4";
-import { classifyFloodRisk as classifyFloodRisk2, computeAbsorptionScore as computeAbsorptionScore2 } from "npm:@/lib/absorption";
 var recommendation = z5.object({
   title: z5.string().min(1),
   description: z5.string().min(1),
@@ -248,8 +292,8 @@ var create_analysis_default = defineTool5({
       soil: input.soil
     };
     validateLandCover(land_cover);
-    const absorption_score = computeAbsorptionScore2(land_cover);
-    const flood_risk = classifyFloodRisk2(absorption_score);
+    const absorption_score = computeAbsorptionScore(land_cover);
+    const flood_risk = classifyFloodRisk(absorption_score);
     const { data, error } = await supabaseForUser(ctx).from("analyses").insert({
       user_id: ctx.getUserId(),
       name: input.name,
@@ -280,7 +324,6 @@ var create_analysis_default = defineTool5({
 // src/lib/mcp/tools/update-analysis.ts
 import { defineTool as defineTool6, ToolError as ToolError3 } from "npm:@lovable.dev/mcp-js@0.26.1";
 import { z as z6 } from "npm:zod@^4";
-import { classifyFloodRisk as classifyFloodRisk3, computeAbsorptionScore as computeAbsorptionScore3 } from "npm:@/lib/absorption";
 var recommendation2 = z6.object({
   title: z6.string().min(1),
   description: z6.string().min(1),
@@ -327,10 +370,10 @@ var update_analysis_default = defineTool6({
     if (given === 5) {
       const land_cover = cover;
       validateLandCover(land_cover);
-      const score = computeAbsorptionScore3(land_cover);
+      const score = computeAbsorptionScore(land_cover);
       patch.land_cover = land_cover;
       patch.absorption_score = score;
-      patch.flood_risk = classifyFloodRisk3(score);
+      patch.flood_risk = classifyFloodRisk(score);
     }
     if (Object.keys(patch).length === 0) throw new ToolError3("Nothing to update.");
     const { data, error } = await supabaseForUser(ctx).from("analyses").update(patch).eq("id", input.id).select().maybeSingle();
@@ -367,7 +410,6 @@ var delete_analysis_default = defineTool7({
 // src/lib/mcp/tools/list-my-scans.ts
 import { defineTool as defineTool8, ToolError as ToolError5 } from "npm:@lovable.dev/mcp-js@0.26.1";
 import { z as z8 } from "npm:zod@^4";
-import { withCurrentScore as withCurrentScore4 } from "npm:@/lib/score-integrity";
 var list_my_scans_default = defineTool8({
   name: "list_my_scans",
   title: "List my terrain scans",
@@ -378,7 +420,7 @@ var list_my_scans_default = defineTool8({
     if (!ctx.isAuthenticated()) throw new ToolError5("Sign in to list your scans.");
     const { data, error } = await supabaseForUser(ctx).from("analyses").select("id,name,location_label,absorption_score,flood_risk,land_cover,created_at").eq("user_id", ctx.getUserId()).order("created_at", { ascending: false }).limit(limit);
     if (error) throw new ToolError5(error.message);
-    const scans = (data ?? []).map(withCurrentScore4);
+    const scans = (data ?? []).map(withCurrentScore);
     return {
       content: [{ type: "text", text: JSON.stringify(scans, null, 2) }],
       structuredContent: { scans }
@@ -387,7 +429,7 @@ var list_my_scans_default = defineTool8({
 });
 
 // src/lib/mcp/index.ts
-var projectRef = "vrdazimblhnfddijtxsc";
+var projectRef = "wzxlfrehzxyamfvzvbpg";
 var mcp_default = defineMcp({
   name: "cognisync-terrain-weaver",
   title: "cognisync-terrain-weaver",

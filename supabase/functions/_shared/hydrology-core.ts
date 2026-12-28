@@ -9,7 +9,7 @@ import {
   type HydrologyRiskZone,
   type SimBBox,
   type SimulationResponseV2,
-} from "./hydrology-contract";
+} from "./hydrology-contract.ts";
 
 type Receiver = [number, number];
 

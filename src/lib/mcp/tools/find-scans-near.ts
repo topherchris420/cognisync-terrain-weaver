@@ -1,6 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { withCurrentScore } from "@/lib/score-integrity";
+import { withCurrentScore } from "../../score-integrity";
 import { supabaseAnon } from "../supabase";
 
 const EARTH_KM_PER_DEG = 111.32;
