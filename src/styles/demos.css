@@ -10,12 +10,12 @@
 .demo-page {
   --ground: var(--field-ground);
   --plate: var(--field-surface);
-  --plate-deep: #0a1410;
+  --plate-deep: var(--mn-deep);
   --rule: var(--field-line);
-  --rule-strong: #718b7c;
+  --rule-strong: var(--mn-rule);
   --ink: var(--field-ink);
   --ink-2: var(--field-muted);
-  --ink-3: #95a89b;
+  --ink-3: var(--mn-subtle);
   --stripe: #ffc814;
   --veg: #86a947;
   --water: #46b4dc;
@@ -29,7 +29,7 @@
 /* Leave printed titles and interactive map labels in Overpass. */
 @media screen {
   .demo-page :is(.demo-case-head, .demo-index-head, .field-page-head, .outline-panel, .sites-head, .sites-empty, .city-heading, .hs-heading) h1 {
-    font-family: var(--field-serif);
+    font-family: var(--field-display);
     letter-spacing: -0.04em;
   }
   .demo-page :is(.demo-button, .city-open, .city-kicker, .hs-key, .place-form) { --stripe: var(--field-gold); }
@@ -269,3 +269,38 @@
 .demo-risks ul { margin: 0 0 6px; padding-left: 18px; list-style: disc; }
 .demo-risks li { font-size: 15px; line-height: 1.6; color: var(--ink); }
 
+
+@media screen {
+  .atlas-app.demo-page:has(.demo-index) {
+    --ground: var(--mn-paper);
+    --ink: var(--mn-ink);
+    --ink-2: var(--mn-paper-muted);
+    --ink-3: var(--mn-paper-muted);
+    --rule: var(--mn-paper-line);
+    --rule-strong: var(--mn-rule);
+    --stripe: var(--mn-action-dark);
+    background: var(--ground);
+    color: var(--ink);
+  }
+  .demo-index .editorial-kicker { color: var(--mn-action-dark); }
+  .demo-index-head { max-width: 55rem; }
+  .demo-index-head h1 { font-size: clamp(38px, 5vw, 74px); line-height: 1.08; }
+  .demo-index-head p { max-width: 60ch; }
+  .demo-case-link { gap: clamp(24px, 4vw, 56px); }
+  .demo-case-link img { border: 1px solid var(--rule); }
+  .demo-case-text .demo-place, .demo-case-question, .demo-index-foot h2 { font-family: var(--mn-display); font-weight: 400; }
+  .demo-case-text .demo-place { color: var(--mn-action-dark); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .demo-case-question { max-width: 23ch; font-size: clamp(25px, 3vw, 40px); line-height: 1.14; }
+  .demo-index-foot { margin-top: clamp(44px, 7vw, 96px); padding-top: 36px; border-top: 1px solid var(--rule); }
+
+  .demo-case-head { max-width: 60rem; border-bottom: 1px solid var(--rule); padding-bottom: 26px; }
+  .demo-case-head .demo-place { color: var(--mn-action); font: 500 12px/1.5 var(--mn-display); letter-spacing: .08em; text-transform: uppercase; }
+  .demo-case-head h1 { font-size: clamp(32px, 4.6vw, 60px); line-height: 1.1; }
+  .demo-status { max-width: 45rem; border-radius: 0; }
+  .demo-case .demo-step-name { font-family: var(--mn-display); letter-spacing: -.04em; }
+  .demo-case .demo-step-n { font-family: var(--mn-display); }
+  .demo-button { border-radius: 0; }
+  .demo-page:not(.home) .field-page-head { max-width: 48rem; padding-bottom: 18px; border-bottom: 1px solid var(--rule); }
+  .demo-page:not(.home) .field-page-head h1 { font-size: clamp(32px, 4.1vw, 54px); line-height: 1.08; }
+  .demo-page:not(.home) :is(.field-controls, .site-columns) h2 { font-family: var(--mn-display); letter-spacing: -.035em; }
+}

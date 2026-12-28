@@ -1275,6 +1275,7 @@ export default function Analyze() {
               <Compass size={16} aria-hidden="true" /> Explore the map <ChevronLeft size={14} aria-hidden="true" />
             </button>
             <div>
+              <p className="editorial-kicker">Mannahatta / Map studio</p>
               <h1>Could this place absorb more rain?</h1>
               <p className="atlas-intro-copy">Choose a place. Test a storm. Draw trees or rain gardens and see how the modeled runoff changes.</p>
             </div>

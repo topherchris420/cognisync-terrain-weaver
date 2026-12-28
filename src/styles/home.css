@@ -5,7 +5,7 @@
  * hijacked. Below it the page is paper, because that is what you leave with.
  */
 .home { --edge: max(28px, calc((100vw - 1380px) / 2)); font-size: 18px; }
-.home :is(h1, h2) { font-family: var(--field-serif); font-weight: 400; letter-spacing: -0.035em; text-wrap: balance; }
+.home :is(h1, h2) { font-family: var(--field-display); font-weight: 400; letter-spacing: -0.035em; text-wrap: balance; }
 .home main a:not(.site-start, .home-example) { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .home main a:hover { text-decoration-thickness: 2px; }
 .home main :is(a, button, input):focus-visible { outline: 3px solid var(--stripe); outline-offset: 3px; }
@@ -294,13 +294,13 @@
    scroll-controlled photograph. All screening values and map marks remain
    owned by the existing field brief, not these presentation tokens. */
 .home {
-  --home-ink: #080c0e;
-  --home-surface: #121b1d;
-  --home-paper: #f5f7f4;
-  --home-slate: #36494c;
-  --home-accent: #7be4e9;
-  --home-accent-dark: #14676e;
-  --home-mono: "Overpass Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --home-ink: var(--mn-ink);
+  --home-surface: var(--mn-surface);
+  --home-paper: var(--mn-paper);
+  --home-slate: var(--mn-line);
+  --home-accent: var(--mn-action);
+  --home-accent-dark: var(--mn-action-dark);
+  --home-mono: var(--mn-display);
   --field-ground: var(--home-ink);
   --field-surface: var(--home-surface);
   --field-line: var(--home-slate);

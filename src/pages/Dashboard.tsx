@@ -207,6 +207,7 @@ export default function Dashboard() {
       <main id="main" className="atlas-index mx-auto w-full max-w-[1436px] flex-1 px-[18px] pb-24 pt-8 sm:px-7 md:pt-14">
         <div className="atlas-index-head">
           <div>
+            <p className="editorial-kicker">Research / Terrain studies</p>
             <h1>Studies</h1>
             <p className="atlas-index-lede">
               {stats ? (

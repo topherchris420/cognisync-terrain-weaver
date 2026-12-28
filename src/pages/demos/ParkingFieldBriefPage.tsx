@@ -25,6 +25,7 @@ const ParkingFieldBriefPage = () => {
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             Queens parking lot
           </Link>
+          <span className="editorial-kicker">Field brief / Flushing, Queens</span>
           <h1>Queens field brief</h1>
           <p>
             Compare two retrofits of one city lot under the same storm. Change one, see what moves, and print the page. Then <Link to="/brief">make one for your own lot</Link>.

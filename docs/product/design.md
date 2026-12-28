@@ -5,37 +5,40 @@ Status: describes what is built in `src/styles/`, `src/components/demos/` and
 
 ## The site
 
-The home page, city studies, guided cases and shared navigation use the
-greens, warm paper tones and serif headings of the New York study. The
-map and printed brief keep their own colors for reading evidence.
+Every first-party route uses the ink/paper editorial identity, including
+the city-to-site preview, film, guided examples, portfolio, drainage study and
+map studio. The reading and screening interfaces keep the existing water,
+revision, caution and map-outline colors; color never substitutes for the evidence
+label. The printable brief retains its original white paper and functional colors.
 
 | Token | Value | Means |
 |---|---|---|
-| Field | `#0d1814`, surface `#14231e`, rule `#41584b` | Reading and navigation |
-| Ink | `#edece0`, muted `#afbeb1` | Text on green |
-| Gold | `#e9c18a` | Emphasis and primary actions |
-| Asphalt | `#000`, slab `#17191a`, rule `#2e3133` | Map studio |
-| Paper | `#fff` | What you print |
-| Stripe | `#ffc814` | Outlines and map controls |
-| Water | `#46b4dc` | Water. Nothing else |
+| Ink | `#080c0e`, surface `#121b1d`, rule `#36494c` | Navigation and work surfaces |
+| Text | `#f7f9f6`, muted `#bdc9c9` | Text on ink |
+| Action | `#7be4e9` on ink, `#14676e` on paper | Editorial headings, links and primary navigation |
+| Reading paper | `#f5f7f4` | Casebook and editorial sections |
+| Print paper | `#fff` | Existing printed brief |
+| Stripe | `#ffc814` | Outlines and map/plot controls |
+| Water | `#46b4dc` | Water model estimates |
 | Revision | `#a970d8` | A proposed change |
 | Ochre | `#cf9438` | An assumption, a conflict or a problem |
 | Good | `hsl(84 45% 58%)` | Less runoff in the Map studio and Studies |
 
-- **Type.** The editorial headings use Georgia or a local serif fallback.
-  Overpass is used for body text, controls and the printed sheet. Overpass
-  Mono sets columns of data. Both Overpass fonts are served from the site
-  (`src/assets/fonts/`, SIL Open Font License).
-- **Shape.** Nearly square corners (2 px) and thin rules frame the controls.
+- **Type.** Overpass Mono sets editorial headings and instrument labels;
+  Overpass remains the body, controls, map labels and printed sheet typeface.
+  The unchanged local font files and SIL Open Font License live in
+  `public/fonts/` so the static first-party pages load the same fonts.
+- **Shape.** Square corners, thin rules, and contrasting ink/paper sections.
   A shaded background keeps text readable over the aerial.
-- **The front page** pairs the address search with a direct link to the
-  Queens brief. New York City and Washington, DC have equal links to
-  their studies. A parking lot in Queens stays in view while you scroll
-  through the photograph, the outline, the runoff and the change
-  (`LotStory.tsx`). The figures come from the brief. The photograph is the City
-  of New York's 2016 orthoimagery (CC BY 4.0), credited on the image.
-- `src/styles/site.css` defines the shared field colors. `src/styles/demos.css`
-  applies them to guided cases. Map and dialog defaults live in `src/index.css`.
+- **The front page** pairs address search with a direct link to the Queens
+  brief, and equal New York and Washington, DC links. The scroll-controlled
+  Queens aerial, outline, storm and intervention use the existing brief
+  figures and City of New York 2016 orthoimagery (CC BY 4.0), credited on the image.
+- `public/brand.css` holds shared identity tokens. `src/styles/site.css`
+  maps them onto shared navigation and reading surfaces; route styles retain
+  functional evidence colors, responsive behavior and print rules.
+- The sandboxed OpenCities frame uses local system fonts and matching neutral
+  colors without any change to its script, CSP, sandbox or data requests.
 
 ## The guided cases
 

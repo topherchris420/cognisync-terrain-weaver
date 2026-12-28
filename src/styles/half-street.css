@@ -89,3 +89,11 @@
   .hs-note p { font-size:10pt; }
   .hs-note .hs-print { min-height:70pt; border-bottom:1px solid #999; margin-bottom:12pt; }
 }
+
+@media screen {
+  .hs-wrap .hs-heading { padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
+  .hs-wrap :is(.hs-heading h1, h2, .hs-result strong) { font-family: var(--mn-display); letter-spacing: -.045em; }
+  .hs-wrap .hs-heading h1 { font-size: clamp(36px, 5vw, 72px); }
+  .hs-wrap .hs-result { border: 1px solid var(--rule); background: var(--mn-surface); }
+  .hs-wrap button[aria-pressed=true], .hs-wrap .hs-notes-actions button { background: var(--mn-action); color: var(--mn-ink); }
+}

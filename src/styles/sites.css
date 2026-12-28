@@ -213,3 +213,13 @@ li[data-finding="na"] .check-result { border-color: var(--rule-strong); }
   .site-outcome strong { font-size: 24px; }
   .site-facts > div { grid-template-columns: 8rem minmax(0, 1fr); }
 }
+
+@media screen {
+  .sites-page .sites-head { padding-bottom: 30px; border-bottom: 1px solid var(--rule); }
+  .sites-page .sites-head .editorial-kicker { font-size: 12px; color: var(--mn-action); margin: 0 0 14px; line-height: 1.5; }
+  .sites-page :is(h2, .sites-table td b) { font-family: var(--mn-display); letter-spacing: -.04em; }
+  .sites-page .sites-empty { background: var(--mn-surface); border: 1px solid var(--rule); padding: clamp(22px, 4vw, 40px); max-width: 54rem; }
+  .sites-page > .sites-empty:first-child { padding: clamp(22px, 4vw, 40px); border-top: 1px solid var(--rule); }
+  .sites-page .sites-note { border-left-color: var(--mn-action); }
+  .sites-page .sites-table thead th { font-family: var(--mn-display); }
+}
