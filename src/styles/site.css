@@ -50,3 +50,25 @@
 }
 @media (max-width: 359px) { .site-nav nav a { padding: 0 8px; white-space: nowrap; } .site-nav nav a[aria-current]::after { inset-inline: 8px; } }
 @media print { .site-nav, .site-foot { display: none !important; } }
+
+/* Shared editorial navigation. The map, screening surfaces, reports and
+   evidence colors still use their original route-specific design tokens. */
+.site-nav, .site-foot {
+  --field-ground: #080c0e;
+  --field-line: #36494c;
+  --field-ink: #f7f9f6;
+  --field-muted: #bdc9c9;
+  --field-gold: #7be4e9;
+}
+.site-nav nav, .site-start, .site-foot-line { font-family: "Overpass Mono", ui-monospace, SFMono-Regular, Consolas, monospace; }
+.site-nav nav a { padding-inline: 14px; font-size: 14px; }
+.site-start { border-radius: 0; font-size: 14px; }
+.site-name { font-weight: 700; }
+.site-foot-line { max-width: 17ch; line-height: 1.12; }
+@media (max-width: 860px) {
+  .site-nav nav a { padding-inline: 8px; font-size: 12px; white-space: nowrap; }
+  .site-start { font-size: 12px; padding-inline: 14px; }
+}
+@media (max-width: 359px) {
+  .site-nav nav a { padding-inline: 5px; font-size: 11px; }
+}

@@ -289,3 +289,145 @@
 .home-film div > a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 .home-film-credit { font-size: 15px; color: var(--ink-2); margin-top: 16px; }
 @media (max-width: 860px) { .home-film { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 56px; } }
+
+/* Editorial front door. Neutral ink and paper alternate around the existing
+   scroll-controlled photograph. All screening values and map marks remain
+   owned by the existing field brief, not these presentation tokens. */
+.home {
+  --home-ink: #080c0e;
+  --home-surface: #121b1d;
+  --home-paper: #f5f7f4;
+  --home-slate: #36494c;
+  --home-accent: #7be4e9;
+  --home-accent-dark: #14676e;
+  --home-mono: "Overpass Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --field-ground: var(--home-ink);
+  --field-surface: var(--home-surface);
+  --field-line: var(--home-slate);
+  --field-ink: #f7f9f6;
+  --field-muted: #bdc9c9;
+  --field-gold: var(--home-accent);
+  --plate-deep: #0b1113;
+  --rule-strong: #71878a;
+  --edge: max(32px, calc((100vw - 1380px) / 2));
+}
+.home main :is(h1, h2) { font-family: var(--home-mono); font-weight: 400; letter-spacing: -.055em; }
+.home .home-kicker {
+  margin: 0 0 22px;
+  color: var(--home-accent);
+  font: 500 12px/1.5 var(--home-mono);
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  text-wrap: pretty;
+}
+.home .home-pitch .home-arrival-kicker { margin-top: 0; }
+.home .home-pitch h1 { font-size: clamp(40px, 4.4vw, 66px); line-height: 1.04; text-wrap: wrap; }
+.home-pitch h1 span { display: block; }
+.home-pitch h1 em { display: inline; color: var(--home-accent); font-style: normal; }
+.home .story-step--first > div { width: min(45rem, 60vw); }
+.home .story-photo::after {
+  background: linear-gradient(90deg, rgb(8 12 14 / .97) 0%, rgb(8 12 14 / .94) 17%, rgb(8 12 14 / .80) 37%, rgb(8 12 14 / .25) 62%, transparent 84%);
+}
+.home .story-credit { background: rgb(8 12 14 / .80); font-family: var(--home-mono); font-size: 11px; }
+.home .story-survey-label { color: var(--ink); background: var(--home-ink); border-color: var(--home-slate); }
+.home .story-step h2 { font-size: clamp(34px, 3.65vw, 58px); }
+.home .story-step .story-step-kicker { margin: 0 0 14px; color: var(--home-accent); font: 500 12px/1.5 var(--home-mono); letter-spacing: .11em; }
+.home .story-scroll { border: 1px solid var(--home-slate); padding-inline: 16px; font-family: var(--home-mono); }
+.home-pitch .place-form > div:first-of-type { gap: 8px; }
+.home .home-pitch .place-form input { border-color: var(--rule-strong); background: var(--home-ink); }
+.home .home-pitch .place-form button[type="submit"] { background: var(--home-accent); color: var(--home-ink); border-radius: 0; }
+.home .home-pitch .home-example { border-radius: 0; font-weight: 500; }
+.home-cities span { font-family: var(--home-mono); }
+.home .home-cities a { font-weight: 500; }
+.home .home-pitch .home-aside { color: var(--ink-2); }
+
+/* An asymmetric editorial pause before the product film. No scroll trap. */
+.home-thesis {
+  --stripe: var(--home-accent-dark);
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  align-items: start;
+  gap: 32px 72px;
+  padding: clamp(72px, 10vw, 150px) var(--edge);
+  background: var(--home-paper);
+  color: var(--home-ink);
+}
+.home-thesis .home-kicker, .home-take .home-kicker, .home-limits .home-kicker { color: var(--home-accent-dark); }
+.home-thesis h2 { max-width: 16ch; font-size: clamp(40px, 5.1vw, 77px); line-height: 1.08; text-wrap: balance; }
+.home-thesis div > p { max-width: 45ch; margin-top: 24px; font-size: clamp(18px, 1.7vw, 23px); line-height: 1.55; }
+.home-text-link { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 16px; font-family: var(--home-mono); font-size: 16px; }
+.home-text-link svg { color: var(--home-accent-dark); }
+
+.home-film {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+  padding: clamp(64px, 8vw, 124px) var(--edge);
+  background: var(--home-ink);
+  border-block: 1px solid var(--home-slate);
+}
+.home-film-poster { overflow: hidden; border: 1px solid var(--home-slate); }
+.home-film-poster img { width: 100%; aspect-ratio: 16/9; object-fit: cover; transition: transform 350ms ease; }
+.home-film-poster:hover img { transform: scale(1.025); }
+.home-film > div { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 12px 60px; align-items: start; }
+.home-film .home-film-kicker { grid-column: 1/-1; margin-bottom: 2px; }
+.home-film h2 { grid-column: 1; grid-row: 2/5; margin: 0; font-size: clamp(36px, 5vw, 68px); }
+.home-film > div > :not(h2, .home-film-kicker) { grid-column: 2; }
+.home-film-credit { margin-top: 8px; }
+.home-film div > a { font-family: var(--home-mono); color: var(--home-accent); }
+
+.home-take, .home-limits {
+  padding-block: clamp(72px, 10vw, 144px);
+  background: var(--home-paper);
+  color: var(--home-ink);
+}
+.home .home-take h2, .home .home-limits h2, .home .home-sites h2 {
+  font-size: clamp(38px, 4.7vw, 66px);
+  line-height: 1.08;
+}
+.home-take-list label::before { background: var(--home-accent-dark); }
+.home-take-list strong { font-family: var(--home-mono); font-size: 21px; }
+.home-take > img { border-color: #ccd9d9; box-shadow: 0 16px 36px rgb(8 12 14 / .08); }
+.home-sites { padding-top: clamp(72px, 10vw, 144px); background: var(--home-ink); }
+.home-sites > div { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
+.home-sites > div .home-kicker { grid-column: 1/-1; grid-row: 1; margin: 0; font-size: 12px; }
+.home-sites > div h2 { grid-row: 2/4; }
+.home-sites > div p:not(.home-kicker) { grid-column: 2; }
+.home-sites img { border: 1px solid var(--home-slate); border-bottom: 0; }
+.home-sites a { color: var(--home-accent); font-family: var(--home-mono); font-weight: 400; }
+.home-limits-heading .home-kicker { margin-top: 0; }
+.home-limits p:not(.home-kicker) { color: #27383b; }
+.home-limits a { color: #104e55; font-weight: 600; }
+.home-more { padding-block: clamp(64px, 8vw, 126px); background: var(--home-surface); }
+.home-more h2 { color: var(--ink); max-width: 16ch; font-size: clamp(36px, 4.8vw, 62px); line-height: 1.1; }
+.home-more ul { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: 48px; border-top: 1px solid var(--home-slate); border-bottom: 1px solid var(--home-slate); }
+.home-more li { display: block; border: 0; padding: 28px 22px 32px 0; }
+.home-more li + li { border-left: 1px solid var(--home-slate); padding-left: 24px; }
+.home-more li a { display: flex; gap: 10px; align-items: center; justify-content: space-between; min-height: 50px; font: 400 clamp(22px, 2.5vw, 33px)/1.15 var(--home-mono); letter-spacing: -.05em; }
+.home-more li a svg { color: var(--home-accent); flex-shrink: 0; }
+.home-more li span { display: block; margin-top: 18px; }
+
+@media (max-width: 1100px) and (min-width: 861px) {
+  .home .story-step--first > div { width: min(43rem, 69vw); }
+}
+@media (max-width: 860px) {
+  .home { --edge: 18px; }
+  .home .story-step--first > div { width: 100%; background: linear-gradient(var(--home-ink), rgb(8 12 14 / .94)); }
+  .home .story-photo::after { background: linear-gradient(180deg, var(--home-ink) 34%, transparent 77%); }
+  .home .home-pitch h1 { font-size: clamp(32px, 7.5vw, 53px); }
+  .home .home-kicker { margin-bottom: 14px; font-size: 11px; letter-spacing: .085em; }
+  .home .story-step h2 { font-size: clamp(29px, 7vw, 42px); }
+  .home-thesis { grid-template-columns: minmax(0,1fr); gap: 12px; padding-block: 64px; }
+  .home-thesis h2 { font-size: clamp(34px, 8vw, 51px); }
+  .home-film > div { display: block; }
+  .home-film h2 { font-size: clamp(34px, 8vw, 51px); margin-block: 12px 16px; }
+  .home-take-list strong { font-size: 19px; }
+  .home-more ul { grid-template-columns: minmax(0,1fr); margin-top: 24px; }
+  .home-more li, .home-more li + li { border-left: 0; padding: 20px 0; }
+  .home-more li + li { border-top: 1px solid var(--home-slate); }
+  .home-more li span { margin-top: 6px; }
+}
+@media (max-width: 860px) and (max-height: 670px) {
+  .home .home-pitch .home-arrival-kicker { margin-bottom: 6px; font-size: 10px; }
+  .home .home-pitch h1 { font-size: clamp(27px, 7vw, 34px); }
+  .home .story-step--first > div { background: var(--home-ink); }
+}

@@ -139,6 +139,7 @@ export function LotStory({ children }: { children: ReactNode }) {
           <>
             <section className="story-step" aria-labelledby="story-outline">
               <div>
+                <p className="home-kicker story-step-kicker">01 / The outline</p>
                 <h2 id="story-outline">Outline the pavement</h2>
                 <p>
                   This is a city lot in Flushing, Queens: <strong>{formatArea(brief.site.areaM2)}</strong> of asphalt inside its mapped outline. For yours, mark the corners on satellite imagery.
@@ -147,6 +148,7 @@ export function LotStory({ children }: { children: ReactNode }) {
             </section>
             <section className="story-step" aria-labelledby="story-storm">
               <div>
+                <p className="home-kicker story-step-kicker">02 / The storm</p>
                 <h2 id="story-storm">Put a storm on it</h2>
                 <p>
                   <strong>{formatStormDepth(brief.storm.mm)}</strong> of rain sends <strong>{formatVolume(brief, brief.baseline)} ft³</strong> off the lot. The blue square holds that much, one foot deep, to scale.
@@ -160,6 +162,7 @@ export function LotStory({ children }: { children: ReactNode }) {
             </section>
             <section className="story-step" aria-labelledby="story-change">
               <div>
+                <p className="home-kicker story-step-kicker">03 / The intervention</p>
                 <h2 id="story-change">Change one thing</h2>
                 <div className="story-options" role="radiogroup" aria-label="Retrofit">
                   {PARKING_FIELD_OPTIONS.map((x) => (

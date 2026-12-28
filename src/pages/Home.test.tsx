@@ -28,6 +28,19 @@ const open = (at = "/") =>
   );
 
 describe("front page", () => {
+  it("keeps the editorial introduction tied to the real screening workflow", async () => {
+    open();
+    expect(await screen.findByRole("heading", { name: "How much rain could your lot hold?" })).toBeVisible();
+    const intro = screen.getByRole("region", { name: "The next possibility is beneath our feet." });
+    expect(intro).toHaveTextContent("same modeled storm");
+    expect(within(intro).getByRole("link", { name: "Start with your lot" })).toHaveAttribute("href", "/brief");
+    expect(await screen.findByRole("heading", { name: "Outline the pavement" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Put a storm on it" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Change one thing" })).toBeVisible();
+    expect(screen.getByText("With thanks to William Zhu and the OpenCities contributors.")).toBeVisible();
+    expect(screen.getByRole("navigation", { name: "The research behind it" })).toBeVisible();
+  });
+
   it("sends an address to the outline step", async () => {
     open();
     fireEvent.change(await screen.findByLabelText(/Address or place/), { target: { value: " 12 Main St, Kingston NY " } });
