@@ -26,6 +26,7 @@ function Take() {
   return (
     <section className="home-take" aria-labelledby="home-take-title">
       <div className="home-take-text">
+        <p className="home-kicker">02 / From screen to field</p>
         <h2 id="home-take-title">Take it to the site</h2>
         <div className="home-take-list" role="radiogroup" aria-label="Show a page">
           {TAKE.map((t) => (
@@ -60,7 +61,8 @@ const Home = () => {
       <main id="main">
         <LotStory>
           <div className="home-pitch">
-            <h1>How much rain could <em>your lot hold?</em></h1>
+            <p className="home-kicker home-arrival-kicker">Urban field screening / Vers3Dynamics</p>
+            <h1><span>How much rain</span> <span>could <em>your lot hold?</em></span></h1>
             <p>Compare runoff and cost for a rain garden or permeable paving. Bring a one-page brief to the site.</p>
             <form className="place-form" role="search" onSubmit={find}>
               <label htmlFor="home-find">Address or place in the United States</label>
@@ -81,12 +83,20 @@ const Home = () => {
           </div>
         </LotStory>
 
+        <section className="home-thesis" aria-labelledby="home-thesis-title">
+          <p className="home-kicker">01 / Places we already have</p>
+          <div>
+            <h2 id="home-thesis-title">The next possibility is beneath our feet.</h2>
+            <p>Start with a real place. Compare a greener surface under the same modeled storm, then carry what the records leave open into your next site visit.</p>
+            <Link to="/brief" className="home-text-link">Start with your lot <ArrowUpRight aria-hidden="true" size={19} /></Link>
+          </div>
+        </section>
         <section className="home-film" aria-labelledby="home-film-title">
           <a className="home-film-poster" href="/film/index.html" aria-label="Watch Where does the rain go?">
             <img src="/film/poster.webp" alt="" width={960} height={540} loading="lazy" />
           </a>
           <div>
-            <p className="home-film-kicker">A short film · 42 seconds</p>
+            <p className="home-kicker home-film-kicker">Field film / 42 seconds</p>
             <h2 id="home-film-title">Where does the rain go?</h2>
             <p>From a single drop to the places we share. A film about the possibilities already beneath our feet.</p>
             <a href="/film/index.html">Watch the film <ArrowUpRight aria-hidden="true" size={17} /></a>
@@ -98,6 +108,7 @@ const Home = () => {
 
         <section className="home-sites" aria-labelledby="home-sites-title">
           <div>
+            <p className="home-kicker">03 / A portfolio of places</p>
             <h2 id="home-sites-title">Weigh every lot you have</h2>
             <p>Save a brief and it joins the others under one storm, with what the records leave open and what each visit found. A scenario changes only when a preparer and a reviewer both sign.</p>
             <p>
@@ -111,7 +122,10 @@ const Home = () => {
         </section>
 
         <section className="home-limits" aria-labelledby="home-limits-title">
-          <h2 id="home-limits-title">What it can’t tell you</h2>
+          <div className="home-limits-heading">
+            <p className="home-kicker">04 / Evidence boundary</p>
+            <h2 id="home-limits-title">What it can’t tell you</h2>
+          </div>
           <div>
             <p>
               The <Link to="/drainage">drainage study</Link> goes further. Test when water may pool, size a shared outlet, check local volume rules and compare field tests with a provider’s written guarantee.
@@ -128,18 +142,19 @@ const Home = () => {
         </section>
 
         <nav className="home-more" aria-label="The research behind it">
+          <p className="home-kicker">05 / Open research</p>
           <h2>The research behind it</h2>
           <ul>
             <li>
-              <Link to="/demos">Worked examples</Link>
+              <Link to="/demos">Worked examples <ArrowUpRight aria-hidden="true" size={23} /></Link>
               <span>The Queens lot in full, a vineyard in Georgia and an eroding hillslope.</span>
             </li>
             <li>
-              <Link to="/analyze">Map studio</Link>
+              <Link to="/analyze">Map studio <ArrowUpRight aria-hidden="true" size={23} /></Link>
               <span>Whole neighborhoods: land cover, modeled storms and historical maps.</span>
             </li>
             <li>
-              <a href={`${SITE.repoUrl}/blob/main/experiments/INDEX.md`}>Experiments</a>
+              <a href={`${SITE.repoUrl}/blob/main/experiments/INDEX.md`}>Experiments <ArrowUpRight aria-hidden="true" size={23} /></a>
               <span>Every registered test, including the ones that failed.</span>
             </li>
           </ul>
