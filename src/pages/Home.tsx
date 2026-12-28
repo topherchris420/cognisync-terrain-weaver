@@ -81,6 +81,19 @@ const Home = () => {
           </div>
         </LotStory>
 
+        <section className="home-film" aria-labelledby="home-film-title">
+          <a className="home-film-poster" href="/film/index.html" aria-label="Watch Where does the rain go?">
+            <img src="/film/poster.webp" alt="" width={960} height={540} loading="lazy" />
+          </a>
+          <div>
+            <p className="home-film-kicker">A short film · 42 seconds</p>
+            <h2 id="home-film-title">Where does the rain go?</h2>
+            <p>From a single drop to the places we share. A film about the possibilities already beneath our feet.</p>
+            <a href="/film/index.html">Watch the film <ArrowUpRight aria-hidden="true" size={17} /></a>
+            <p className="home-film-credit">With thanks to William Zhu and the OpenCities contributors.</p>
+          </div>
+        </section>
+
         <Take />
 
         <section className="home-sites" aria-labelledby="home-sites-title">
