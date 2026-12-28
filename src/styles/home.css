@@ -278,3 +278,14 @@
 @media print {
   .story-survey, .story-scroll { display: none; }
 }
+
+/* Optional film: only a still poster is requested on the home page. */
+.home-film { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: 36px 80px; padding: 72px var(--edge); background: var(--field-ground); color: var(--ink); }
+.home-film-poster { display: block; }
+.home-film-poster img { display: block; width: 100%; height: auto; }
+.home-film h2 { font-size: clamp(34px, 4vw, 56px); line-height: 1.05; margin-block: 12px 20px; }
+.home-film p { line-height: 1.5; }
+.home-film-kicker { color: var(--field-gold); font-size: 14px; font-weight: 600; letter-spacing: .06em; }
+.home-film div > a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.home-film-credit { font-size: 15px; color: var(--ink-2); margin-top: 16px; }
+@media (max-width: 860px) { .home-film { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 56px; } }

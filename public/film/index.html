@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Where does the rain go? A short creative film from Mannahatta.">
+  <title>Where does the rain go? | Mannahatta</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #11271f; color: #f5f4eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100%, 1040px); margin: 0 auto; padding: 30px clamp(18px, 4vw, 60px) 80px; }
+    a { color: #f7d77b; text-underline-offset: .2em; overflow-wrap: anywhere; }
+    a:focus-visible, video:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+    .back { display: inline-block; min-height: 44px; padding: 12px 0; }
+    .kicker { font-size: .85rem; font-weight: 600; color: #f7d77b; }
+    h1, h2 { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.03em; }
+    h1 { font-size: clamp(2.4rem, 8vw, 4.6rem); line-height: 1; margin: .3em 0; }
+    h2 { font-size: clamp(1.6rem, 5vw, 2.4rem); margin: .6em 0; }
+    p, li { line-height: 1.6; }
+    video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border: 1px solid #8d9c90; margin: 28px 0; }
+    section { margin-top: 42px; border-top: 1px solid #607669; padding-top: 20px; }
+    ol, ul { padding-left: 1.5em; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/">← Back to Mannahatta</a>
+    <p class="kicker">A film by Vers3Dynamics · 42 seconds</p>
+    <h1>Where does the rain go?</h1>
+    <p>From a single drop to the places we share. A visual introduction to Mannahatta.</p>
+    <video controls playsinline preload="none" poster="./poster.webp" width="1920" height="1080" aria-label="Where does the rain go?">
+      <source src="./where-does-the-rain-go.mp4" type="video/mp4">
+      Your browser does not support embedded video. <a href="./where-does-the-rain-go.mp4">Download the film.</a>
+    </video>
+    <p>With thanks to <a href="https://github.com/william-wei-zhu">William Zhu</a> and the <a href="https://github.com/william-wei-zhu/opencities">OpenCities contributors</a>.</p>
+    <p><a href="/demos/parking-lot/brief">Try the Queens field brief</a> · <a href="/">Explore Mannahatta</a></p>
+    <section aria-labelledby="description">
+      <h2 id="description">Visual description</h2>
+      <p>A rendered droplet falls into a ripple. At sunset a real photograph of New York's skyline moves gently into view, asking where the rain goes. The film outlines a Queens parking lot and shows two modeled alternatives for one inch of rainfall: a rain garden covering 6% and permeable paving covering 30%. Estimated runoff kept on site is 1,240 and 1,410 cubic feet, respectively. A real Washington Monument time-lapse leads to an illustrative Half Street SW map, inviting a visitor to walk the block with a field brief. A rendered Earth glows with nighttime city lights, followed by the Mannahatta wordmark and thanks to William Zhu and OpenCities. The score accompanies the visual journey.</p>
+      <p>These are modeled design estimates, not measured runoff or flood forecasts. The film is an artistic introduction, not a site survey or evidence that an intervention was built or validated.</p>
+    </section>
+    <section aria-labelledby="credits">
+      <h2 id="credits">Source credits</h2>
+      <ul>
+        <li><a href="https://commons.wikimedia.org/wiki/File:New_york_city_sunset.jpg">New york city sunset</a> by Jpaul10 (Paul GaNun), <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> (cropped, color graded, animated, and titled).</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Washington_monument_timelapse.webm">Washington monument timelapse</a> by Jonmallard, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (excerpted, retimed, reframed, color graded, and titled).</li>
+        <li>Queens orthoimagery © <a href="https://data.cityofnewyork.us/d/f2kq-825w">City of New York, 2016</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; map outlines © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</li>
+        <li>Rendered macro and Earth scenes; Earth imagery adapted from <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">NASA Earth Observatory, Black Marble 2016</a> (NASA/NOAA). No endorsement implied.</li>
+      </ul>
+      <p>Third-party media retain their respective licenses and are not relicensed under the repository's MIT software license. <a href="./credits.md">Full source notes</a>.</p>
+    </section>
+  </main>
+</body>
+</html>

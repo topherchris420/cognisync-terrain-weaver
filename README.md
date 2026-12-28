@@ -14,6 +14,14 @@ Mannahatta is a map-based design instrument for exploring how the ground beneath
 
 *Flushing, Queens. A mapped parking lot and an illustrative rain garden covering 6% of its area. For one inch of rain, the model estimates 1,240 of 1,880 cubic feet of runoff kept out, at an estimated construction cost of about $31,000. Not a survey, flood simulation, or construction drawing.*
 
+## Where does the rain go?
+
+[![A drop of water falls into a ripple, from the 42-second Mannahatta film.](public/film/poster.webp)](https://phaseroot.vercel.app/film/index.html)
+
+**[Watch the film](https://phaseroot.vercel.app/film/index.html)** · 42 seconds · [Visual description and source credits](public/film/credits.md)
+
+An artistic introduction, not a measured demonstration of rainfall or flooding. With thanks to William Zhu and the OpenCities contributors.
+
 ## From a city to a single corner.
 
 Explore neighborhoods in New York City and Washington, DC with the optional OpenCities 3D viewer. Then return to the mapped ground to examine a specific parking lot.

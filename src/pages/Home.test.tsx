@@ -73,6 +73,22 @@ describe("front page", () => {
     expect(screen.getByRole("button", { name: "Find the lot" })).toBeEnabled();
   });
 
+  it("features an optional film without mounting a video or replacing the educational story", async () => {
+    open();
+    const film = await screen.findByRole("link", { name: "Watch the film" });
+    expect(film).toHaveAttribute("href", "/film/index.html");
+    expect(document.querySelector("video, iframe, source[type='video/mp4']")).toBeNull();
+    expect(screen.getByRole("link", { name: "See the Queens lot" })).toHaveAttribute("href", "#story-outline");
+    expect(screen.getByRole("link", { name: "Try a real example" })).toHaveAttribute("href", "/demos/parking-lot/brief");
+    const staticPage = new DOMParser().parseFromString(readFileSync("public/film/index.html", "utf8"), "text/html");
+    const player = staticPage.querySelector("video");
+    expect(player?.hasAttribute("controls")).toBe(true);
+    expect(player?.hasAttribute("autoplay")).toBe(false);
+    expect(player?.getAttribute("preload")).toBe("none");
+    expect(staticPage.body.textContent).toContain("William Zhu");
+    expect(staticPage.body.textContent).toContain("Visual description");
+  });
+
   it("shows the brief’s own numbers, live, and opens that scenario", async () => {
     open();
     fireEvent.change(await screen.findByRole("slider"), { target: { value: "9" } });
