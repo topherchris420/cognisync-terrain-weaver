@@ -1,3 +1,5 @@
+<div align="center">
+
 # Mannahatta
 
 ## Every place has another possibility.
@@ -11,6 +13,8 @@ Mannahatta is a map-based design instrument for exploring how the ground beneath
 **[Study drainage](https://phaseroot.vercel.app/drainage)** · [Try a worked example](docs/product/half-street-drainage.pdf) · [Read the field guide](docs/product/drainage.md)
 
 [![The Mannahatta home page showing an outlined Queens parking lot with a proposed rain garden along its low side.](docs/images/home.jpg)](https://phaseroot.vercel.app/)
+
+</div>
 
 *Flushing, Queens. A mapped parking lot and an illustrative rain garden covering 6% of its area. For one inch of rain, the model estimates 1,240 of 1,880 cubic feet of runoff kept out, at an estimated construction cost of about $31,000. Not a survey, flood simulation, or construction drawing.*
 
