@@ -1,7 +1,7 @@
 // Edge function: analyze-terrain
 // - Accepts a satellite JPEG (data URL) + map viewport metadata
-// - Uses Gemini 3.8 Flash directly when GEMINI_API_KEY is configured, and the
-//   backup Flash models when it is busy
+// - Uses Gemini 3.5 Flash-Lite directly when GEMINI_API_KEY is configured, and
+//   the backup Flash models when it is busy
 //   (with the existing Lovable gateway retained as a backward-compatible fallback)
 // - Computes an Urban Absorption Score and generates adaptation recommendations
 // - Persists the result to the public.analyses table
@@ -23,9 +23,9 @@ const CLAUDE_MODEL = Deno.env.get("ANTHROPIC_MODEL") ?? "claude-sonnet-5";
 
 // Prefer Google's Gemini API so the project can use the Gemini free tier directly.
 // Keep the Lovable gateway as a backward-compatible fallback for existing deployments.
-const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.8-flash";
+const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
 const GEMINI_BACKUP_MODELS =
-  Deno.env.get("GEMINI_BACKUP_MODELS") ?? "gemini-3.6-flash,gemini-3.5-flash-lite";
+  Deno.env.get("GEMINI_BACKUP_MODELS") ?? "gemini-3.6-flash,gemini-3.8-flash";
 // Native generateContent API. The OpenAI-compatible route
 // (/v1beta/openai/chat/completions) returns spurious 503 "high demand" errors
 // when response_format JSON mode is used, while the native route with
