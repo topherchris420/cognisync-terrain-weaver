@@ -1,6 +1,7 @@
 // Edge function: analyze-terrain
 // - Accepts a satellite JPEG (data URL) + map viewport metadata
-// - Uses Gemini 3.8 Flash directly when GEMINI_API_KEY is configured
+// - Uses Gemini 3.8 Flash directly when GEMINI_API_KEY is configured, and the
+//   backup Flash models when it is busy
 //   (with the existing Lovable gateway retained as a backward-compatible fallback)
 // - Computes an Urban Absorption Score and generates adaptation recommendations
 // - Persists the result to the public.analyses table
@@ -14,6 +15,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.110.2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2.110.2/cors";
 import { generateRecommendations } from "../_shared/recommendations.ts";
+import { generateWithGemini, geminiModels } from "../_shared/gemini.ts";
 
 import { validateLandCover } from "../_shared/land-cover.ts";
 
@@ -22,6 +24,8 @@ const CLAUDE_MODEL = Deno.env.get("ANTHROPIC_MODEL") ?? "claude-sonnet-5";
 // Prefer Google's Gemini API so the project can use the Gemini free tier directly.
 // Keep the Lovable gateway as a backward-compatible fallback for existing deployments.
 const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.8-flash";
+const GEMINI_BACKUP_MODELS =
+  Deno.env.get("GEMINI_BACKUP_MODELS") ?? "gemini-3.6-flash,gemini-3.5-flash-lite";
 // Native generateContent API. The OpenAI-compatible route
 // (/v1beta/openai/chat/completions) returns spurious 503 "high demand" errors
 // when response_format JSON mode is used, while the native route with
@@ -166,69 +170,57 @@ function toGeminiBody(payload: Record<string, unknown>) {
   };
 }
 
-async function callGemini(payload: Record<string, unknown>, provider: AIProvider) {
-  const url = `${GEMINI_API_BASE}/models/${provider.model}:generateContent`;
-  const body = JSON.stringify(toGeminiBody(payload));
-  let res: Response | null = null;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    res = await fetch(url, {
-      method: "POST",
-      headers: { "x-goog-api-key": provider.apiKey, "Content-Type": "application/json" },
-      body,
-    });
-    if (res.status !== 503) break;
-    await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
-  }
-  if (!res) throw new Error("Gemini request did not complete");
-  return res;
+function aiError(provider: AIProvider, status: number): Response {
+  console.error(`${provider.name} AI request failed with status ${status}`);
+  return new Response(
+    JSON.stringify({
+      error:
+        status === 429
+          ? "Rate limit exceeded. Try again shortly."
+          : status === 402
+          ? "AI credits exhausted. Add credits to your workspace."
+          : "AI request failed.",
+      status,
+    }),
+    { status, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+  );
 }
 
-async function callAI(payload: Record<string, unknown>, provider: AIProvider) {
-  const res =
-    provider.name === "gemini"
-      ? await callGemini(payload, provider)
-      : await fetch(provider.url, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${provider.apiKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ ...payload, model: provider.model }),
-        });
-
-  if (!res.ok) {
-    console.error(`${provider.name} AI request failed with status ${res.status}`);
-    throw new Response(
-      JSON.stringify({
-        error:
-          res.status === 429
-            ? "Rate limit exceeded. Try again shortly."
-            : res.status === 402
-            ? "AI credits exhausted. Add credits to your workspace."
-            : "AI request failed.",
-        status: res.status,
-      }),
-      {
-        status: res.status,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
-    );
+/** `startAt` skips models that were just found busy: pass the one that answered. */
+async function callAI(
+  payload: Record<string, unknown>,
+  provider: AIProvider,
+  startAt?: string,
+): Promise<{ content: string; model: string }> {
+  if (provider.name === "gemini") {
+    const models = geminiModels(provider.model, GEMINI_BACKUP_MODELS);
+    const result = await generateWithGemini({
+      models: models.slice(Math.max(0, models.indexOf(startAt ?? provider.model))),
+      apiKey: provider.apiKey,
+      apiBase: provider.url,
+      body: toGeminiBody(payload),
+    });
+    if (!result.ok) throw aiError(provider, result.status);
+    return { content: result.content, model: result.model };
   }
 
-  const data = await res.json();
-  const content: string | undefined =
-    provider.name === "gemini"
-      ? data?.candidates?.[0]?.content?.parts
-          ?.map((p: { text?: string }) => p.text ?? "")
-          .join("") || undefined
-      : data?.choices?.[0]?.message?.content;
+  const res = await fetch(provider.url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${provider.apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ ...payload, model: provider.model }),
+  });
+  if (!res.ok) throw aiError(provider, res.status);
+  const content: string | undefined = (await res.json())?.choices?.[0]?.message?.content;
   if (!content) {
     throw new Response(
       JSON.stringify({ error: "AI returned no content." }),
       { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   }
-  return content;
+  return { content, model: provider.model };
 }
 
 function safeParseJson<T>(raw: string): T | null {
@@ -336,7 +328,7 @@ Classes:
 Return STRICT JSON only, no prose, no code fence:
 {"pavement":number,"buildings":number,"vegetation":number,"water":number,"soil":number,"notes":"one short sentence describing what you saw"}`;
 
-    const classifyRaw = await callAI(
+    const classification = await callAI(
       {
         messages: [
           {
@@ -357,10 +349,10 @@ Return STRICT JSON only, no prose, no code fence:
     );
 
     const parsed = safeParseJson<Partial<LandCover> & { notes?: string }>(
-      classifyRaw,
+      classification.content,
     );
     if (!parsed) {
-      return jsonError(502, "AI returned unparseable classification.", classifyRaw);
+      return jsonError(502, "AI returned unparseable classification.", classification.content);
     }
 
     let cover: LandCover;
@@ -378,7 +370,7 @@ Return STRICT JSON only, no prose, no code fence:
           classification: {
             land_cover: cover,
             notes: aiNotes,
-            model: aiProvider.model,
+            model: classification.model,
             provider: aiProvider.name,
             diagnostic: true,
           },
@@ -409,19 +401,25 @@ Return STRICT JSON only:
 
 Use category "green" for vegetation/bioswales, "blue" for water storage/drainage, "gray" for engineered concrete solutions.`;
 
+    let adviceModel = classification.model;
     const advice = await generateRecommendations({
       prompt: recPrompt,
       apiKey: Deno.env.get("ANTHROPIC_API_KEY"),
       model: CLAUDE_MODEL,
       fallbackProvider: aiProvider.name,
-      fallback: () => callAI(
-      {
-        messages: [{ role: "user", content: recPrompt }],
-        response_format: { type: "json_object" },
-        temperature: 0.5,
+      fallback: async () => {
+        const answer = await callAI(
+          {
+            messages: [{ role: "user", content: recPrompt }],
+            response_format: { type: "json_object" },
+            temperature: 0.5,
+          },
+          aiProvider,
+          classification.model,
+        );
+        adviceModel = answer.model;
+        return answer.content;
       },
-      aiProvider,
-      ),
     });
     const recommendations = advice.recommendations;
 
@@ -455,8 +453,8 @@ Use category "green" for vegetation/bioswales, "blue" for water storage/drainage
 
     return new Response(JSON.stringify({
       analysis: inserted,
-      providers: { classification: aiProvider.name, classification_model: aiProvider.model,
-        recommendations: advice.provider, recommendation_model: advice.model ?? aiProvider.model },
+      providers: { classification: aiProvider.name, classification_model: classification.model,
+        recommendations: advice.provider, recommendation_model: advice.model ?? adviceModel },
     }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
