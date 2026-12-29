@@ -1,7 +1,7 @@
 import { validateLandCover } from "../../../../supabase/functions/_shared/land-cover";
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { classifyFloodRisk, computeAbsorptionScore } from "@/lib/absorption";
+import { classifyFloodRisk, computeAbsorptionScore } from "../../absorption";
 
 export default defineTool({
   name: "score_land_cover",

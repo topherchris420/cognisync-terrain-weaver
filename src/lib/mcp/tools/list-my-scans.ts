@@ -1,6 +1,6 @@
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { withCurrentScore } from "@/lib/score-integrity";
+import { withCurrentScore } from "../../score-integrity";
 import { supabaseForUser } from "../supabase";
 
 export default defineTool({

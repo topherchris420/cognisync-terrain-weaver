@@ -2,7 +2,7 @@ import { validateLandCover } from "../../../../supabase/functions/_shared/land-c
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "../supabase";
-import { classifyFloodRisk, computeAbsorptionScore } from "@/lib/absorption";
+import { classifyFloodRisk, computeAbsorptionScore } from "../../absorption";
 
 const recommendation = z.object({
   title: z.string().min(1),

@@ -1,7 +1,15 @@
-project_id = "vrdazimblhnfddijtxsc"
+project_id = "wzxlfrehzxyamfvzvbpg"
 
 [functions.analyze-terrain]
 verify_jwt = false
 
 [functions.run-simulation]
+verify_jwt = false
+
+# Called by the site with the publishable key, which is not a JWT on new projects.
+[functions.spatial-context]
+verify_jwt = false
+
+# Verifies its own OAuth tokens; clients must reach it signed out to discover sign-in.
+[functions.mcp]
 verify_jwt = false
