@@ -7,15 +7,16 @@ export function geminiModels(main: string, backups: string): string[] {
   return [...new Set([main, ...backups.split(",")].map((model) => model.trim()).filter(Boolean))];
 }
 
-// Free-tier limits and outages are per model, so another model can answer when
-// one is busy (429, 5xx) or retired (404). Other errors, such as a refused key,
-// would be the same everywhere.
-const canTryNext = (status: number) => status === 429 || status === 404 || status >= 500;
-
 /**
- * Asks each model in turn until one answers. A stuck request is abandoned after
- * timeoutMs so a visitor is not left waiting on it. The result names the model
- * that answered, because the scan response reports it.
+ * Asks the models in order until one answers. "Overloaded" errors (5xx) usually
+ * pass within seconds, so each model gets a second try after a short pause, and
+ * the whole list is gone through twice. A model that is rate-limited (429),
+ * retired (404) or stuck is not asked again. Any other error, such as a refused
+ * key, would be the same everywhere and ends the attempt.
+ *
+ * A request is abandoned after timeoutMs and the whole call after budgetMs: a
+ * scan makes two of these calls and has to finish within the platform's limit.
+ * The result names the model that answered, because the scan response reports it.
  */
 export async function generateWithGemini(options: {
   models: string[];
@@ -23,16 +24,27 @@ export async function generateWithGemini(options: {
   apiBase: string;
   body: unknown;
   timeoutMs?: number;
+  budgetMs?: number;
+  retryDelayMs?: number;
   fetcher?: typeof fetch;
 }): Promise<GeminiResult> {
+  const deadline = Date.now() + (options.budgetMs ?? 45_000);
+  const round = options.models.flatMap((model) => [model, model]);
+  const dropped = new Set<string>();
+  let previous = "";
   let status = 503;
-  for (const model of options.models) {
+  for (const model of [...round, ...round]) {
+    if (dropped.has(model)) continue;
+    if (model === previous) await new Promise((resolve) => setTimeout(resolve, options.retryDelayMs ?? 1_500));
+    previous = model;
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) break;
     try {
       const response = await (options.fetcher ?? fetch)(`${options.apiBase}/models/${model}:generateContent`, {
         method: "POST",
         headers: { "x-goog-api-key": options.apiKey, "Content-Type": "application/json" },
         body: JSON.stringify(options.body),
-        signal: AbortSignal.timeout(options.timeoutMs ?? 20_000),
+        signal: AbortSignal.timeout(Math.min(options.timeoutMs ?? 20_000, remaining)),
       });
       if (response.ok) {
         const data = await response.json();
@@ -43,13 +55,15 @@ export async function generateWithGemini(options: {
         status = 502;
       } else {
         status = response.status;
+        if (status === 429 || status === 404) dropped.add(model);
+        else if (status < 500) return { ok: false, status };
       }
     } catch {
       status = 504;
+      dropped.add(model);
     }
     // Never log provider error bodies: they may contain sensitive data.
     console.error(`${model} did not answer: status ${status}`);
-    if (!canTryNext(status)) break;
   }
   return { ok: false, status };
 }
