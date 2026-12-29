@@ -3,87 +3,86 @@ import { generateWithGemini, geminiModels } from "./gemini";
 
 const answer = (text: string) =>
   new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }));
-const options = { apiKey: "test-only", apiBase: "https://gemini.test/v1beta", body: {}, models: ["main", "backup", "last"], retryDelayMs: 0 };
+const options = { apiKey: "test-only", apiBase: "https://gemini.test/v1beta", body: {}, models: ["main", "backup", "last"], retryDelayMs: 1, staggerMs: 30 };
+const busy = (status = 503) => new Response("busy", { status });
+/** A request that never answers until it is cancelled. */
+const stuck = (init: RequestInit) =>
+  new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => reject(init.signal!.reason)));
+/** Answers per model; `call` counts that model's requests from 1. */
+const byModel = (replies: Record<string, (init: RequestInit, call: number) => Response | Promise<Response>>) => {
+  const calls: Record<string, number> = {};
+  return vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+    const model = String(url).match(/models\/(.+):generateContent/)![1];
+    calls[model] = (calls[model] ?? 0) + 1;
+    return replies[model](init!, calls[model]);
+  });
+};
 const modelsCalled = (fetcher: ReturnType<typeof vi.fn>) =>
   fetcher.mock.calls.map(([url]) => String(url).match(/models\/(.+):generateContent/)?.[1]);
 
 describe("Gemini model fallback", () => {
   it("uses only the main model when it answers", async () => {
-    const fetcher = vi.fn(async () => answer("ok"));
+    const fetcher = byModel({ main: () => answer("ok") });
     expect(await generateWithGemini({ ...options, fetcher })).toEqual({ ok: true, content: "ok", model: "main" });
     expect(modelsCalled(fetcher)).toEqual(["main"]);
   });
 
-  it.each([429, 404])("moves straight to the next model on HTTP %s and names the one that answered", async (status) => {
-    const fetcher = vi.fn()
-      .mockResolvedValueOnce(new Response("no", { status }))
-      .mockResolvedValueOnce(answer("ok"));
+  it.each([500, 503])("tries a model again after a brief HTTP %s", async (status) => {
+    const fetcher = byModel({ main: (_, call) => (call < 3 ? busy(status) : answer("ok")) });
+    expect(await generateWithGemini({ ...options, fetcher })).toEqual({ ok: true, content: "ok", model: "main" });
+    expect(modelsCalled(fetcher)).toEqual(["main", "main", "main"]);
+  });
+
+  it("tries again when a model returns no text", async () => {
+    const fetcher = byModel({ main: (_, call) => (call === 1 ? new Response("{}") : answer("ok")) });
+    expect(await generateWithGemini({ ...options, fetcher })).toMatchObject({ ok: true, model: "main" });
+  });
+
+  it.each([429, 404])("leaves a model alone after HTTP %s and names the backup that answered", async (status) => {
+    const fetcher = byModel({ main: () => busy(status), backup: () => answer("ok") });
     expect(await generateWithGemini({ ...options, fetcher })).toEqual({ ok: true, content: "ok", model: "backup" });
     expect(modelsCalled(fetcher)).toEqual(["main", "backup"]);
   });
 
-  it.each([500, 503])("gives a model a second try after a brief HTTP %s", async (status) => {
-    const fetcher = vi.fn()
-      .mockResolvedValueOnce(new Response("busy", { status }))
-      .mockResolvedValueOnce(answer("ok"));
-    expect(await generateWithGemini({ ...options, fetcher })).toEqual({ ok: true, content: "ok", model: "main" });
+  it("asks a backup while the main model is stuck", async () => {
+    const fetcher = byModel({ main: stuck, backup: () => answer("ok") });
+    expect(await generateWithGemini({ ...options, fetcher })).toEqual({ ok: true, content: "ok", model: "backup" });
   });
 
-  it("returns to the first model when the others are busy or stuck", async () => {
-    let mainCalls = 0;
-    const fetcher = vi.fn((url: string, init: RequestInit) => {
-      if (url.includes("/last:")) {
-        return new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => reject(init.signal!.reason)));
-      }
-      if (url.includes("/main:") && ++mainCalls > 2) return Promise.resolve(answer("ok"));
-      return Promise.resolve(new Response("busy", { status: 503 }));
-    });
-    expect(await generateWithGemini({ ...options, fetcher: fetcher as unknown as typeof fetch, timeoutMs: 10 }))
-      .toEqual({ ok: true, content: "ok", model: "main" });
-    expect(modelsCalled(fetcher)).toEqual(["main", "main", "backup", "backup", "last", "main"]);
-  });
-
-  it("stops at the overall time limit", async () => {
-    const fetcher = vi.fn((_url: string, init: RequestInit) =>
-      new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => reject(init.signal!.reason))));
+  it("keeps retrying the main model while the backups are stuck, then cancels them", async () => {
+    const cancelled: string[] = [];
+    const hang = (name: string) => (init: RequestInit) => {
+      init.signal!.addEventListener("abort", () => cancelled.push(name));
+      return stuck(init);
+    };
     const started = Date.now();
-    expect(await generateWithGemini({ ...options, fetcher: fetcher as unknown as typeof fetch, timeoutMs: 5_000, budgetMs: 30 }))
-      .toEqual({ ok: false, status: 504 });
-    expect(Date.now() - started).toBeLessThan(1_000);
-    expect(modelsCalled(fetcher)).toEqual(["main"]);
+    const fetcher = byModel({
+      main: () => (Date.now() - started < 90 ? busy() : answer("ok")),
+      backup: hang("backup"),
+      last: hang("last"),
+    });
+    expect(await generateWithGemini({ ...options, fetcher })).toEqual({ ok: true, content: "ok", model: "main" });
+    expect(cancelled.sort()).toEqual(["backup", "last"]);
   });
 
-  it("stops waiting for a model that never answers", async () => {
-    const fetcher = vi.fn((url: string, init: RequestInit) =>
-      url.includes("/main:")
-        ? new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => reject(init.signal!.reason)))
-        : Promise.resolve(answer("ok")));
-    expect(await generateWithGemini({ ...options, fetcher: fetcher as unknown as typeof fetch, timeoutMs: 10 }))
-      .toEqual({ ok: true, content: "ok", model: "backup" });
-  });
-
-  it("tries again when a model returns no text", async () => {
-    const fetcher = vi.fn().mockResolvedValueOnce(new Response("{}")).mockResolvedValueOnce(answer("ok"));
-    expect(await generateWithGemini({ ...options, fetcher })).toMatchObject({ ok: true, content: "ok" });
-  });
-
-  it.each([400, 401, 403])("does not try other models on HTTP %s, which they would refuse too", async (status) => {
-    const fetcher = vi.fn(async () => new Response("no", { status }));
+  it.each([400, 401, 403])("stops at once on HTTP %s, which every model would return", async (status) => {
+    const fetcher = byModel({ main: () => busy(status) });
     expect(await generateWithGemini({ ...options, fetcher })).toEqual({ ok: false, status });
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
-  it("gives up after two rounds when every model stays busy", async () => {
-    const fetcher = vi.fn(async () => new Response("busy", { status: 503 }));
-    expect(await generateWithGemini({ ...options, fetcher })).toEqual({ ok: false, status: 503 });
-    const round = ["main", "main", "backup", "backup", "last", "last"];
-    expect(modelsCalled(fetcher)).toEqual([...round, ...round]);
-  });
-
-  it("asks each model once when all are rate-limited", async () => {
-    const fetcher = vi.fn(async () => new Response("limit", { status: 429 }));
+  it("reports the rate limit once every model has reached it", async () => {
+    const limited = () => busy(429);
+    const fetcher = byModel({ main: limited, backup: limited, last: limited });
     expect(await generateWithGemini({ ...options, fetcher })).toEqual({ ok: false, status: 429 });
     expect(modelsCalled(fetcher)).toEqual(["main", "backup", "last"]);
+  });
+
+  it("gives up at the overall time limit", async () => {
+    const fetcher = byModel({ main: () => busy(), backup: stuck, last: stuck });
+    const started = Date.now();
+    expect(await generateWithGemini({ ...options, fetcher, budgetMs: 100 })).toEqual({ ok: false, status: 504 });
+    expect(Date.now() - started).toBeLessThan(1_000);
   });
 });
 

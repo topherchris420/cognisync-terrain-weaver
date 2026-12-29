@@ -420,6 +420,10 @@ Use category "green" for vegetation/bioswales, "blue" for water storage/drainage
         adviceModel = answer.model;
         return answer.content;
       },
+    }).catch(() => {
+      // The land cover and score are already valid, so keep the scan without advice.
+      console.error("No provider returned usable recommendations");
+      return { recommendations: [], provider: "unavailable", model: null };
     });
     const recommendations = advice.recommendations;
 
@@ -454,7 +458,7 @@ Use category "green" for vegetation/bioswales, "blue" for water storage/drainage
     return new Response(JSON.stringify({
       analysis: inserted,
       providers: { classification: aiProvider.name, classification_model: classification.model,
-        recommendations: advice.provider, recommendation_model: advice.model ?? adviceModel },
+        recommendations: advice.provider, recommendation_model: advice.model === undefined ? adviceModel : advice.model },
     }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
