@@ -10,16 +10,32 @@ export function rangeText({ low, high }: Range, unit: Indicator["unit"]): string
   return a === b ? `${a}${tail}` : `${a} to ${b}${tail}`;
 }
 
+/** What failing gates would bring, or null when they hold nothing back and failing changes nothing. */
+function failText({ ifItFails, unit, ...held }: Indicator): string | null {
+  const text = ifItFails && rangeText(ifItFails, unit);
+  return text && text !== rangeText(held, unit) ? text : null;
+}
+
 /** The value as read beside a future's name, with what happens if its protection fails. */
 export function valueText(indicator: Indicator): string {
   const text = rangeText(indicator, indicator.unit);
-  return indicator.ifItFails ? `${text}, or ${rangeText(indicator.ifItFails, indicator.unit)} if the gates fail` : text;
+  const failed = failText(indicator);
+  return failed ? `${text}, or ${failed} if the gates fail` : text;
 }
 
 /** When a future leaves this where it is today: exactly, or only after rounding. */
 export function sameText(indicator: Indicator): string | null {
-  if (indicator.ifItFails || rangeText(indicator, indicator.unit) !== rangeText(indicator.today, indicator.unit)) return null;
+  if (failText(indicator) || rangeText(indicator, indicator.unit) !== rangeText(indicator.today, indicator.unit)) return null;
   return indicator.low === indicator.today.low && indicator.high === indicator.today.high ? "Same as today" : "About the same";
+}
+
+/** What a future moves from today, and what it leaves, both in the order the comparison uses. Nothing is ranked. */
+export function moved(indicators: Indicator[]): { changed: Indicator[]; same: Indicator[]; close: Indicator[] } {
+  return {
+    changed: indicators.filter((i) => sameText(i) === null),
+    same: indicators.filter((i) => sameText(i) === "Same as today"),
+    close: indicators.filter((i) => sameText(i) === "About the same"),
+  };
 }
 
 const feet = ([low, high]: [number, number]) => (low === high ? `${low.toFixed(1)} feet` : `${low.toFixed(1)} to ${high.toFixed(1)} feet`);

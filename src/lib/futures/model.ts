@@ -185,6 +185,8 @@ export interface Indicator extends Range {
   id: IndicatorId;
   domain: DomainId;
   label: string;
+  /** The same measure, short enough to sit beside the model. */
+  short: string;
   unit: "%" | "buildings" | "GWh";
   /** End of the scale this is drawn on. */
   max: number;
@@ -287,47 +289,47 @@ function measure(baseline: FuturesBaseline, plan: FuturePlan, stress: Stress): R
   };
 }
 
-type Meta = Pick<Indicator, "id" | "domain" | "label" | "unit" | "wanted" | "status" | "claimId" | "why"> & { max: (baseline: FuturesBaseline) => number };
+type Meta = Pick<Indicator, "id" | "domain" | "label" | "short" | "unit" | "wanted" | "status" | "claimId" | "why"> & { max: (baseline: FuturesBaseline) => number };
 
 export const INDICATORS: Meta[] = [
   {
-    id: "planted", domain: "green", label: "Planted ground and roof", unit: "%", max: () => 100, wanted: "more", status: "modeled", claimId: "planted-space",
+    id: "planted", domain: "green", label: "Planted ground and roof", short: "Planted ground and roof", unit: "%", max: () => 100, wanted: "more", status: "modeled", claimId: "planted-space",
     why: "No range: it is arithmetic on mapped areas. Parks are counted whole, though parts of them are paved.",
   },
   {
-    id: "canopy", domain: "green", label: "Land under trees", unit: "%", max: () => 100, wanted: "more", status: "modeled", claimId: "canopy-cools",
+    id: "canopy", domain: "green", label: "Land under trees", short: "Land under trees", unit: "%", max: () => 100, wanted: "more", status: "modeled", claimId: "canopy-cools",
     why: "The range is how far apart new trees stand and how wide they grow. It takes decades to reach either end.",
   },
   {
-    id: "rain-kept", domain: "climate", label: "Runoff kept out of sewers", unit: "%", max: () => 100, wanted: "more", status: "modeled", claimId: "rain-gardens-hold",
+    id: "rain-kept", domain: "climate", label: "Runoff kept out of sewers", short: "Runoff kept out of sewers", unit: "%", max: () => 100, wanted: "more", status: "modeled", claimId: "rain-gardens-hold",
     why: "The range is what monitoring found: in storms over an inch, one of three monitored areas showed no reduction.",
   },
   {
-    id: "below-water", domain: "climate", label: "Buildings standing below the water", unit: "buildings", max: (b) => b.buildings.withGround, wanted: "less", status: "modeled", claimId: "ground-below-water",
+    id: "below-water", domain: "climate", label: "Buildings standing below the water", short: "Buildings below the water", unit: "buildings", max: (b) => b.buildings.withGround, wanted: "less", status: "modeled", claimId: "ground-below-water",
     why: "The range is how much the sea rises. The rule compares two heights; it knows nothing of waves, basements or flow.",
   },
   {
-    id: "cooler-roof", domain: "climate", label: "Roof turned planted or white", unit: "%", max: () => 100, wanted: "more", status: "counterfactual", claimId: "white-roofs-cool",
+    id: "cooler-roof", domain: "climate", label: "Roof turned planted or white", short: "Roof turned planted or white", unit: "%", max: () => 100, wanted: "more", status: "counterfactual", claimId: "white-roofs-cool",
     why: "No range: it is the share you set. How many roofs are already white is not in any record used here.",
   },
   {
-    id: "step-free", domain: "access", label: "Corners near a step-free station", unit: "%", max: () => 100, wanted: "more", status: "modeled", claimId: "step-free-reach",
+    id: "step-free", domain: "access", label: "Corners near a step-free station", short: "Corners near a step-free station", unit: "%", max: () => 100, wanted: "more", status: "modeled", claimId: "step-free-reach",
     why: "No range: it is a count of corners within a 400 meter walk. Elevator outages are not counted.",
   },
   {
-    id: "ramps", domain: "access", label: "Curb ramps passing a two-part screen", unit: "%", max: () => 100, wanted: "more", status: "modeled", claimId: "ramp-screen",
+    id: "ramps", domain: "access", label: "Curb ramps passing a two-part screen", short: "Curb ramps passing the screen", unit: "%", max: () => 100, wanted: "more", status: "modeled", claimId: "ramp-screen",
     why: "No range: it is a count from a 2018–2019 survey. The city says the survey does not show ADA compliance.",
   },
   {
-    id: "energy", domain: "energy", label: "Energy used by large buildings in a year", unit: "GWh", max: (b) => b.energy.groups.reduce((s, g) => s + g.siteEnergyKbtu, 0) * KBTU_TO_GWH, wanted: "less", status: "modeled", claimId: "retrofits-save",
+    id: "energy", domain: "energy", label: "Energy used by large buildings in a year", short: "Energy used by large buildings", unit: "GWh", max: (b) => b.energy.groups.reduce((s, g) => s + g.siteEnergyKbtu, 0) * KBTU_TO_GWH, wanted: "less", status: "modeled", claimId: "retrofits-save",
     why: "The range runs from the middle of about 450 ordinary projects to the average of 18 chosen because they worked.",
   },
   {
-    id: "walking", domain: "life", label: "Street space for walking", unit: "%", max: () => 100, wanted: "more", status: "modeled", claimId: "walking-room",
+    id: "walking", domain: "life", label: "Street space for walking", short: "Street space for walking", unit: "%", max: () => 100, wanted: "more", status: "modeled", claimId: "walking-room",
     why: "No range: it is arithmetic on mapped areas. Scaffolding, stairs and stands are not subtracted.",
   },
   {
-    id: "curb-left", domain: "life", label: "Curb left for loading, pickup and parking", unit: "%", max: () => 100, wanted: null, status: "counterfactual", claimId: "curb-is-shared",
+    id: "curb-left", domain: "life", label: "Curb left for loading, pickup and parking", short: "Curb left for loading", unit: "%", max: () => 100, wanted: null, status: "counterfactual", claimId: "curb-is-shared",
     why: "No range: it is what the other uses leave. Whether less is better depends on who you ask.",
   },
 ];

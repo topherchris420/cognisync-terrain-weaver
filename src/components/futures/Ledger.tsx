@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { BASIS, STANDING, standingOf, type Claim, type Finding, type Stance, type Standing } from "@/lib/futures/evidence";
 import { Sources } from "./sources";
+import { useHashTarget } from "./use-hash-target";
 
 /** Shape carries the meaning; colour repeats it. */
 export function StandingMark({ standing }: { standing: Standing }) {
@@ -48,22 +49,17 @@ export function Ledger({ claims }: { claims: Claim[] }) {
   const count = (f: Standing | "all") => (f === "all" ? claims.length : claims.filter((c) => standings.get(c.id) === f).length);
 
   // A number's link leads here: show that claim, opened, whatever the filter says.
-  useEffect(() => {
-    const follow = () => {
-      const id = window.location.hash.replace("#claim-", "");
-      if (!claims.some((c) => c.id === id)) return;
-      setFilter("all");
-      setOpen((now) => new Set(now).add(id));
-      window.setTimeout(() => {
-        const target = document.getElementById(`claim-${id}`);
-        target?.scrollIntoView?.({ block: "start" });
-        target?.querySelector("summary")?.focus({ preventScroll: true });
-      }, 0);
-    };
-    follow();
-    window.addEventListener("hashchange", follow);
-    return () => window.removeEventListener("hashchange", follow);
-  }, [claims]);
+  useHashTarget((target) => {
+    const id = target.replace("claim-", "");
+    if (!target.startsWith("claim-") || !claims.some((c) => c.id === id)) return;
+    setFilter("all");
+    setOpen((now) => new Set(now).add(id));
+    window.setTimeout(() => {
+      const claim = document.getElementById(target);
+      claim?.scrollIntoView?.({ block: "start" });
+      claim?.querySelector("summary")?.focus({ preventScroll: true });
+    }, 0);
+  });
 
   const toggle = (id: string, isOpen: boolean) =>
     setOpen((now) => {

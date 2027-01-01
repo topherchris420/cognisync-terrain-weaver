@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { REVIEW_KEY } from "@/lib/futures/review";
 import FuturesPage from "./FuturesPage";
@@ -17,6 +17,11 @@ function Address() {
   return null;
 }
 
+function Back() {
+  const navigate = useNavigate();
+  return <button type="button" onClick={() => navigate(-1)}>Go back</button>;
+}
+
 const open = (at = "/futures") =>
   render(
     <MemoryRouter initialEntries={[at]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
@@ -29,6 +34,15 @@ const ready = () => screen.findByRole("heading", { name: "Weigh the explanations
 const future = (name: string) => screen.getByRole("radio", { name });
 const table = (name: string) => screen.getAllByRole("table").find((t) => t.querySelector(".fl-indicator-name")?.textContent === name)!;
 const row = (indicator: string, lane: string) => within(within(table(indicator)).getByRole("rowheader", { name: lane }).closest("tr")!).getAllByRole("cell").at(-1)!.textContent;
+const sliders = () => fireEvent.click(screen.getByRole("button", { name: "Make your own" }));
+const slide = (name: string, value: number) => fireEvent.change(screen.getByRole("slider", { name }), { target: { value: String(value) } });
+const list = () => screen.getByRole("region", { name: /compared with today|^Today$/ });
+const fold = (name: string) => screen.getByRole("heading", { name }).closest("details")!;
+const follow = (id: string) =>
+  act(() => {
+    window.location.hash = id;
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  });
 const firstReading = () => screen.getAllByRole("combobox", { name: /How does this finding bear/ })[0] as HTMLSelectElement;
 
 beforeEach(() => {
@@ -110,7 +124,8 @@ describe("the futures lab", () => {
   it("adds the visitor's own plan to the comparison, and a link brings it back", async () => {
     const view = open("/futures?future=door");
     await ready();
-    fireEvent.change(screen.getByRole("slider", { name: "Painted white" }), { target: { value: "40" } });
+    sliders();
+    slide("Painted white", 40);
     expect(future("Yours")).toBeChecked();
     expect(row("Roof turned planted or white", "Yours")).toBe("40%");
     const link = address;
@@ -124,7 +139,8 @@ describe("the futures lab", () => {
   it("never gives away more curb than there is", async () => {
     open("/futures?future=sponge");
     await ready();
-    fireEvent.change(screen.getByRole("slider", { name: "Room to walk and sit" }), { target: { value: "100" } });
+    sliders();
+    slide("Room to walk and sit", 100);
     const [, rain, walk] = /plan=(\d+)-(\d+)/.exec(address)!.map(Number);
     expect(rain + walk).toBeLessThanOrEqual(100);
   });
@@ -136,18 +152,137 @@ describe("the futures lab", () => {
     expect(screen.queryByRole("radio", { name: "Yours" })).toBeNull();
   });
 
+  it("lists what the chosen future moves, in the comparison's order, and what it leaves", async () => {
+    open();
+    await ready();
+    expect(list()).toHaveTextContent("Nothing is changed yet.");
+    fireEvent.click(future("Sponge"));
+    const items = within(list()).getAllByRole("listitem").map((li) => li.textContent);
+    expect(items).toHaveLength(8);
+    expect(items[0]).toBe("Planted ground and roof6% today, 29% in Sponge");
+    expect(items[5]).toBe("Energy used by large buildings2,484 today, 2,435 to 2,460 GWh in Sponge");
+    expect(list()).toHaveTextContent("Same as today: buildings below the water, corners near a step-free station.");
+    fireEvent.click(future("Sea gate"));
+    expect(list()).toHaveTextContent("0, or 298 to 332 if the gates fail");
+  });
+
+  it("says what each slider did, since not every change is drawn", async () => {
+    open();
+    await ready();
+    sliders();
+    slide("Failing ramps rebuilt", 100);
+    expect(screen.getByRole("slider", { name: "Failing ramps rebuilt" })).toHaveAccessibleDescription("Curb ramps passing the screen: 100%");
+  });
+
+  it("warns before another future replaces the plan, and brings it back", async () => {
+    open("/futures?future=yours&plan=20-20-30-30-50-3-50-15");
+    await ready();
+    sliders();
+    fireEvent.click(future("Sponge"));
+    expect(screen.getByText(/a plan that starts from Sponge replaces yours/)).toBeInTheDocument();
+    slide("Failing ramps rebuilt", 25);
+    expect(screen.getByText(/This took the place of your earlier plan/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(future("Yours")).toBeChecked();
+    expect(screen.getByRole("slider", { name: "Harbor gate" })).toHaveValue("15");
+    await waitFor(() => expect(address).toContain("plan=20-20-30-30-50-3-50-15"));
+  });
+
+  it("starts over, and keeps the keyboard where it was", async () => {
+    open("/futures?future=gate");
+    await ready();
+    sliders();
+    slide("Planted", 60);
+    const over = screen.getByRole("button", { name: "Start over" });
+    over.focus();
+    fireEvent.click(over);
+    expect(future("Sea gate")).toBeChecked();
+    expect(screen.queryByRole("radio", { name: "Yours" })).toBeNull();
+    expect(over).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(screen.queryByRole("slider", { name: "Planted" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Make your own" })).toHaveFocus();
+  });
+
+  it("copies a link to this view, and says so when it cannot", async () => {
+    open("/futures?future=door&rain=1");
+    await ready();
+    const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("blocked"));
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { clipboard: { writeText } }));
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+    expect(await screen.findByText(/Link copied/)).toBeInTheDocument();
+    expect(writeText.mock.calls[0][0]).toMatch(/\?future=door&rain=1$/);
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+    expect(await screen.findByText(/did not allow copying/)).toBeInTheDocument();
+  });
+
+  it("follows the address when it changes from outside", async () => {
+    render(
+      <MemoryRouter initialEntries={["/futures?future=gate", "/futures?future=door"]} initialIndex={1} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Address />
+        <Back />
+        <Routes><Route path="/futures" element={<FuturesPage />} /></Routes>
+      </MemoryRouter>,
+    );
+    await ready();
+    fireEvent.click(future("Sponge"));
+    expect(address).toBe("?future=sponge");
+    fireEvent.click(screen.getByRole("button", { name: "Go back" }));
+    await waitFor(() => expect(future("Sea gate")).toBeChecked());
+    expect(address).toBe("?future=gate");
+  });
+
+  it("does not rewrite the address at every step of a drag, and ends up right", async () => {
+    open();
+    await ready();
+    sliders();
+    // A drag that takes no time at all, however slow the machine running this is.
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now());
+    const seen = new Set<string>();
+    for (let v = 5; v <= 100; v += 5) {
+      slide("Painted white", v);
+      seen.add(address);
+    }
+    clock.mockRestore();
+    expect(seen.size).toBeLessThanOrEqual(2);
+    expect(screen.getByRole("slider", { name: "Painted white" })).toHaveValue("100");
+    await waitFor(() => expect(address).toBe("?future=yours&plan=0-0-0-100-0-0-0-0"));
+  });
+
+  it("folds the deeper sections, and leaves the limits open", async () => {
+    open();
+    await ready();
+    for (const name of ["What the numbers rest on", "Turn the dial, look for a rhythm", "Weigh the explanations yourself", "For Christopher to decide"]) expect(fold(name).open).toBe(false);
+    expect(screen.getByRole("heading", { name: "What this lab cannot see" }).closest("details")).toBeNull();
+  });
+
+  it("opens a folded section from a link, on arrival or later", async () => {
+    window.location.hash = "review";
+    open();
+    await ready();
+    expect(fold("Weigh the explanations yourself").open).toBe(true);
+    follow("patterns");
+    expect(fold("Turn the dial, look for a rhythm").open).toBe(true);
+  });
+
   it("opens the statement a number leans on", async () => {
     open();
     await ready();
     const link = within(table("Energy used by large buildings in a year").closest(".fl-indicator") as HTMLElement).getByRole("link");
     const id = link.getAttribute("href")!.slice(1);
     const claim = document.getElementById(id) as HTMLDetailsElement;
-    expect(claim.open).toBe(false);
-    act(() => {
-      window.location.hash = id;
-      window.dispatchEvent(new HashChangeEvent("hashchange"));
-    });
-    await waitFor(() => expect((document.getElementById(id) as HTMLDetailsElement).open).toBe(true));
+    const evidence = fold("What the numbers rest on");
+    expect([claim.open, evidence.open]).toEqual([false, false]);
+    follow(id);
+    await waitFor(() => expect([claim.open, evidence.open]).toEqual([true, true]));
+    // Closed again, the same link still works, though the address does not change.
+    for (const details of [claim, evidence]) {
+      details.open = false;
+      fireEvent(details, new Event("toggle"));
+    }
+    await waitFor(() => expect([claim.open, evidence.open]).toEqual([false, false]));
+    fireEvent.click(link);
+    await waitFor(() => expect([claim.open, evidence.open]).toEqual([true, true]));
   });
 
   it("links every source it cites to a record or a publication", async () => {

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, Pause, Play, RotateCcw, RotateCw, Undo2, ZoomIn, ZoomOut } from "lucide-react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, ChevronUp, Home, Pause, Play, RotateCcw, RotateCw, ZoomIn, ZoomOut } from "lucide-react";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import type { FuturePlan, Stress } from "@/lib/futures/model";
 import { placePlan } from "@/lib/futures/placement";
@@ -19,7 +19,7 @@ interface Props {
 }
 
 /** The 3D table. Everything it shows is also in the comparison, in words and numbers. */
-export function ModelTable({ scene, missing, plan, stress, description }: Props) {
+export const ModelTable = memo(function ModelTable({ scene, missing, plan, stress, description }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const table = useRef<CityTable | null>(null);
   const still = usePrefersReducedMotion();
@@ -65,25 +65,27 @@ export function ModelTable({ scene, missing, plan, stress, description }: Props)
   );
 
   return (
-    <div className="fl-table">
-      {/* A lost drawing surface cannot be reused, so each attempt gets a new one. */}
-      <canvas key={attempt} ref={canvas} role="img" aria-label={`Model of the neighborhood on a round table. ${description}`} data-ready={ready} />
-      {!ready && (
-        <div className="fl-table-note" role="status">
-          {missing ? (
-            <p>The model’s shapes did not load. The comparison below still works.</p>
-          ) : status === "failed" ? (
-            <p>This browser cannot draw the model. Everything it shows is in the comparison below.</p>
-          ) : status === "lost" ? (
-            <>
-              <p>The browser stopped drawing the model.</p>
-              <button type="button" className="fl-button" onClick={() => setAttempt((n) => n + 1)}>Draw it again</button>
-            </>
-          ) : (
-            <p>Setting the table</p>
-          )}
-        </div>
-      )}
+    <div className="fl-table" data-status={missing ? "missing" : status}>
+      <div className="fl-scene">
+        {/* A lost drawing surface cannot be reused, so each attempt gets a new one. */}
+        <canvas key={attempt} ref={canvas} role="img" aria-label={`Model of the neighborhood on a round table. ${description}`} data-ready={ready} />
+        {!ready && (
+          <div className="fl-table-note" role="status">
+            {missing ? (
+              <p>The model’s shapes did not load. The comparison below still works.</p>
+            ) : status === "failed" ? (
+              <p>This browser cannot draw the model. Everything it shows is in the comparison below.</p>
+            ) : status === "lost" ? (
+              <>
+                <p>The browser stopped drawing the model.</p>
+                <button type="button" className="fl-button" onClick={() => setAttempt((n) => n + 1)}>Draw it again</button>
+              </>
+            ) : (
+              <p>Setting the table</p>
+            )}
+          </div>
+        )}
+      </div>
       <div className="fl-view" role="group" aria-label="Move around the model">
         {control("Turn left", <RotateCw aria-hidden />, (t) => t.turnBy(-Math.PI / 8))}
         {control("Turn right", <RotateCcw aria-hidden />, (t) => t.turnBy(Math.PI / 8))}
@@ -91,7 +93,7 @@ export function ModelTable({ scene, missing, plan, stress, description }: Props)
         {control("Look from lower", <ChevronDown aria-hidden />, (t) => t.tiltBy(-0.2))}
         {control("Closer", <ZoomIn aria-hidden />, (t) => t.zoomBy(0.8))}
         {control("Farther", <ZoomOut aria-hidden />, (t) => t.zoomBy(1.25))}
-        {control("Back to the first view", <Undo2 aria-hidden />, (t) => t.home())}
+        {control("Back to the first view", <Home aria-hidden />, (t) => t.home())}
         {!still && (
           <button type="button" aria-pressed={paused} aria-label="Hold the water still" title={paused ? "Let the water move" : "Hold the water still"} disabled={!ready} onClick={() => setPaused((p) => !p)}>
             {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
@@ -100,4 +102,4 @@ export function ModelTable({ scene, missing, plan, stress, description }: Props)
       </div>
     </div>
   );
-}
+});

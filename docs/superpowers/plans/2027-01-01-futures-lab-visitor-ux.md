@@ -31,34 +31,34 @@
 
 **Produces:** `openSession(view: LabView): LabSession`, `reduce(s: LabSession, a: LabAction): LabSession` with actions `open | choose | stress | plan | rest | undo | startOver`, where `LabSession = { view; base; past; moving; replaced }`; `useLabSession(baseline): [LabSession, Dispatch<LabAction>]`.
 
-- [ ] Tests: several steps of one slider undo together; `rest` starts a new step; moving a slider on Sponge while a plan exists sets `replaced` and one undo restores the plan; undoing the first change removes Yours; Start over returns to `base` and can be undone.
-- [ ] Implement, run `npx vitest run src/lib/futures/session.test.ts`.
+- [x] Tests: several steps of one slider undo together; `rest` starts a new step; moving a slider on Sponge while a plan exists sets `replaced` and one undo restores the plan; undoing the first change removes Yours; Start over returns to `base` and can be undone.
+- [x] Implement, run `npx vitest run src/lib/futures/session.test.ts`.
 
 ### Task 2: What moved
 
 **Files:** Modify `src/lib/futures/model.ts` (add `short` to each indicator), `src/lib/futures/wording.ts`; create `src/components/futures/Changes.tsx`, `src/lib/futures/wording.test.ts`.
 
-**Produces:** `moved(indicators: Indicator[]): { changed: Indicator[]; same: Indicator[] }`, `fromTo(i: Indicator): [string, string]`, `<Changes name plan results view />`.
+**Produces:** `moved(indicators: Indicator[]): { changed: Indicator[]; same: Indicator[]; close: Indicator[] }`, `<Changes name today indicators query />`.
 
-- [ ] Tests: Sponge lists eight measures in model order and leaves two the same; the gate row says what happens if the gates fail; energy carries its unit once.
-- [ ] Implement.
+- [x] Tests: Sponge lists eight measures in model order and leaves two the same; the gate row says what happens if the gates fail; energy carries its unit once.
+- [x] Implement.
 
 ### Task 3: The stage
 
 **Files:** Modify `src/pages/FuturesPage.tsx`, `src/components/futures/{Compare,ModelTable,TestControls}.tsx`, `table/cityTable.ts`, `src/styles/futures.css`; create `src/components/futures/PlanPanel.tsx`; test `src/pages/FuturesPage.test.tsx`.
 
-- [ ] Tests: the list beside the model follows the chosen future; sliders open from "Make your own"; replacing a plan says so and Undo restores it; Copy link copies the view, and says so when it cannot; Back follows the address.
-- [ ] Implement. CSS decides where the model sits through custom properties the drawing reads.
+- [x] Tests: the list beside the model follows the chosen future; sliders open from "Make your own"; replacing a plan says so and Undo restores it; Copy link copies the view, and says so when it cannot; Back follows the address.
+- [x] Implement. CSS decides where the model sits through custom properties the drawing reads.
 
 ### Task 4: Folded sections
 
 **Files:** Create `src/components/futures/Fold.tsx`, `src/components/futures/use-hash-target.ts`; modify `FuturesPage.tsx`, `Ledger.tsx`.
 
-- [ ] Tests: the four sections start folded and the limits do not; a claim link opens its section and its claim, and again after both are closed; `/futures#review` opens on load.
-- [ ] Implement.
+- [x] Tests: the four sections start folded and the limits do not; a claim link opens its section and its claim, and again after both are closed; `/futures#review` opens on load.
+- [x] Implement.
 
 ### Task 5: Verify
 
-- [ ] Tests, typecheck, lint, `npm run validate`, build, `node --test tests/open-cities-preview.check.mjs`.
-- [ ] Drive it at 1440, 1280, 820, 390 and 320 px and sideways; axe; reduced motion; no WebGL.
-- [ ] Update `docs/futures-lab.md` and the verify skill.
+- [x] Tests, typecheck, lint, `npm run validate`, build, `node --test tests/open-cities-preview.check.mjs`.
+- [x] Drive it at 1440, 1280, 820, 390 and 320 px and sideways; axe; reduced motion; no WebGL.
+- [x] Update `docs/futures-lab.md` and the verify skill.

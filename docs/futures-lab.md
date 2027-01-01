@@ -12,12 +12,21 @@ it is built this way.
 
 | Part | What it does |
 |---|---|
-| The table | A 3D model from surveyed footprints, heights, streets and trees. Gold is on record today, cyan is water by the model's rule, violet is changed in the chosen future. Hatched water appears only at the high end. |
-| Side by side | Ten measures in five groups, each with its range, the reason for the range and the statement it rests on. Eight sliders make a future of your own, kept in the page's address. |
+| The table | A 3D model from surveyed footprints, heights, streets and trees. Gold is on record today, cyan is water by the model's rule, violet is changed in the chosen future. Hatched water appears only at the high end. Pins are stations. |
+| What moved | Beside the model: every measure the chosen future moves from today, in one fixed order, then the ones it leaves. Copy link shares the view. |
+| Make your own | Eight sliders beside the model. The plan is kept in the page's address. Undo takes back one move at a time, also when another future replaced the plan. |
+| Side by side | Ten measures in five groups, each with its range, the reason for the range and the statement it rests on. |
 | Evidence | Thirteen statements with findings for, against and limiting each. The standing (supported, unresolved, contradicted) is computed by a fixed rule in `src/lib/futures/evidence.ts`. |
 | Pattern bench | Three daily records folded at any length, with a chance line and made-up controls. It feeds no number in any future. |
 | Review room | Three questions with competing answers. A person marks each finding; the page only counts. No AI model is called. Readings stay in the browser or in a file the visitor saves. |
 | Decisions | Four decisions, one made and three open, in `src/lib/futures/decisions.json`. A test refuses a closed one that does not name Christopher, a date and a reason. |
+
+Evidence, the pattern bench, the review room and the decisions start folded. A
+link into one of them opens it. Below 1200 px the model is pinned to the top of
+the screen while the controls pass under it.
+
+The [visitor design](superpowers/specs/2027-01-01-futures-lab-visitor-ux-design.md)
+records why the page is arranged this way.
 
 ## Data
 

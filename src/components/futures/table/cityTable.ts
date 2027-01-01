@@ -77,6 +77,7 @@ export class CityTable {
   private rest: View = { ...HOME };
   private target = { low: 0.69, high: 0.69, gate: 0 };
   private from = { low: 0.69, high: 0.69, gate: 0 };
+  private far = 1;
   private changeStart = -1;
   private introStart = -1;
   private frame = 0;
@@ -287,9 +288,9 @@ export class CityTable {
 
     this.composer = this.tier === 2 ? this.makeComposer() : null;
     this.renderer.shadowMap.needsUpdate = true;
-    // A tall screen has room to look down on the table.
+    // A narrow picture has room to look down on the table.
     const box = canvas.parentElement ?? canvas;
-    if (box.clientHeight > box.clientWidth) this.rest = { ...HOME, tilt: 0.74 };
+    if (box.clientWidth < box.clientHeight * 1.6) this.rest = { ...HOME, tilt: 0.74 };
     this.goal = { ...this.rest };
     this.view = { ...this.rest };
     this.listen();
@@ -439,11 +440,18 @@ export class CityTable {
     this.composer?.setPixelRatio(ratio);
     this.composer?.setSize(width, height);
     this.camera.aspect = width / height;
-    // On a wide screen the title sits to the left, so the table moves to the right of centre.
-    // The controls lie along its bottom edge, so the table also moves up.
-    if (width >= 1000) this.camera.setViewOffset(width, height, -width * 0.11, height * 0.16, width, height);
-    else this.camera.clearViewOffset();
+    // The page's layout says what covers the picture, so it also says where the table should sit:
+    // shares of the width and height to move it right and up, and how much farther away to stand.
+    const style = getComputedStyle(box);
+    const share = (name: string, otherwise: number) => {
+      const value = Number.parseFloat(style.getPropertyValue(name));
+      return Number.isFinite(value) ? value : otherwise;
+    };
+    this.camera.setViewOffset(width, height, -width * share("--fl-right", 0), height * share("--fl-up", 0), width, height);
+    this.far = share("--fl-far", 1);
     this.camera.updateProjectionMatrix();
+    // A new size clears the canvas, so draw at once instead of leaving it blank until the next frame.
+    if (this.canvas.dataset.drawn) this.draw();
     this.wake();
   }
 
@@ -492,9 +500,7 @@ export class CityTable {
     const { uLow, uHigh, uNow } = this.levels;
     uNow.value = moving ? uLow.value + (uHigh.value - uLow.value) * (0.5 - 0.5 * Math.cos(this.time.value * 0.7)) : uHigh.value;
 
-    this.aim();
-    if (this.composer) this.composer.render();
-    else this.renderer.render(this.scene, this.camera);
+    this.draw();
     this.canvas.dataset.drawn = String(Number(this.canvas.dataset.drawn ?? 0) + 1);
 
     const settling = Math.abs(this.goal.turn - this.view.turn) + Math.abs(this.goal.tilt - this.view.tilt) + Math.abs(this.goal.zoom - this.view.zoom) > 0.0008;
@@ -515,11 +521,17 @@ export class CityTable {
     this.resize();
   }
 
+  private draw() {
+    this.aim();
+    if (this.composer) this.composer.render();
+    else this.renderer.render(this.scene, this.camera);
+  }
+
   private aim() {
     const { camera, view } = this;
     const half = Math.tan((camera.fov * Math.PI) / 360);
     const fit = (this.data.radiusM * M * 1.16) / (half * Math.min(camera.aspect, 1.66));
-    const distance = Math.min(70, fit) * view.zoom;
+    const distance = Math.min(70, fit * this.far) * view.zoom;
     const flat = Math.cos(view.tilt) * distance;
     camera.position.set(Math.sin(view.turn) * flat, Math.sin(view.tilt) * distance + 0.6, Math.cos(view.turn) * flat);
     camera.lookAt(0, 3.1 * view.zoom, 0);

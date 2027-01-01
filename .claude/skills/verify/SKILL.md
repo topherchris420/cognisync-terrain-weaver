@@ -43,9 +43,12 @@ Flows worth driving:
 - `/futures`: no network beyond its own three files in `/data/futures/`. Headless
   Chromium draws the model in software, so wait for
   `.fl-table canvas[data-drawn]` and allow about 10 s. The three.js chunk must load
-  here and on no other route. Switch futures, move a slider (a future called Yours
-  appears and the URL gains `plan=`), follow a "Supported" link to its statement,
-  turn the dial, mark a reading and reload.
+  here and on no other route. Switch futures (the picker must not move), open Make
+  your own, move a slider (a future called Yours appears and the URL gains `plan=`
+  within about 300 ms), Undo, follow a "Supported" link to its statement in the
+  folded evidence, open the dial and turn it, mark a reading and reload. At 390 px
+  the model stays pinned. Close each page when done: a moving model keeps the
+  software renderer busy and starves the next one.
 - Reopen an experiment: export a study (Export → Experiment evidence JSON), then
   choose it from "Open an experiment file" on the intro panel or the Export tab;
   the Overview shows every replay check, and Compare shows "Where the water
