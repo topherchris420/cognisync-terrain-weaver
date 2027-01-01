@@ -54,6 +54,39 @@ describe("the futures lab", () => {
     expect(screen.getByText(/There is no total and no winner/)).toBeInTheDocument();
   });
 
+  it("plays the film on request and returns to the same comparison", async () => {
+    open("/futures?future=sponge&rain=1");
+    await ready();
+    const before = address;
+    const trigger = screen.getByRole("button", { name: /Watch Resonance/ });
+    const player = screen.getByLabelText("Resonance", { selector: "video" });
+    const dialog = player.closest("dialog")!;
+    // jsdom has no media playback or modal dialog lifecycle.
+    dialog.showModal = () => dialog.setAttribute("open", "");
+    dialog.close = () => {
+      dialog.removeAttribute("open");
+      dialog.dispatchEvent(new Event("close"));
+    };
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+
+    expect(player).not.toHaveAttribute("src");
+    expect(player).not.toHaveAttribute("autoplay");
+    expect(player).toHaveAttribute("preload", "none");
+    expect(player).toHaveAttribute("poster", "/film/resonance.webp");
+    fireEvent.click(trigger);
+    expect(screen.getByRole("dialog", { name: "Resonance" })).toBe(dialog);
+    expect(player).toHaveAttribute("src", "/film/resonance.mp4");
+    expect(player).toHaveAttribute("playsinline");
+    expect(player).toHaveAttribute("controls");
+    expect(player.querySelector('track[kind="captions"]')).toHaveAttribute("src", "/film/resonance.en.vtt");
+    expect(play).toHaveBeenCalledOnce();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close film" }));
+    expect(pause).toHaveBeenCalledOnce();
+    expect(future("Sponge")).toBeChecked();
+    expect(address).toBe(before);
+  });
+
   it("puts a future on the table and keeps it in the address", async () => {
     open();
     await ready();
