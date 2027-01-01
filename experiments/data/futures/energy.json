@@ -1,0 +1,55 @@
+{
+ "provenance": {
+  "sourceId": "nyc-ll84",
+  "source": "NYC Building Energy and Water Data Disclosure for Local Law 84 2023 to Present (Data for Calendar Year 2022-Present)",
+  "provider": "NYC Department of Buildings and Mayor's Office of Climate and Environmental Justice",
+  "url": "https://data.cityofnewyork.us/d/5zyy-y8am",
+  "query": "https://data.cityofnewyork.us/resource/5zyy-y8am.json?%24select=property_id%2Cparent_property_id%2Cprimary_property_type_self%2Csite_eui_kbtu_ft%2Csite_energy_use_kbtu%2Cproperty_gfa_self_reported&%24where=nta2020%3D%27MN0101%27+AND+report_year%3D2025&%24order=property_id&%24limit=50000",
+  "datasetVersion": "rowsUpdatedAt 2026-12-15T23:32:21.000Z",
+  "responseHash": "sha256:b7d07ca0bcc1611bed52496371d8ace920500f9a65ac922efa1687230c3d4017",
+  "recordsRead": 361,
+  "license": "NYC Open Data Terms of Use (https://www.nyc.gov/home/terms-of-use.page)",
+  "evidence": "reported",
+  "method": "Report year 2025 (calendar 2024). Campus children whose parent also reports are dropped so energy is not counted twice; rows without floor area or energy, and rows outside 10–500 kBtu per square foot, are dropped and counted. Summed by use; a group with fewer than 10 properties is folded into 'other'.",
+  "caveats": [
+   "Self-reported by owners; the city does not audit every filing.",
+   "Only buildings over 25,000 square feet must report, so smaller buildings are missing."
+  ],
+  "retrievedAt": "2027-01-01T03:00:06.280Z",
+  "contentHash": "sha256:25ed7f179be2bd7d0994e6d9189acf1bbdddd73f2598c0d145948ab703297ed2"
+ },
+ "data": {
+  "groups": [
+   {
+    "use": "office",
+    "properties": 99,
+    "floorAreaFt2": 66603867,
+    "siteEnergyKbtu": 4490126770
+   },
+   {
+    "use": "housing",
+    "properties": 139,
+    "floorAreaFt2": 42813449,
+    "siteEnergyKbtu": 2892235298
+   },
+   {
+    "use": "hotel",
+    "properties": 30,
+    "floorAreaFt2": 4574647,
+    "siteEnergyKbtu": 492921532
+   },
+   {
+    "use": "other",
+    "properties": 35,
+    "floorAreaFt2": 4946350,
+    "siteEnergyKbtu": 600468677
+   }
+  ],
+  "kept": 303,
+  "dropped": {
+   "campusChild": 37,
+   "missing": 10,
+   "implausible": 11
+  }
+ }
+}

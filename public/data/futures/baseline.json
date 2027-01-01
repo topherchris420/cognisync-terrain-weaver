@@ -1,0 +1,514 @@
+{
+ "schemaVersion": "futures/1",
+ "place": {
+  "nta": "MN0101",
+  "name": "Financial District–Battery Park City",
+  "landAreaM2": 1689611,
+  "substrateLabel": "nyc-lower-manhattan-2026-10",
+  "substrateManifestHash": "sha256:c37b1a1ff534862fb5e441ffcac9bade0477f78a0af46d2608adf8b9f6e40c62",
+  "coveredPct": 100
+ },
+ "buildings": {
+  "count": 630,
+  "withGround": 628,
+  "roofAreaM2": 659016,
+  "groundFt": {
+   "startFt": -1,
+   "counts": [
+    2,
+    2,
+    2,
+    1,
+    1,
+    9,
+    42,
+    55,
+    48,
+    46,
+    24,
+    23,
+    19,
+    24,
+    34,
+    27,
+    16,
+    18,
+    13,
+    15,
+    8,
+    7,
+    6,
+    14,
+    3,
+    8,
+    9,
+    14,
+    11,
+    15,
+    11,
+    9,
+    12,
+    17,
+    12,
+    14,
+    14,
+    7,
+    6,
+    3,
+    4,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ "streets": {
+  "areaM2": 243988,
+  "curbLaneM": 33956,
+  "curbLaneUnknownSegments": 9,
+  "sidewalkM2": 221676
+ },
+ "green": {
+  "parkM2": 108745,
+  "streetTrees": 1344,
+  "canopyPct": 13.57,
+  "canopySurveyYear": 2021,
+  "trackedAssets": 0
+ },
+ "access": {
+  "corners": 273,
+  "cornersWithin400": [
+   135,
+   166,
+   174,
+   176,
+   176,
+   176,
+   176
+  ],
+  "stations": [
+   {
+    "name": "Bowling Green",
+    "routes": "4 5",
+    "lat": 40.704817,
+    "lon": -74.014065,
+    "stepFree": true,
+    "order": null
+   },
+   {
+    "name": "Brooklyn Bridge-City Hall",
+    "routes": "4 5 6",
+    "lat": 40.713065,
+    "lon": -74.004131,
+    "stepFree": true,
+    "order": null
+   },
+   {
+    "name": "Cortlandt St",
+    "routes": "R W",
+    "lat": 40.710668,
+    "lon": -74.011029,
+    "stepFree": true,
+    "order": null
+   },
+   {
+    "name": "Fulton St",
+    "routes": "2 3",
+    "lat": 40.709416,
+    "lon": -74.006571,
+    "stepFree": true,
+    "order": null
+   },
+   {
+    "name": "Fulton St",
+    "routes": "4 5",
+    "lat": 40.710368,
+    "lon": -74.009509,
+    "stepFree": true,
+    "order": null
+   },
+   {
+    "name": "Fulton St",
+    "routes": "A C",
+    "lat": 40.710197,
+    "lon": -74.007691,
+    "stepFree": true,
+    "order": null
+   },
+   {
+    "name": "Fulton St",
+    "routes": "J Z",
+    "lat": 40.710374,
+    "lon": -74.007582,
+    "stepFree": true,
+    "order": null
+   },
+   {
+    "name": "South Ferry",
+    "routes": "1",
+    "lat": 40.702068,
+    "lon": -74.013664,
+    "stepFree": true,
+    "order": null
+   },
+   {
+    "name": "WTC Cortlandt",
+    "routes": "1",
+    "lat": 40.711835,
+    "lon": -74.012188,
+    "stepFree": true,
+    "order": null
+   },
+   {
+    "name": "Wall St",
+    "routes": "2 3",
+    "lat": 40.706821,
+    "lon": -74.0091,
+    "stepFree": false,
+    "order": 1
+   },
+   {
+    "name": "Rector St",
+    "routes": "R W",
+    "lat": 40.70722,
+    "lon": -74.013342,
+    "stepFree": false,
+    "order": 2
+   },
+   {
+    "name": "Broad St",
+    "routes": "J Z",
+    "lat": 40.706476,
+    "lon": -74.011056,
+    "stepFree": false,
+    "order": 3
+   },
+   {
+    "name": "Rector St",
+    "routes": "1",
+    "lat": 40.707513,
+    "lon": -74.013783,
+    "stepFree": false,
+    "order": 4
+   },
+   {
+    "name": "Wall St",
+    "routes": "4 5",
+    "lat": 40.707557,
+    "lon": -74.011862,
+    "stepFree": false,
+    "order": 5
+   },
+   {
+    "name": "Whitehall St-South Ferry",
+    "routes": "R W",
+    "lat": 40.703087,
+    "lon": -74.012994,
+    "stepFree": false,
+    "order": 6
+   }
+  ],
+  "ramps": {
+   "surveyed": 1015,
+   "measured": 966,
+   "slopeWithinLimit": 537,
+   "warningGood": 593,
+   "passesScreen": 338,
+   "maxSlopePct": 8.33,
+   "surveyedFrom": "2018-05",
+   "surveyedTo": "2019-10"
+  }
+ },
+ "energy": {
+  "groups": [
+   {
+    "use": "office",
+    "properties": 99,
+    "floorAreaFt2": 66603867,
+    "siteEnergyKbtu": 4490126770
+   },
+   {
+    "use": "housing",
+    "properties": 139,
+    "floorAreaFt2": 42813449,
+    "siteEnergyKbtu": 2892235298
+   },
+   {
+    "use": "hotel",
+    "properties": 30,
+    "floorAreaFt2": 4574647,
+    "siteEnergyKbtu": 492921532
+   },
+   {
+    "use": "other",
+    "properties": 35,
+    "floorAreaFt2": 4946350,
+    "siteEnergyKbtu": 600468677
+   }
+  ],
+  "kept": 303,
+  "dropped": {
+   "campusChild": 37,
+   "missing": 10,
+   "implausible": 11
+  }
+ },
+ "sandyCheck": {
+  "levelFt": 11.27,
+  "both": 251,
+  "modelOnly": 23,
+  "recordOnly": 6,
+  "neither": 348
+ },
+ "sources": [
+  {
+   "id": "nyc-nta-2020",
+   "title": "2020 Neighborhood Tabulation Areas (NTAs)",
+   "provider": "NYC Department of City Planning",
+   "url": "https://data.cityofnewyork.us/d/9nt8-h7nd",
+   "retrieved": "2027-01-01",
+   "evidence": "reference",
+   "records": 1,
+   "method": "Boundary as returned, for one Neighborhood Tabulation Area.",
+   "caveats": [
+    "An NTA is a statistical area made of census tracts. It is not how every resident would draw the neighborhood.",
+    "The official area also holds six slivers on the Brooklyn shore. The lab leaves them out of every count it makes."
+   ],
+   "contentHash": "sha256:4fe57503257055c57f7b70ad11f76eab3df75b32917cebcafc010fb80148b3e5"
+  },
+  {
+   "id": "nyc-ll84",
+   "title": "NYC Building Energy and Water Data Disclosure for Local Law 84 2023 to Present (Data for Calendar Year 2022-Present)",
+   "provider": "NYC Department of Buildings and Mayor's Office of Climate and Environmental Justice",
+   "url": "https://data.cityofnewyork.us/d/5zyy-y8am",
+   "retrieved": "2027-01-01",
+   "evidence": "reported",
+   "records": 361,
+   "method": "Report year 2025 (calendar 2024). Campus children whose parent also reports are dropped so energy is not counted twice; rows without floor area or energy, and rows outside 10–500 kBtu per square foot, are dropped and counted. Summed by use; a group with fewer than 10 properties is folded into 'other'.",
+   "caveats": [
+    "Self-reported by owners; the city does not audit every filing.",
+    "Only buildings over 25,000 square feet must report, so smaller buildings are missing."
+   ],
+   "contentHash": "sha256:25ed7f179be2bd7d0994e6d9189acf1bbdddd73f2598c0d145948ab703297ed2"
+  },
+  {
+   "id": "nyc-pedestrian-ramps",
+   "title": "Pedestrian Ramp Locations",
+   "provider": "NYC Department of Transportation",
+   "url": "https://data.cityofnewyork.us/d/ufzp-rrqu",
+   "retrieved": "2027-01-01",
+   "evidence": "measured",
+   "records": 1552,
+   "method": "Ramps whose point lies inside the boundary. Passes the screen when the running slope is at most 8.33% (1:12) and the tactile warning surface is recorded in good condition. A slope of 999 is a missing-value code and is not counted as measured.",
+   "caveats": [
+    "The city states these measurements are not indicative of ADA compliance. This is a screen of two survey fields, not an accessibility finding.",
+    "Ramps rebuilt since the survey are not reflected."
+   ],
+   "contentHash": "sha256:de2aac2c7a56146c2e3f97537c100384c459a417a6bc50cbf409bff2b76d3b50"
+  },
+  {
+   "id": "nyc-planimetric-sidewalk",
+   "title": "NYC Planimetric Database: Sidewalk",
+   "provider": "NYC Office of Technology and Innovation",
+   "url": "https://data.cityofnewyork.us/d/52n9-sdep",
+   "retrieved": "2027-01-01",
+   "evidence": "measured",
+   "records": 347,
+   "method": "Area of sidewalk polygons inside the boundary, counted on a 1 m grid.",
+   "caveats": [
+    "Includes sidewalk taken up by stairs, stands, scaffolding and planters; clear walking width is not recorded.",
+    "Plazas and the Battery Park City esplanade are separate layers and are not included."
+   ],
+   "contentHash": "sha256:d786ea120b7f66be68c7fabaa1f95b77fd485dc95ff4c9f9cc2e72d6c1368342"
+  },
+  {
+   "id": "nyc-dep-green-infrastructure",
+   "title": "DEP Green Infrastructure (Point Layer)",
+   "provider": "NYC Department of Environmental Protection",
+   "url": "https://data.cityofnewyork.us/d/df32-vzax",
+   "retrieved": "2027-01-01",
+   "evidence": "reported",
+   "records": 6,
+   "method": "Assets inside the boundary, counted by type and status.",
+   "caveats": [
+    "Only assets the city's program tracks. Private planted roofs built outside it are missing."
+   ],
+   "contentHash": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  {
+   "id": "nyc-canopy-forecast",
+   "title": "NYC Climate Budgeting Report: Resiliency Exposure Forecast - Outdoor Heat - Tree Canopy",
+   "provider": "NYC Mayor's Office of Management and Budget; NYC Parks",
+   "url": "https://data.cityofnewyork.us/d/mzcd-fznk",
+   "retrieved": "2027-01-01",
+   "evidence": "measured",
+   "records": 5,
+   "method": "Share of the neighborhood under tree canopy from the city's 2021 lidar survey. The same table's later years are the city's own projection and are kept apart.",
+   "caveats": [
+    "Canopy includes trees in parks and private yards, not only street trees.",
+    "The city's later-year figures assume landowners keep and expand their trees.",
+    "The share is the city's own, for the whole official area, including its slivers on the Brooklyn shore."
+   ],
+   "contentHash": "sha256:f40b4d954672fecb30a2ffa6794c635a14a16cf289606064a32c7dbbb75874ba"
+  },
+  {
+   "id": "mta-subway-stations",
+   "title": "MTA Subway Stations",
+   "provider": "Metropolitan Transportation Authority",
+   "url": "https://data.ny.gov/d/39hk-dx4f",
+   "retrieved": "2027-01-01",
+   "evidence": "reported",
+   "records": 36,
+   "method": "Station points and the ADA field as returned: 1 fully accessible, 2 partially, 0 not.",
+   "caveats": [
+    "A station is one point near its middle, not its entrances or elevators.",
+    "An accessible station is not accessible on a day its elevator is out of service."
+   ],
+   "contentHash": "sha256:c63a1d37d3dadec6eae0c71bdb617b8762897347f86dee2badc713ee25d98d11"
+  },
+  {
+   "id": "nyc-sandy-inundation",
+   "title": "Sandy Inundation Zone",
+   "provider": "FEMA Modeling Task Force, published by NYC",
+   "url": "https://data.cityofnewyork.us/d/5xsi-dfpx",
+   "retrieved": "2027-01-01",
+   "evidence": "reference",
+   "records": 3,
+   "method": "The mapped zone rasterised to 4 m cells over the neighborhood's extent and stored as run lengths, starting with cells outside the zone. Source fields: USGS Mission Assignment/HWM/Surge Sensor Data thru February 14, 2013 / New York City OEM 1-meter / Yes.",
+   "caveats": [
+    "Drawn after the storm from high-water marks and a terrain model, so it is itself partly modeled and shares the terrain's errors.",
+    "It shows where water reached, not how deep it was or whether a building was damaged."
+   ],
+   "contentHash": "sha256:b6e0ad4176ff044b39dbb8a7fb267f8c705513304d592857d1428233ec87db75"
+  },
+  {
+   "id": "nyc-borough-boundaries-shoreline",
+   "title": "Borough Boundaries",
+   "provider": "NYC Department of City Planning",
+   "url": "https://data.cityofnewyork.us/d/gthc-hcne",
+   "retrieved": "2026-10-02",
+   "evidence": "measured",
+   "records": 2,
+   "method": "Shoreline-clipped borough polygons. Before freezing, every ring was clipped (Sutherland–Hodgman, in the substrate grid) to the coverage plus a 64 m margin and rounded to 1e-7°; rings are stored without polygon nesting because land is filled by even-odd parity. Full boundary content hash: sha256:42ea0b7db4c561416f7322eaeac3e3418caa5e9d62a28535619a62a87ab9e054.",
+   "caveats": [
+    "The shoreline is a digitised boundary at an unspecified tide; piers may or may not be included as land.",
+    "Land outside the five boroughs (New Jersey) is not in this dataset and appears as no-data, not water."
+   ],
+   "contentHash": "sha256:f590d052ec6810a3ac216d844c304258dbb094ab8e79e637dc0ac7c67c2b88f1"
+  },
+  {
+   "id": "nyc-building-footprints",
+   "title": "BUILDING",
+   "provider": "NYC Office of Technology and Innovation",
+   "url": "https://data.cityofnewyork.us/d/5zhs-2jue",
+   "retrieved": "2026-10-02",
+   "evidence": "measured",
+   "records": 2780,
+   "method": "Every footprint whose geometry intersects the coverage box (Socrata intersects), selected fields only, as returned.",
+   "caveats": [
+    "Footprints are photogrammetric or manually digitised planimetric survey; individual footprints may be outdated.",
+    "height_roof and ground_elevation are in feet and are absent or zero for some records."
+   ],
+   "contentHash": "sha256:57f9776c7905621dc27d2920d06242f7867270111cff26875228e4299df40f08"
+  },
+  {
+   "id": "nyc-mappluto",
+   "title": "Primary Land Use Tax Lot Output (PLUTO)",
+   "provider": "NYC Department of City Planning",
+   "url": "https://data.cityofnewyork.us/d/64uk-42ks",
+   "retrieved": "2026-10-02",
+   "evidence": "reported",
+   "records": 2444,
+   "method": "Tax-lot attributes for the 2458 distinct BBLs referenced by frozen footprints (mappluto_bbl, else base_bbl).",
+   "caveats": [
+    "PLUTO describes tax lots, not buildings: land use is the lot's, and numfloors is the tallest building on the lot.",
+    "Administrative records compiled from several city agencies; not a field survey."
+   ],
+   "contentHash": "sha256:82167a6c1a85dfa99dcbfdae8e33e7f1b82e885e11d29b3225ca94d010e5ab04"
+  },
+  {
+   "id": "nyc-parks-properties",
+   "title": "Parks Properties",
+   "provider": "NYC Department of Parks & Recreation",
+   "url": "https://data.cityofnewyork.us/d/enfh-gkve",
+   "retrieved": "2026-10-02",
+   "evidence": "reference",
+   "records": 42,
+   "method": "Parks properties intersecting the coverage box, selected fields only, as returned.",
+   "caveats": [
+    "A property boundary, not a vegetation map: plazas, playgrounds and esplanades inside parks are often paved."
+   ],
+   "contentHash": "sha256:4000664d142c1a8c541cdb885c1c02a86c7a4570916bceee0fb1a18f644a8c2e"
+  },
+  {
+   "id": "nyc-street-centerline",
+   "title": "Centerline",
+   "provider": "NYC Office of Technology and Innovation (CSCL)",
+   "url": "https://data.cityofnewyork.us/d/inkn-q76z",
+   "retrieved": "2026-10-02",
+   "evidence": "measured",
+   "records": 1776,
+   "method": "Every CSCL segment whose geometry intersects the coverage box, selected fields only, as returned. Field meanings: https://github.com/CityOfNewYork/nyc-geo-metadata/blob/main/Metadata/Metadata_StreetCenterline.md",
+   "caveats": [
+    "streetwidth is the paved width in feet and is absent for many segments.",
+    "trafdir is relative to the segment's address range; nonped is not documented in the published dictionary.",
+    "Vertical level codes describe grade separation (13 = at grade), not elevation."
+   ],
+   "contentHash": "sha256:3fa8d558ae74eb93418ddc741c03e08cc2f98bf35da606366284c0b2f5cc121a"
+  },
+  {
+   "id": "nyc-street-tree-census-2015",
+   "title": "2015 Street Tree Census - Tree Data",
+   "provider": "NYC Department of Parks & Recreation",
+   "url": "https://data.cityofnewyork.us/d/uvpi-gqnh",
+   "retrieved": "2026-10-02",
+   "evidence": "measured",
+   "records": 2857,
+   "method": "Every 2015 census record (alive, dead or stump) in the coverage box.",
+   "caveats": [
+    "Street trees only; trees in parks and private lots are not censused.",
+    "Points, not canopy; the census is from 2015.",
+    "tree_dbh is diameter at breast height in inches."
+   ],
+   "contentHash": "sha256:6601d46b80d52fe21abac71daf3c01673337733ac8853f3986376abe155d9503"
+  }
+ ],
+ "hash": "sha256:33856de0034e014711a14dddb7da538dce29ae3b134650b2d8f8cf461577cd5c"
+}

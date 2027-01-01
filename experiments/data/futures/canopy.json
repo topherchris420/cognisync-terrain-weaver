@@ -1,0 +1,44 @@
+{
+ "provenance": {
+  "sourceId": "nyc-canopy-forecast",
+  "source": "NYC Climate Budgeting Report: Resiliency Exposure Forecast - Outdoor Heat - Tree Canopy",
+  "provider": "NYC Mayor's Office of Management and Budget; NYC Parks",
+  "url": "https://data.cityofnewyork.us/d/mzcd-fznk",
+  "query": "https://data.cityofnewyork.us/resource/mzcd-fznk.json?%24select=year%2Ccanopy_coverage_percent%2Cpublication_date&%24where=ntaname%3D%27Financial+District-Battery+Park+City%27&%24order=year&%24limit=50000",
+  "datasetVersion": "rowsUpdatedAt 2026-11-09T17:19:20.000Z",
+  "responseHash": "sha256:122fd6bba1903347a2392144cb7a8b0a06cd4b425b148af796fed960d19fd38a",
+  "recordsRead": 5,
+  "license": "NYC Open Data Terms of Use (https://www.nyc.gov/home/terms-of-use.page)",
+  "evidence": "measured",
+  "method": "Share of the neighborhood under tree canopy from the city's 2021 lidar survey. The same table's later years are the city's own projection and are kept apart.",
+  "caveats": [
+   "Canopy includes trees in parks and private yards, not only street trees.",
+   "The city's later-year figures assume landowners keep and expand their trees.",
+   "The share is the city's own, for the whole official area, including its slivers on the Brooklyn shore."
+  ],
+  "retrievedAt": "2027-01-01T03:24:06.681Z",
+  "contentHash": "sha256:f40b4d954672fecb30a2ffa6794c635a14a16cf289606064a32c7dbbb75874ba"
+ },
+ "data": {
+  "surveyYear": 2021,
+  "canopyPct": 13.57,
+  "cityProjection": [
+   {
+    "year": 2030,
+    "canopyPct": 14.84
+   },
+   {
+    "year": 2040,
+    "canopyPct": 16.37
+   },
+   {
+    "year": 2050,
+    "canopyPct": 18
+   },
+   {
+    "year": 2055,
+    "canopyPct": 18.91
+   }
+  ]
+ }
+}

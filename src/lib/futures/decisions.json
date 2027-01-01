@@ -1,0 +1,41 @@
+{
+  "owner": "Christopher",
+  "decisions": [
+    {
+      "id": "publish",
+      "question": "Should this lab be published, and linked from the main navigation?",
+      "until": "It is reachable only by its address and a footer link marked experimental.",
+      "status": "open",
+      "decidedBy": null,
+      "decidedOn": null,
+      "note": null
+    },
+    {
+      "id": "futures",
+      "question": "Are this neighborhood and these four futures the right ones to show?",
+      "until": "They are examples drawn to be different. Nobody has proposed them.",
+      "status": "open",
+      "decidedBy": null,
+      "decidedOn": null,
+      "note": null
+    },
+    {
+      "id": "readings",
+      "question": "Do the evidence notes and drafted readings stand?",
+      "until": "They were written with AI assistance from the linked sources and are marked as drafts.",
+      "status": "open",
+      "decidedBy": null,
+      "decidedOn": null,
+      "note": null
+    },
+    {
+      "id": "patterns",
+      "question": "May a pattern found here ever change a number in a future?",
+      "until": "Until this is settled it cannot: the pattern bench is kept apart from the futures.",
+      "status": "open",
+      "decidedBy": null,
+      "decidedOn": null,
+      "note": null
+    }
+  ]
+}

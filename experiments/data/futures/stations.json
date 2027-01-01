@@ -1,0 +1,311 @@
+{
+ "provenance": {
+  "sourceId": "mta-subway-stations",
+  "source": "MTA Subway Stations",
+  "provider": "Metropolitan Transportation Authority",
+  "url": "https://data.ny.gov/d/39hk-dx4f",
+  "query": "https://data.ny.gov/resource/39hk-dx4f.json?%24select=complex_id%2Cstop_name%2Cdaytime_routes%2Cada%2Cgtfs_latitude%2Cgtfs_longitude&%24where=gtfs_latitude+between+40.692+and+40.7235+and+gtfs_longitude+between+-74.024+and+-73.99&%24order=gtfs_stop_id&%24limit=50000",
+  "datasetVersion": "rowsUpdatedAt 2026-12-31T05:23:53.000Z",
+  "responseHash": "sha256:4c68d6277768debd2e69d0600a55f3a8dbf8b2f116fed0d6d8391528195af774",
+  "recordsRead": 36,
+  "license": "data.ny.gov Terms of Use (https://data.ny.gov/download/77gx-ii52/application/pdf)",
+  "evidence": "reported",
+  "method": "Station points and the ADA field as returned: 1 fully accessible, 2 partially, 0 not.",
+  "caveats": [
+   "A station is one point near its middle, not its entrances or elevators.",
+   "An accessible station is not accessible on a day its elevator is out of service."
+  ],
+  "retrievedAt": "2027-01-01T03:00:06.280Z",
+  "contentHash": "sha256:c63a1d37d3dadec6eae0c71bdb617b8762897347f86dee2badc713ee25d98d11"
+ },
+ "data": [
+  {
+   "complexId": "325",
+   "name": "Canal St",
+   "routes": "1",
+   "ada": 0,
+   "lat": 40.722854,
+   "lon": -74.006277
+  },
+  {
+   "complexId": "326",
+   "name": "Franklin St",
+   "routes": "1",
+   "ada": 0,
+   "lat": 40.719318,
+   "lon": -74.006886
+  },
+  {
+   "complexId": "327",
+   "name": "Chambers St",
+   "routes": "1 2 3",
+   "ada": 1,
+   "lat": 40.715478,
+   "lon": -74.009266
+  },
+  {
+   "complexId": "328",
+   "name": "WTC Cortlandt",
+   "routes": "1",
+   "ada": 1,
+   "lat": 40.711835,
+   "lon": -74.012188
+  },
+  {
+   "complexId": "329",
+   "name": "Rector St",
+   "routes": "1",
+   "ada": 0,
+   "lat": 40.707513,
+   "lon": -74.013783
+  },
+  {
+   "complexId": "635",
+   "name": "South Ferry",
+   "routes": "1",
+   "ada": 1,
+   "lat": 40.702068,
+   "lon": -74.013664
+  },
+  {
+   "complexId": "624",
+   "name": "Park Place",
+   "routes": "2 3",
+   "ada": 0,
+   "lat": 40.713051,
+   "lon": -74.008811
+  },
+  {
+   "complexId": "628",
+   "name": "Fulton St",
+   "routes": "2 3",
+   "ada": 1,
+   "lat": 40.709416,
+   "lon": -74.006571
+  },
+  {
+   "complexId": "333",
+   "name": "Wall St",
+   "routes": "2 3",
+   "ada": 0,
+   "lat": 40.706821,
+   "lon": -74.0091
+  },
+  {
+   "complexId": "334",
+   "name": "Clark St",
+   "routes": "2 3",
+   "ada": 0,
+   "lat": 40.697466,
+   "lon": -73.993086
+  },
+  {
+   "complexId": "628",
+   "name": "Fulton St",
+   "routes": "4 5",
+   "ada": 1,
+   "lat": 40.710368,
+   "lon": -74.009509
+  },
+  {
+   "complexId": "413",
+   "name": "Wall St",
+   "routes": "4 5",
+   "ada": 0,
+   "lat": 40.707557,
+   "lon": -74.011862
+  },
+  {
+   "complexId": "414",
+   "name": "Bowling Green",
+   "routes": "4 5",
+   "ada": 1,
+   "lat": 40.704817,
+   "lon": -74.014065
+  },
+  {
+   "complexId": "620",
+   "name": "Borough Hall",
+   "routes": "4 5",
+   "ada": 1,
+   "lat": 40.692404,
+   "lon": -73.990151
+  },
+  {
+   "complexId": "409",
+   "name": "Spring St",
+   "routes": "6",
+   "ada": 0,
+   "lat": 40.722301,
+   "lon": -73.997141
+  },
+  {
+   "complexId": "623",
+   "name": "Canal St",
+   "routes": "6",
+   "ada": 1,
+   "lat": 40.718803,
+   "lon": -74.000193
+  },
+  {
+   "complexId": "622",
+   "name": "Brooklyn Bridge-City Hall",
+   "routes": "4 5 6",
+   "ada": 1,
+   "lat": 40.713065,
+   "lon": -74.004131
+  },
+  {
+   "complexId": "169",
+   "name": "Canal St",
+   "routes": "A C E",
+   "ada": 0,
+   "lat": 40.720824,
+   "lon": -74.005229
+  },
+  {
+   "complexId": "624",
+   "name": "Chambers St",
+   "routes": "A C",
+   "ada": 0,
+   "lat": 40.714111,
+   "lon": -74.008585
+  },
+  {
+   "complexId": "628",
+   "name": "Fulton St",
+   "routes": "A C",
+   "ada": 1,
+   "lat": 40.710197,
+   "lon": -74.007691
+  },
+  {
+   "complexId": "173",
+   "name": "High St",
+   "routes": "A C",
+   "ada": 0,
+   "lat": 40.699337,
+   "lon": -73.990531
+  },
+  {
+   "complexId": "231",
+   "name": "Grand St",
+   "routes": "B D",
+   "ada": 0,
+   "lat": 40.718267,
+   "lon": -73.993753
+  },
+  {
+   "complexId": "624",
+   "name": "World Trade Center",
+   "routes": "E",
+   "ada": 1,
+   "lat": 40.712582,
+   "lon": -74.009781
+  },
+  {
+   "complexId": "234",
+   "name": "East Broadway",
+   "routes": "F",
+   "ada": 0,
+   "lat": 40.713715,
+   "lon": -73.990173
+  },
+  {
+   "complexId": "103",
+   "name": "Bowery",
+   "routes": "J Z",
+   "ada": 0,
+   "lat": 40.72028,
+   "lon": -73.993915
+  },
+  {
+   "complexId": "623",
+   "name": "Canal St",
+   "routes": "J Z",
+   "ada": 0,
+   "lat": 40.718092,
+   "lon": -73.999892
+  },
+  {
+   "complexId": "622",
+   "name": "Chambers St",
+   "routes": "J Z",
+   "ada": 1,
+   "lat": 40.713243,
+   "lon": -74.003401
+  },
+  {
+   "complexId": "628",
+   "name": "Fulton St",
+   "routes": "J Z",
+   "ada": 1,
+   "lat": 40.710374,
+   "lon": -74.007582
+  },
+  {
+   "complexId": "107",
+   "name": "Broad St",
+   "routes": "J Z",
+   "ada": 0,
+   "lat": 40.706476,
+   "lon": -74.011056
+  },
+  {
+   "complexId": "623",
+   "name": "Canal St",
+   "routes": "N Q",
+   "ada": 0,
+   "lat": 40.718383,
+   "lon": -74.00046
+  },
+  {
+   "complexId": "623",
+   "name": "Canal St",
+   "routes": "R W",
+   "ada": 0,
+   "lat": 40.719527,
+   "lon": -74.001775
+  },
+  {
+   "complexId": "20",
+   "name": "City Hall",
+   "routes": "R W",
+   "ada": 0,
+   "lat": 40.713282,
+   "lon": -74.006978
+  },
+  {
+   "complexId": "624",
+   "name": "Cortlandt St",
+   "routes": "R W",
+   "ada": 1,
+   "lat": 40.710668,
+   "lon": -74.011029
+  },
+  {
+   "complexId": "22",
+   "name": "Rector St",
+   "routes": "R W",
+   "ada": 0,
+   "lat": 40.70722,
+   "lon": -74.013342
+  },
+  {
+   "complexId": "635",
+   "name": "Whitehall St-South Ferry",
+   "routes": "R W",
+   "ada": 0,
+   "lat": 40.703087,
+   "lon": -74.012994
+  },
+  {
+   "complexId": "620",
+   "name": "Court St",
+   "routes": "R",
+   "ada": 0,
+   "lat": 40.6941,
+   "lon": -73.991777
+  }
+ ]
+}
