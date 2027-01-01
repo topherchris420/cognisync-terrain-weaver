@@ -9,6 +9,24 @@ export function ringsToLocal(geometry: Polygonal): XY[][] {
   return polygons.flatMap((polygon) => polygon.map((ring) => ring.map(([lon, lat]) => toLocal(lon, lat))));
 }
 
+const ringSize = (ring: XY[]) => Math.abs(ring.reduce((sum, [x, y], i) => (i === 0 ? 0 : sum + ring[i - 1][0] * y - x * ring[i - 1][1]), 0)) / 2;
+
+/**
+ * The largest piece of a place. The city's outline of this neighborhood also
+ * holds slivers of the Brooklyn shore across the river; nobody would call
+ * them the Financial District, and counting them would skew every share.
+ */
+export function mainPart(geometry: Polygonal): { rings: XY[][]; keptShare: number } {
+  const polygons = (geometry.type === "MultiPolygon" ? geometry.coordinates : [geometry.coordinates]) as [number, number][][][];
+  const pieces = polygons.map((polygon) => {
+    const rings = polygon.map((ring) => ring.map(([lon, lat]) => toLocal(lon, lat)));
+    return { rings, area: ringSize(rings[0]) - rings.slice(1).reduce((sum, hole) => sum + ringSize(hole), 0) };
+  });
+  const total = pieces.reduce((sum, p) => sum + p.area, 0);
+  const main = pieces.reduce((best, p) => (p.area > best.area ? p : best));
+  return { rings: main.rings, keptShare: main.area / total };
+}
+
 /** Even-odd test, so holes are outside. */
 export function pointInRings([x, y]: XY, rings: XY[][]): boolean {
   let inside = false;

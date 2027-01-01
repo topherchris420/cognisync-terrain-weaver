@@ -3,15 +3,15 @@
  "place": {
   "nta": "MN0101",
   "name": "Financial District–Battery Park City",
-  "landAreaM2": 1786224,
+  "landAreaM2": 1689611,
   "substrateLabel": "nyc-lower-manhattan-2026-10",
   "substrateManifestHash": "sha256:c37b1a1ff534862fb5e441ffcac9bade0477f78a0af46d2608adf8b9f6e40c62",
-  "coveredPct": 98.6
+  "coveredPct": 100
  },
  "buildings": {
-  "count": 633,
-  "withGround": 631,
-  "roofAreaM2": 673659,
+  "count": 630,
+  "withGround": 628,
+  "roofAreaM2": 659016,
   "groundFt": {
    "startFt": -1,
    "counts": [
@@ -22,15 +22,15 @@
     1,
     9,
     42,
-    56,
+    55,
     48,
     46,
-    25,
+    24,
     23,
     19,
     24,
     34,
-    28,
+    27,
     16,
     18,
     13,
@@ -103,17 +103,17 @@
   "areaM2": 243988,
   "curbLaneM": 33956,
   "curbLaneUnknownSegments": 9,
-  "sidewalkM2": 226976
+  "sidewalkM2": 221676
  },
  "green": {
-  "parkM2": 114603,
+  "parkM2": 108745,
   "streetTrees": 1344,
   "canopyPct": 13.57,
   "canopySurveyYear": 2021,
   "trackedAssets": 0
  },
  "access": {
-  "corners": 275,
+  "corners": 273,
   "cornersWithin400": [
    135,
    166,
@@ -293,8 +293,8 @@
  "sandyCheck": {
   "levelFt": 11.27,
   "both": 251,
-  "modelOnly": 25,
-  "recordOnly": 7,
+  "modelOnly": 23,
+  "recordOnly": 6,
   "neither": 348
  },
  "sources": [
@@ -308,7 +308,8 @@
    "records": 1,
    "method": "Boundary as returned, for one Neighborhood Tabulation Area.",
    "caveats": [
-    "An NTA is a statistical area made of census tracts. It is not how every resident would draw the neighborhood."
+    "An NTA is a statistical area made of census tracts. It is not how every resident would draw the neighborhood.",
+    "The official area also holds six slivers on the Brooklyn shore. The lab leaves them out of every count it makes."
    ],
    "contentHash": "sha256:4fe57503257055c57f7b70ad11f76eab3df75b32917cebcafc010fb80148b3e5"
   },
@@ -334,7 +335,7 @@
    "url": "https://data.cityofnewyork.us/d/ufzp-rrqu",
    "retrieved": "2027-01-01",
    "evidence": "measured",
-   "records": 1850,
+   "records": 1552,
    "method": "Ramps whose point lies inside the boundary. Passes the screen when the running slope is at most 8.33% (1:12) and the tactile warning surface is recorded in good condition. A slope of 999 is a missing-value code and is not counted as measured.",
    "caveats": [
     "The city states these measurements are not indicative of ADA compliance. This is a screen of two survey fields, not an accessibility finding.",
@@ -349,13 +350,13 @@
    "url": "https://data.cityofnewyork.us/d/52n9-sdep",
    "retrieved": "2027-01-01",
    "evidence": "measured",
-   "records": 439,
+   "records": 347,
    "method": "Area of sidewalk polygons inside the boundary, counted on a 1 m grid.",
    "caveats": [
     "Includes sidewalk taken up by stairs, stands, scaffolding and planters; clear walking width is not recorded.",
     "Plazas and the Battery Park City esplanade are separate layers and are not included."
    ],
-   "contentHash": "sha256:b52ae38dddbeeb1997baf6170b90442fe69c3c820298cfeb63897a41a0de6529"
+   "contentHash": "sha256:d786ea120b7f66be68c7fabaa1f95b77fd485dc95ff4c9f9cc2e72d6c1368342"
   },
   {
    "id": "nyc-dep-green-infrastructure",
@@ -382,7 +383,8 @@
    "method": "Share of the neighborhood under tree canopy from the city's 2021 lidar survey. The same table's later years are the city's own projection and are kept apart.",
    "caveats": [
     "Canopy includes trees in parks and private yards, not only street trees.",
-    "The city's later-year figures assume landowners keep and expand their trees."
+    "The city's later-year figures assume landowners keep and expand their trees.",
+    "The share is the city's own, for the whole official area, including its slivers on the Brooklyn shore."
    ],
    "contentHash": "sha256:f40b4d954672fecb30a2ffa6794c635a14a16cf289606064a32c7dbbb75874ba"
   },
@@ -408,13 +410,13 @@
    "url": "https://data.cityofnewyork.us/d/5xsi-dfpx",
    "retrieved": "2027-01-01",
    "evidence": "reference",
-   "records": 4,
+   "records": 3,
    "method": "The mapped zone rasterised to 4 m cells over the neighborhood's extent and stored as run lengths, starting with cells outside the zone. Source fields: USGS Mission Assignment/HWM/Surge Sensor Data thru February 14, 2013 / New York City OEM 1-meter / Yes.",
    "caveats": [
     "Drawn after the storm from high-water marks and a terrain model, so it is itself partly modeled and shares the terrain's errors.",
     "It shows where water reached, not how deep it was or whether a building was damaged."
    ],
-   "contentHash": "sha256:fd56f95b6c6507f96be6b007d23b0f5aae6dc3b1a50b75308d89ecc9c3359e32"
+   "contentHash": "sha256:b6e0ad4176ff044b39dbb8a7fb267f8c705513304d592857d1428233ec87db75"
   },
   {
    "id": "nyc-borough-boundaries-shoreline",
@@ -508,5 +510,5 @@
    "contentHash": "sha256:6601d46b80d52fe21abac71daf3c01673337733ac8853f3986376abe155d9503"
   }
  ],
- "hash": "sha256:76cb3788c59f68f438230f14765b5449a07432a5fc7f7d3c9e9cc6bb7bb07c2b"
+ "hash": "sha256:33856de0034e014711a14dddb7da538dce29ae3b134650b2d8f8cf461577cd5c"
 }

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { contentHash } from "@/lib/urban-substrate/sha256";
 import { MIN_GROUP, summarizeEnergy, summarizeRamps, type EnergyRow } from "./aggregate";
 import { reachable, type WalkGraph } from "./compile";
-import { maskArea, maskGrid, maskSampler, pointInRings } from "./geo";
+import { mainPart, maskArea, maskGrid, maskSampler, pointInRings } from "./geo";
 import type { FuturesBaseline, FuturesScene } from "./types";
 
 const PUBLIC = resolve(__dirname, "../../../public/data/futures");
@@ -83,6 +83,20 @@ describe("summarizeRamps", () => {
     expect(summarizeRamps([ramp("5", "Good Condition"), ramp("-9", "Good Condition"), ramp("5", "Missing"), ramp("999.0", "Good Condition")])).toMatchObject({
       surveyed: 4, measured: 3, slopeWithinLimit: 2, warningGood: 2, passesScreen: 1, surveyedFrom: "2019-01",
     });
+  });
+});
+
+describe("the place", () => {
+  it("leaves out the pieces of the official area on the Brooklyn shore", () => {
+    const at = (lon: number, lat: number, size: number) => [[[lon, lat], [lon + size, lat], [lon + size, lat + size], [lon, lat + size], [lon, lat]]];
+    const both = { type: "MultiPolygon", coordinates: [at(-73.998, 40.698, 0.001), at(-74.016, 40.703, 0.01), at(-74, 40.694, 0.002)] };
+    const { rings, keptShare } = mainPart(both);
+    expect(rings).toHaveLength(1);
+    expect(keptShare).toBeCloseTo(100 / 105, 3);
+    const scene = JSON.parse(readFileSync(resolve(PUBLIC, "scene.json"), "utf8")) as FuturesScene;
+    expect(scene.boundary).toHaveLength(1);
+    // Nothing counted as inside may stand east of the East River's middle.
+    for (const [flags, , , , ring] of scene.buildings) if (flags & 1) expect(ring[0] * scene.unitM).toBeLessThan(900);
   });
 });
 

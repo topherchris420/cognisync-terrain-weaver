@@ -104,6 +104,7 @@ export function claimsFor(baseline: FuturesBaseline, patterns?: Pick<PatternsFil
       findings: [
         { stance: "for", basis: "new-york", text: "After rain gardens were built in three monitored areas, the share of rain reaching the sewer fell by 20 to 23% in storms under 1 inch.", sources: ["dep-2014"] },
         { stance: "for", basis: "new-york", text: "Three planted roofs kept 36%, 47% and 61% of the rain that fell on them while they were monitored.", sources: ["carson-2013"] },
+        { stance: "for", basis: "new-york", text: "In storms of 1 inch or less, a planted roof the city monitored in 2012 typically kept 30 to 100% of the rain.", sources: ["dep-pilot"] },
         { stance: "against", basis: "new-york", text: "In one of those three areas, storms over 1 inch showed no evident reduction at all.", sources: ["dep-2014"] },
         { stance: "against", basis: "new-york", text: "In storms of 2 inches or more the same roofs kept only 21 to 34%. Big storms are the ones that flood streets.", sources: ["carson-2013"] },
       ],

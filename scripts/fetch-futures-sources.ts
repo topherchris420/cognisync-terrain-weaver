@@ -18,7 +18,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { summarizeEnergy, summarizeRamps, type EnergyRow, type RampRow } from "@/lib/futures/aggregate";
-import { maskArea, maskGrid, pointInRings, ringsToLocal } from "@/lib/futures/geo";
+import { mainPart, maskArea, maskGrid, pointInRings, ringsToLocal } from "@/lib/futures/geo";
 import { FUTURES_PLACE, FUTURES_SERIES_END, FUTURES_SERIES_START } from "@/lib/futures/place";
 import type { FuturesFixture } from "@/lib/futures/types";
 import { contentHash, sha256Text } from "@/lib/urban-substrate/sha256";
@@ -69,13 +69,17 @@ function envelope(g: Multi): string {
 }
 
 let cached: Multi | null = null;
+/** The Manhattan piece only; see mainPart. */
 async function boundary(): Promise<Multi> {
   if (cached) return cached;
   const r = await socrata<{ ntaname: string; shape_area: string; the_geom: Multi }>("data.cityofnewyork.us", "9nt8-h7nd", {
     $select: "nta2020,ntaname,shape_area,the_geom",
     $where: `nta2020='${FUTURES_PLACE.nta}'`,
   });
-  cached = r.rows[0].the_geom;
+  const whole = r.rows[0].the_geom;
+  const main = mainPart(whole).rings[0].length;
+  cached = { type: "MultiPolygon", coordinates: whole.coordinates.filter((polygon) => polygon[0].length === main) };
+  if (cached.coordinates.length !== 1) throw new Error("boundary: could not tell the main piece apart.");
   return cached;
 }
 
@@ -92,7 +96,7 @@ const sources: Record<string, () => Promise<void>> = {
         sourceId: "nyc-nta-2020", source: r.name, provider: "NYC Department of City Planning", url: "https://data.cityofnewyork.us/d/9nt8-h7nd",
         query: r.url, datasetVersion: r.version, responseHash: r.responseHash, recordsRead: r.rows.length, license: NYC_TERMS, evidence: "reference",
         method: "Boundary as returned, for one Neighborhood Tabulation Area.",
-        caveats: ["An NTA is a statistical area made of census tracts. It is not how every resident would draw the neighborhood."],
+        caveats: ["An NTA is a statistical area made of census tracts. It is not how every resident would draw the neighborhood.", "The official area also holds six slivers on the Brooklyn shore. The lab leaves them out of every count it makes."],
       },
       { nta: row.nta2020, name: row.ntaname, areaFt2: Number(row.shape_area), geometry: row.the_geom },
     );
@@ -190,7 +194,7 @@ const sources: Record<string, () => Promise<void>> = {
         sourceId: "nyc-canopy-forecast", source: r.name, provider: "NYC Mayor's Office of Management and Budget; NYC Parks", url: "https://data.cityofnewyork.us/d/mzcd-fznk",
         query: r.url, datasetVersion: r.version, responseHash: r.responseHash, recordsRead: r.rows.length, license: NYC_TERMS, evidence: "measured",
         method: "Share of the neighborhood under tree canopy from the city's 2021 lidar survey. The same table's later years are the city's own projection and are kept apart.",
-        caveats: ["Canopy includes trees in parks and private yards, not only street trees.", "The city's later-year figures assume landowners keep and expand their trees."],
+        caveats: ["Canopy includes trees in parks and private yards, not only street trees.", "The city's later-year figures assume landowners keep and expand their trees.", "The share is the city's own, for the whole official area, including its slivers on the Brooklyn shore."],
       },
       { surveyYear: 2021, canopyPct: share("2021"), cityProjection: [2030, 2040, 2050, 2055].map((year) => ({ year, canopyPct: share(String(year)) })) },
     );

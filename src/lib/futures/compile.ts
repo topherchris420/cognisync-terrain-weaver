@@ -9,7 +9,7 @@ import { contentHash } from "@/lib/urban-substrate/sha256";
 import type { LocalTile, Position, SourceRecord } from "@/lib/urban-substrate/types";
 import { bboxToLocal } from "@/lib/urban-substrate/tile-id";
 import type { EnergySummary, RampSummary } from "./aggregate";
-import { maskArea, maskSampler, pointInRings, ringsToLocal, type MaskGrid } from "./geo";
+import { mainPart, maskArea, maskSampler, pointInRings, ringsToLocal, type MaskGrid } from "./geo";
 import { FUTURES_PLACE } from "./place";
 import { SANDY_PEAK_FT } from "./model";
 import type { FuturesBaseline, FuturesFixture, FuturesScene, FuturesStation, SourceNote } from "./types";
@@ -191,11 +191,11 @@ export interface CompiledFutures {
 
 export function compileFutures(input: CompileInput): CompiledFutures {
   const { tiles, manifest } = input;
-  const rings = ringsToLocal(input.boundary.data.geometry);
+  const { rings, keptShare } = mainPart(input.boundary.data.geometry);
   const inside = ([lon, lat]: Position) => pointInRings(toLocal(lon, lat), rings);
   const shore = input.shorelineRings.map((ring) => ring.map(([lon, lat]) => toLocal(lon, lat)));
   const [cx0, cy0, cx1, cy1] = bboxToLocal(manifest.bounds);
-  const landAreaM2 = input.boundary.data.areaFt2 * FT * FT;
+  const landAreaM2 = input.boundary.data.areaFt2 * FT * FT * keptShare;
   const box: XY[] = [[cx0, cy0], [cx1, cy0], [cx1, cy1], [cx0, cy1], [cx0, cy0]];
   const coveredPct = round((100 * maskArea([[box]], rings, 2)) / maskArea([rings], rings, 2), 1);
 

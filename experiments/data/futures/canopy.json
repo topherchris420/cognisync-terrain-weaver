@@ -13,9 +13,10 @@
   "method": "Share of the neighborhood under tree canopy from the city's 2021 lidar survey. The same table's later years are the city's own projection and are kept apart.",
   "caveats": [
    "Canopy includes trees in parks and private yards, not only street trees.",
-   "The city's later-year figures assume landowners keep and expand their trees."
+   "The city's later-year figures assume landowners keep and expand their trees.",
+   "The share is the city's own, for the whole official area, including its slivers on the Brooklyn shore."
   ],
-  "retrievedAt": "2027-01-01T03:01:44.154Z",
+  "retrievedAt": "2027-01-01T03:24:06.681Z",
   "contentHash": "sha256:f40b4d954672fecb30a2ffa6794c635a14a16cf289606064a32c7dbbb75874ba"
  },
  "data": {
