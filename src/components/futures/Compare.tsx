@@ -1,5 +1,5 @@
-import { Fragment } from "react";
-import { DOMAINS, evaluate, GATE_MAX_FT, GATE_MIN_FT, normalizePlan, type DomainId, type FuturePlan, type Indicator, type Range, type Stress } from "@/lib/futures/model";
+import { Fragment, memo } from "react";
+import { DOMAINS, evaluate, type DomainId, type FuturePlan, type Indicator, type Range, type Stress } from "@/lib/futures/model";
 import { STANDING, standingOf, type Claim } from "@/lib/futures/evidence";
 import type { Choice } from "@/lib/futures/link";
 import type { FuturesBaseline } from "@/lib/futures/types";
@@ -62,7 +62,7 @@ function IndicatorTable({ rows, lanes, choice, claim }: { rows: Indicator[]; lan
   );
 }
 
-export function Compare({ baseline, lanes, choice, stress, claims }: { baseline: FuturesBaseline; lanes: Lane[]; choice: Choice; stress: Stress; claims: Claim[] }) {
+export const Compare = memo(function Compare({ baseline, lanes, choice, stress, claims }: { baseline: FuturesBaseline; lanes: Lane[]; choice: Choice; stress: Stress; claims: Claim[] }) {
   const results = lanes.map((lane) => evaluate(baseline, lane.plan, stress));
   const claimOf = new Map(claims.map((c) => [c.id, c]));
   return (
@@ -81,58 +81,4 @@ export function Compare({ baseline, lanes, choice, stress, claims }: { baseline:
       ))}
     </div>
   );
-}
-
-interface SliderProps {
-  id: string;
-  label: string;
-  value: number;
-  text: string;
-  min?: number;
-  max: number;
-  step: number;
-  onChange: (value: number) => void;
-}
-
-function Slider({ id, label, value, text, min = 0, max, step, onChange }: SliderProps) {
-  return (
-    <div className="fl-slider">
-      <label htmlFor={id}>{label}</label>
-      <output htmlFor={id}>{text}</output>
-      <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={text} onChange={(e) => onChange(Number(e.target.value))} />
-    </div>
-  );
-}
-
-/** Eight things to change. Moving any of them makes the plan the visitor's own. */
-export function PlanControls({ baseline, plan, from, onChange }: { baseline: FuturesBaseline; plan: FuturePlan; from: string; onChange: (plan: FuturePlan) => void }) {
-  const set = (change: Partial<FuturePlan>) => onChange(normalizePlan({ ...plan, ...change }, baseline));
-  const share = (key: keyof FuturePlan, label: string) => (
-    <Slider id={`plan-${key}`} label={label} value={plan[key]} text={`${plan[key]}%`} max={100} step={5} onChange={(v) => set({ [key]: v })} />
-  );
-  const stations = baseline.access.cornersWithin400.length - 1;
-  return (
-    <form className="fl-plan" onSubmit={(e) => e.preventDefault()} aria-labelledby="plan-title">
-      <h3 id="plan-title">Make your own</h3>
-      <p>These start from {from}. Move one and a future called Yours joins the comparison. It is kept in this page’s address, nowhere else.</p>
-      <fieldset>
-        <legend>The curb</legend>
-        {share("curbRainPct", "Rain gardens and trees")}
-        {share("curbWalkPct", "Room to walk and sit")}
-        <p className="fl-left">{100 - plan.curbRainPct - plan.curbWalkPct}% is left for loading, pickup and parking.</p>
-      </fieldset>
-      <fieldset>
-        <legend>The roofs</legend>
-        {share("roofGreenPct", "Planted")}
-        {share("roofWhitePct", "Painted white")}
-      </fieldset>
-      <fieldset>
-        <legend>Buildings, stations and shore</legend>
-        {share("retrofitPct", "Office space retrofitted")}
-        <Slider id="plan-stations" label="Stations made step-free" value={plan.stations} text={`${plan.stations} of ${stations}`} max={stations} step={1} onChange={(v) => set({ stations: v })} />
-        {share("rampsPct", "Failing ramps rebuilt")}
-        <Slider id="plan-gateFt" label="Harbor gate" value={plan.gateFt || GATE_MIN_FT - 1} text={plan.gateFt ? `${plan.gateFt} feet` : "None"} min={GATE_MIN_FT - 1} max={GATE_MAX_FT} step={1} onChange={(v) => set({ gateFt: v })} />
-      </fieldset>
-    </form>
-  );
-}
+});
