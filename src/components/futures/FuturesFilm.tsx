@@ -18,6 +18,12 @@ export function FuturesFilm() {
     void player.play().catch(() => {});
   }
 
+  // Stop sound immediately, before the browser queues the dialog's close event.
+  function closeFilm() {
+    video.current?.pause();
+    dialog.current?.close();
+  }
+
   return (
     <>
       <button type="button" className="fl-watch" aria-haspopup="dialog" onClick={watch}>
@@ -27,10 +33,10 @@ export function FuturesFilm() {
         </span>
         <span>Watch Resonance<small>Vers3Dynamics · 32 seconds</small></span>
       </button>
-      <dialog ref={dialog} className="fl-film" aria-labelledby="film-title" onClose={() => video.current?.pause()}>
+      <dialog ref={dialog} className="fl-film" aria-labelledby="film-title" onCancel={closeFilm}>
         <header>
           <h2 id="film-title">Resonance</h2>
-          <button type="button" aria-label="Close film" onClick={() => dialog.current?.close()}>
+          <button type="button" aria-label="Close film" onClick={closeFilm}>
             <X aria-hidden="true" />
           </button>
         </header>

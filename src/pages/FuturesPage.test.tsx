@@ -63,10 +63,7 @@ describe("the futures lab", () => {
     const dialog = player.closest("dialog")!;
     // jsdom has no media playback or modal dialog lifecycle.
     dialog.showModal = () => dialog.setAttribute("open", "");
-    dialog.close = () => {
-      dialog.removeAttribute("open");
-      dialog.dispatchEvent(new Event("close"));
-    };
+    dialog.close = () => dialog.removeAttribute("open");
     const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
     const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
 
@@ -83,6 +80,10 @@ describe("the futures lab", () => {
     expect(play).toHaveBeenCalledOnce();
     fireEvent.click(within(dialog).getByRole("button", { name: "Close film" }));
     expect(pause).toHaveBeenCalledOnce();
+    fireEvent.click(trigger);
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    expect(pause).toHaveBeenCalledTimes(2);
+    expect(dialog.open).toBe(false);
     expect(future("Sponge")).toBeChecked();
     expect(address).toBe(before);
   });
