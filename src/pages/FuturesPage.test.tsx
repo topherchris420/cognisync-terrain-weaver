@@ -124,10 +124,14 @@ describe("the futures lab", () => {
     expect(inside.filter((id) => !document.getElementById(id))).toEqual([]);
   });
 
-  it("leaves every decision open and names who closes them", async () => {
+  it("shows what Christopher decided, and leaves the rest open", async () => {
     open();
-    const heading = await screen.findByRole("heading", { name: "Left for Christopher to decide" });
-    expect(within(heading.closest("section")!).getAllByText("Open.")).toHaveLength(4);
+    const heading = await screen.findByRole("heading", { name: "For Christopher to decide" });
+    const section = within(heading.closest("section")!);
+    const publish = within(section.getByRole("heading", { name: "Should this lab be published?" }).closest("li")!);
+    expect(publish.getByText("Decided: yes, 2027-01-01.")).toBeInTheDocument();
+    expect(publish.getByText(/Published as an experiment, with a footer link only\./)).toBeInTheDocument();
+    expect(section.getAllByText("Open.")).toHaveLength(3);
   });
 });
 

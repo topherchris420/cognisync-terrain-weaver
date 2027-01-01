@@ -17,7 +17,7 @@ it is built this way.
 | Evidence | Thirteen statements with findings for, against and limiting each. The standing (supported, unresolved, contradicted) is computed by a fixed rule in `src/lib/futures/evidence.ts`. |
 | Pattern bench | Three daily records folded at any length, with a chance line and made-up controls. It feeds no number in any future. |
 | Review room | Three questions with competing answers. A person marks each finding; the page only counts. No AI model is called. Readings stay in the browser or in a file the visitor saves. |
-| Decisions | Four open decisions in `src/lib/futures/decisions.json`. A test refuses a closed one that does not name Christopher, a date and a reason. |
+| Decisions | Four decisions, one made and three open, in `src/lib/futures/decisions.json`. A test refuses a closed one that does not name Christopher, a date and a reason. |
 
 ## Data
 
