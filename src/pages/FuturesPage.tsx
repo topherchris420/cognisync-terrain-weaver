@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AppNav } from "@/components/AppNav";
 import { Compare, PlanControls, type Lane } from "@/components/futures/Compare";
+import { FuturesFilm } from "@/components/futures/FuturesFilm";
 import { Ledger } from "@/components/futures/Ledger";
 import { ModelTable } from "@/components/futures/ModelTable";
 import { PatternBench } from "@/components/futures/PatternBench";
@@ -87,7 +88,8 @@ function Lab({ baseline, scene, patterns, retry }: { baseline: FuturesBaseline; 
         <ModelTable scene={scene.status === "ready" ? scene.data : null} missing={scene.status === "error"} plan={plan} stress={stress} description={`Showing ${chosenName}. ${idea} ${water}`} />
         <div className="fl-title">
           <h1 id="lab-title">Four ways Lower Manhattan could go</h1>
-          <p>An experiment in comparing futures for the Financial District and Battery Park City. None of this is a forecast, a plan or advice.</p>
+          <p>Hold the rain and tide steady. Compare four designs for the Financial District and Battery Park City. None of this is a forecast, a plan or advice.</p>
+          <FuturesFilm />
         </div>
         <div className="fl-console">
           <fieldset className="fl-futures">

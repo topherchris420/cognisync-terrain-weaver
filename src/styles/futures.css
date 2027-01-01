@@ -33,7 +33,7 @@
 .futures-lab .fl-claims h3 { font-size: 16px; font-weight: 600; color: var(--fl-dust); }
 
 /* ---------------------------------------------------------------- stage */
-.fl-stage { position: relative; height: max(680px, calc(100svh - var(--nav-h))); background: #0b0705; overflow: hidden; isolation: isolate; }
+.fl-stage { position: relative; display: flex; flex-direction: column; min-height: max(680px, calc(100svh - var(--nav-h))); background: #0b0705; overflow: hidden; isolation: isolate; }
 .fl-table { position: absolute; inset: 0; }
 .fl-table canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 .fl-table canvas:active { cursor: grabbing; }
@@ -44,11 +44,35 @@
 .fl-view button:focus-visible { outline-offset: -3px !important; }
 .fl-view button:disabled { opacity: 0.4; }
 .fl-view svg { width: 20px; height: 20px; }
-.fl-title { position: absolute; left: var(--fl-pad); top: clamp(36px, 7vh, 84px); max-width: min(480px, 40vw); pointer-events: none; text-shadow: 0 1px 24px rgba(11, 7, 5, 0.85); }
+.fl-title { position: relative; margin: clamp(28px, 5vh, 72px) 0 0 var(--fl-pad); max-width: min(480px, 40vw); pointer-events: none; text-shadow: 0 1px 24px rgba(11, 7, 5, 0.85); }
 .fl-title h1 { font-size: clamp(40px, 4.7vw, 68px); }
-.fl-title p { max-width: 32ch; margin-top: 20px; font-size: 18px; color: #e6d7c0; }
+.fl-title p { max-width: 36ch; margin-top: 16px; font-size: 18px; color: #e6d7c0; }
+@media (min-width: 1000px) {
+  .fl-table-note { padding: 24px 100px 20vh calc(var(--fl-pad) + min(480px, 40vw) + 32px); }
+  .fl-title p { text-shadow: 0 1px 3px var(--fl-deep), 0 0 12px var(--fl-deep); }
+  .fl-watch { background: rgba(14, 10, 7, .88); padding-right: 14px; }
+}
 
-.fl-console { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px 56px; padding: 92px var(--fl-pad) 24px; background: linear-gradient(to top, rgba(14, 9, 6, 0.96) 64%, rgba(14, 9, 6, 0.55) 84%, rgba(14, 9, 6, 0)); pointer-events: none; }
+/* The preview stays beside the model. The native dialog keeps the current view in place. */
+.fl-watch { pointer-events: auto; display: inline-flex; align-items: center; gap: 14px; margin-top: 18px; text-align: left; font-weight: 600; line-height: 1.35; color: var(--fl-ink); text-shadow: 0 1px 6px var(--fl-deep); }
+.fl-watch small { display: block; margin-top: 3px; color: var(--fl-dust); font-size: 14px; font-weight: 400; }
+.fl-preview { position: relative; width: clamp(90px, 9vw, 120px); flex: none; border: 1px solid var(--fl-rule); background: var(--fl-deep); }
+.fl-preview img { display: block; width: 100%; height: auto; }
+.fl-preview svg { position: absolute; inset: 0; margin: auto; box-sizing: content-box; padding: 7px; color: var(--fl-ink); background: rgba(14, 10, 7, .82); border-radius: 50%; }
+.fl-watch:is(:hover, :focus-visible) .fl-preview { border-color: var(--fl-gold); }
+.fl-watch:is(:hover, :focus-visible) svg { background: var(--fl-gold); color: var(--fl-deep); }
+.fl-film { pointer-events: auto; position: fixed; inset: 0; margin: auto; padding: 0; width: min(1120px, 94vw); max-height: 96dvh; overflow: auto; border: 1px solid var(--fl-line); background: var(--fl-deep); color: var(--fl-ink); text-shadow: none; }
+.fl-film::backdrop { background: rgba(7, 5, 4, .9); }
+body:has(.fl-film[open]) { overflow: hidden; }
+.fl-film header, .fl-film footer { display: flex; align-items: center; justify-content: space-between; gap: 0 16px; padding-inline: 16px; }
+.futures-lab .fl-film h2 { font-size: 24px; }
+.fl-film button { display: grid; place-items: center; width: 44px; height: 44px; margin: 4px -10px 4px 0; }
+.fl-film video { display: block; width: 100%; height: auto; max-height: calc(96dvh - 112px); background: #000; object-fit: contain; }
+.fl-film footer { flex-wrap: wrap; padding-block: 2px; font-size: 15px; color: var(--fl-dust); }
+.futures-lab main .fl-film a { display: inline-flex; align-items: center; min-height: 44px; color: var(--fl-gold); }
+.fl-film video:focus-visible { outline: 2px solid var(--fl-gold); outline-offset: -2px; }
+
+.fl-console { position: relative; margin-top: auto; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px 56px; padding: 64px var(--fl-pad) 24px; background: linear-gradient(to top, rgba(14, 9, 6, 0.96) 64%, rgba(14, 9, 6, 0.55) 84%, rgba(14, 9, 6, 0)); pointer-events: none; }
 .fl-console > * { pointer-events: auto; }
 .fl-futures legend, .fl-tests label, .fl-filter legend { font-size: 15px; color: var(--fl-dust); }
 .fl-futures > div { display: flex; flex-wrap: wrap; margin-top: 8px; border: 1px solid var(--fl-rule); width: fit-content; max-width: 100%; background: rgba(14, 10, 7, 0.6); }
@@ -241,8 +265,8 @@
   .fl-indicators { grid-template-columns: 1fr; }
 }
 @media (max-width: 999px) {
-  .fl-stage { display: flex; flex-direction: column; height: auto; }
-  .fl-title { position: relative; left: 0; top: 0; order: -1; max-width: none; padding: 32px 24px 28px; }
+  .fl-stage { min-height: 0; }
+  .fl-title { margin: 0; order: -1; max-width: none; padding: 32px 24px 28px; }
   .fl-title p { max-width: 56ch; margin-top: 14px; }
   .fl-table { position: relative; inset: auto; height: min(62svh, 560px); min-height: 360px; }
   .fl-view { inset: auto 0 0; flex-direction: row; justify-content: space-between; border-width: 1px 0; }
