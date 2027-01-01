@@ -1,0 +1,31 @@
+{
+ "provenance": {
+  "sourceId": "nyc-pedestrian-ramps",
+  "source": "Pedestrian Ramp Locations",
+  "provider": "NYC Department of Transportation",
+  "url": "https://data.cityofnewyork.us/d/ufzp-rrqu",
+  "query": "https://data.cityofnewyork.us/resource/ufzp-rrqu.json?%24select=the_geom%2Cramp_running_slope_total%2Cdws_conditions%2Cgeocyclora&%24where=intersects%28the_geom%2C+%27MULTIPOLYGON%28%28%28-74.019343+40.694069%2C+-73.994769+40.694069%2C+-73.994769+40.719131%2C+-74.019343+40.719131%2C+-74.019343+40.694069%29%29%29%27%29&%24order=rampid&%24limit=50000",
+  "datasetVersion": "rowsUpdatedAt 2021-10-27T15:26:30.000Z",
+  "responseHash": "sha256:ebd0e5595d745443c9a28266cad83689deee4b23a1372926703ce8a2c2c7d67d",
+  "recordsRead": 1850,
+  "license": "NYC Open Data Terms of Use (https://www.nyc.gov/home/terms-of-use.page)",
+  "evidence": "measured",
+  "method": "Ramps whose point lies inside the boundary. Passes the screen when the running slope is at most 8.33% (1:12) and the tactile warning surface is recorded in good condition. A slope of 999 is a missing-value code and is not counted as measured.",
+  "caveats": [
+   "The city states these measurements are not indicative of ADA compliance. This is a screen of two survey fields, not an accessibility finding.",
+   "Ramps rebuilt since the survey are not reflected."
+  ],
+  "retrievedAt": "2027-01-01T03:00:06.280Z",
+  "contentHash": "sha256:de2aac2c7a56146c2e3f97537c100384c459a417a6bc50cbf409bff2b76d3b50"
+ },
+ "data": {
+  "surveyed": 1015,
+  "measured": 966,
+  "slopeWithinLimit": 537,
+  "warningGood": 593,
+  "passesScreen": 338,
+  "maxSlopePct": 8.33,
+  "surveyedFrom": "2018-05",
+  "surveyedTo": "2019-10"
+ }
+}

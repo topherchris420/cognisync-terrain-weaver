@@ -1,0 +1,25 @@
+{
+ "provenance": {
+  "sourceId": "nyc-planimetric-sidewalk",
+  "source": "NYC Planimetric Database: Sidewalk",
+  "provider": "NYC Office of Technology and Innovation",
+  "url": "https://data.cityofnewyork.us/d/52n9-sdep",
+  "query": "https://data.cityofnewyork.us/resource/52n9-sdep.json?%24select=the_geom%2Csource_id&%24where=intersects%28the_geom%2C+%27MULTIPOLYGON%28%28%28-74.019343+40.694069%2C+-73.994769+40.694069%2C+-73.994769+40.719131%2C+-74.019343+40.719131%2C+-74.019343+40.694069%29%29%29%27%29&%24order=source_id&%24limit=50000",
+  "datasetVersion": "rowsUpdatedAt 2024-04-24T20:20:22.000Z",
+  "responseHash": "sha256:3d7686fb4857a4a1005521be20755b4648274348a69e98b440d8cb13b5dd39d8",
+  "recordsRead": 439,
+  "license": "NYC Open Data Terms of Use (https://www.nyc.gov/home/terms-of-use.page)",
+  "evidence": "measured",
+  "method": "Area of sidewalk polygons inside the boundary, counted on a 1 m grid.",
+  "caveats": [
+   "Includes sidewalk taken up by stairs, stands, scaffolding and planters; clear walking width is not recorded.",
+   "Plazas and the Battery Park City esplanade are separate layers and are not included."
+  ],
+  "retrievedAt": "2027-01-01T03:00:06.280Z",
+  "contentHash": "sha256:b52ae38dddbeeb1997baf6170b90442fe69c3c820298cfeb63897a41a0de6529"
+ },
+ "data": {
+  "areaM2": 226976,
+  "cellM": 1
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "provenance": {
+  "sourceId": "nyc-dep-green-infrastructure",
+  "source": "DEP Green Infrastructure (Point Layer)",
+  "provider": "NYC Department of Environmental Protection",
+  "url": "https://data.cityofnewyork.us/d/df32-vzax",
+  "query": "https://data.cityofnewyork.us/resource/df32-vzax.json?%24select=the_geom%2Casset_type%2Cstatus%2Cstatus_gro&%24where=intersects%28the_geom%2C+%27MULTIPOLYGON%28%28%28-74.019343+40.694069%2C+-73.994769+40.694069%2C+-73.994769+40.719131%2C+-74.019343+40.719131%2C+-74.019343+40.694069%29%29%29%27%29&%24order=asset_id&%24limit=50000",
+  "datasetVersion": "rowsUpdatedAt 2026-12-02T19:30:14.000Z",
+  "responseHash": "sha256:8ccc40b149f70a804d5b41f3bd47ad46a2feb854f5806e27e798bbb604c604c6",
+  "recordsRead": 6,
+  "license": "NYC Open Data Terms of Use (https://www.nyc.gov/home/terms-of-use.page)",
+  "evidence": "reported",
+  "method": "Assets inside the boundary, counted by type and status.",
+  "caveats": [
+   "Only assets the city's program tracks. Private planted roofs built outside it are missing."
+  ],
+  "retrievedAt": "2027-01-01T03:00:06.280Z",
+  "contentHash": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+ },
+ "data": {}
+}
