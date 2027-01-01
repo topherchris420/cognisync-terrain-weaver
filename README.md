@@ -52,13 +52,15 @@ OpenCities code is MIT-licensed; its city database is generally ODbL-licensed, a
 
 What if you could hold the storm still and change the city?
 
-[![Watch Resonance. A researcher looks out over a glowing model city rising from the desert.](public/film/resonance.webp)](https://phaseroot.vercel.app/film/resonance.mp4)
+Mannahatta’s experimental Futures Lab lets you compare four versions of Lower Manhattan under the same rain and tide.
+
+[![Watch Resonance. A researcher studies a glowing model of a city.](public/film/resonance.webp)](https://phaseroot.vercel.app/film/resonance.mp4)
 
 **[Watch Resonance](https://phaseroot.vercel.app/film/resonance.mp4)** · A 32-second film by Vers3Dynamics · **[Open Futures Lab](https://phaseroot.vercel.app/futures)**
 
-In the film, a city of light rises from the sands of Arrakis. In Mannahatta’s experimental Futures Lab, you can put four versions of Lower Manhattan on the table under the same rain and tide.
+Start at the curb. **Sponge** gives most of the space to rain gardens. **Open door** makes more room for walking and seating and adds step-free access at stations. **Sea gate** tests a coastal barrier, while **Quiet machines** explores energy upgrades in office buildings.
 
-Try **Sponge** to see how streets and roofs could hold rain. Switch to **Sea gate** to explore a barrier along the waterfront. **Quiet machines** focuses on energy use and **Open door** on step-free access. Each scenario is a thought experiment. [Explore the evidence and limits](docs/futures-lab.md).
+Adjust the sliders to try your own mix. Compare the estimates side by side and [check the evidence and limits](docs/futures-lab.md) behind them.
 
 ## Draw. Compare. Take it outside.
 
