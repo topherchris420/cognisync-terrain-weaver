@@ -158,7 +158,7 @@ const GARDEN_LARGE_STORM: [number, number] = [0, 1];
 /** Share of a storm a planted roof kept. Up to 1 inch: DEP pilot. 2 inches and over: Carson et al. 2013. */
 const ROOF_SMALL_STORM: [number, number] = [0.3, 1];
 const ROOF_LARGE_STORM: [number, number] = [0.21, 0.34];
-/** Site energy saved by a deep office retrofit: LBNL's 447 projects, and ACEEE's 18 successes. */
+/** Site energy saved by a deep office retrofit: the median of about 450 commercial projects (LBNL), and the mean of 18 chosen successes (ACEEE). */
 export const RETROFIT_SAVING: [number, number] = [0.18, 0.37];
 
 const KBTU_TO_GWH = 0.29307107 / 1_000_000;
@@ -228,9 +228,11 @@ function rainKept(baseline: FuturesBaseline, plan: FuturePlan, rainIn: number): 
     const total = (hard[lambda] * (roof + paved) + lawn[lambda] * park) / 1000;
     // A planted roof keeps a share of the rain; an ordinary one already loses a little.
     const roofKept = (retained: number) => (Math.max(0, hard[lambda] - (1 - retained) * rainMm) * roofM2) / 1000;
-    // A garden cannot hold more than runs off the pavement around it.
-    const gardenKept = (used: number) => Math.min(GARDEN_STORE_M * used * gardenM2, (hard[lambda] * paved) / 1000);
-    return { low: (100 * (roofKept(roofLow) + gardenKept(gardenLow))) / total, high: (100 * (roofKept(roofHigh) + gardenKept(gardenHigh))) / total };
+    // Gardens catch street and sidewalk water only; roof drains go straight to the sewer.
+    const street = (hard[lambda] * (baseline.streets.areaM2 + baseline.streets.sidewalkM2)) / 1000;
+    const gardenLowM3 = Math.min(GARDEN_STORE_M * gardenLow * gardenM2, (street * plan.curbRainPct) / 100);
+    const gardenHighM3 = Math.min(GARDEN_STORE_M * gardenHigh * gardenM2, street);
+    return { low: (100 * (roofKept(roofLow) + gardenLowM3)) / total, high: (100 * (roofKept(roofHigh) + gardenHighM3)) / total };
   });
   return { low: Math.min(...ends.map((e) => e.low)), high: Math.max(...ends.map((e) => e.high)) };
 }
@@ -260,7 +262,7 @@ function measure(baseline: FuturesBaseline, plan: FuturePlan, stress: Stress): R
   const [waterLow, waterHigh] = waterLevelFt(stress.sea);
   const open = ordered(buildingsBelow(baseline, waterLow), buildingsBelow(baseline, waterHigh));
   const below: Measured =
-    plan.gateFt === 0
+    plan.gateFt === 0 || stress.sea === "ordinary" // storm gates stand open on an ordinary tide
       ? { value: open }
       : { value: { low: plan.gateFt >= waterLow ? 0 : open.low, high: plan.gateFt >= waterHigh ? 0 : open.high }, ifItFails: open };
 
@@ -318,7 +320,7 @@ export const INDICATORS: Meta[] = [
   },
   {
     id: "energy", domain: "energy", label: "Energy used by large buildings in a year", unit: "GWh", max: (b) => b.energy.groups.reduce((s, g) => s + g.siteEnergyKbtu, 0) * KBTU_TO_GWH, wanted: "less", status: "modeled", claimId: "retrofits-save",
-    why: "The range runs from the middle of 447 ordinary projects to the average of 18 chosen because they worked.",
+    why: "The range runs from the middle of about 450 ordinary projects to the average of 18 chosen because they worked.",
   },
   {
     id: "walking", domain: "life", label: "Street space for walking", unit: "%", max: () => 100, wanted: "more", status: "modeled", claimId: "walking-room",

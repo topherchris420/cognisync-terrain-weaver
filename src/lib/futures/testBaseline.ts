@@ -5,7 +5,7 @@ export function testBaseline(): FuturesBaseline {
   return {
     schemaVersion: "futures/1",
     place: { nta: "TEST", name: "Test place", landAreaM2: 1_000_000, substrateLabel: "test", substrateManifestHash: "sha256:test", coveredPct: 100 },
-    buildings: { count: 100, withGround: 100, roofAreaM2: 300_000, groundFt: { startFt: 5, counts: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10] } },
+    buildings: { count: 100, withGround: 100, roofAreaM2: 300_000, groundFt: { startFt: 2, counts: [1, 0, 0, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9] } },
     streets: { areaM2: 200_000, curbLaneM: 20_000, curbLaneUnknownSegments: 1, sidewalkM2: 150_000 },
     green: { parkM2: 60_000, streetTrees: 900, canopyPct: 12, canopySurveyYear: 2021, trackedAssets: 0 },
     access: {

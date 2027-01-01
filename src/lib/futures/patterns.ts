@@ -9,6 +9,8 @@ export const MAX_LAG = 7;
 export const SHUFFLES = 199;
 export const PETALS = 6;
 const BINS = 24;
+/** Day 4 of a 3-day cycle is 1.333…, a hair under its bin; without this a third of the days land one bin early. */
+const ROUNDING = 1e-9;
 /** One in twenty: the false-alarm rate every test here uses. */
 export const ALPHA = 0.05;
 
@@ -67,6 +69,13 @@ export interface Folded {
   agreement: number;
 }
 
+/** Which cycle a day falls in, and how far through it (0 to 1). */
+export function phaseOf(day: number, period: number): { whole: number; phase: number } {
+  const turn = day / period;
+  const whole = Math.floor(turn + ROUNDING);
+  return { whole, phase: Math.max(0, turn - whole) };
+}
+
 export function fold(values: Float64Array, period: number, bins = BINS): Folded {
   const mu = mean(values);
   const sd = std(values, mu);
@@ -78,9 +87,8 @@ export function fold(values: Float64Array, period: number, bins = BINS): Folded 
   const pSum = Array.from({ length: PETALS }, empty);
   const pCount = Array.from({ length: PETALS }, empty);
   for (let t = 0; t < values.length; t += 1) {
-    const turn = t / period;
-    const whole = Math.floor(turn);
-    const bin = Math.min(used - 1, Math.floor((turn - whole) * used));
+    const { whole, phase } = phaseOf(t, period);
+    const bin = Math.min(used - 1, Math.floor(phase * used + ROUNDING));
     const z = (values[t] - mu) / sd;
     sum[bin] += z;
     count[bin] += 1;
@@ -184,9 +192,31 @@ export interface PatternsFile {
   sameDay: Array<{ a: SeriesId; b: SeriesId; r: number }>;
   leadLag: Array<{ from: SeriesId; to: SeriesId; lagged: LeadLagCell; whitened: LeadLagCell }>;
   memoryDays: Record<SeriesId, number>;
+  facts: DailyFacts;
   controls: ControlResult;
   settings: { maxLagDays: number; shuffles: number; alpha: number };
   hash: string;
+}
+
+/** Plain look-ups in the record, quoted in the evidence ledger. */
+export interface DailyFacts {
+  highestTide: { date: string; tideFt: number; rainIn: number; complaints: number };
+  mostComplaints: { date: string; complaints: number };
+  /** Among the days with the most complaints. */
+  worst: { days: number; rainOverInch: number; tideOverFiveFt: number };
+}
+
+export function dailyFacts(start: string, series: Record<SeriesId, number[]>): DailyFacts {
+  const date = (i: number) => new Date(Date.parse(`${start}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10);
+  const top = (values: number[]) => values.reduce((best, v, i) => (v > values[best] ? i : best), 0);
+  const t = top(series.tide);
+  const c = top(series.complaints);
+  const worst = series.complaints.map((n, i) => [n, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 20).map(([, i]) => i);
+  return {
+    highestTide: { date: date(t), tideFt: series.tide[t], rainIn: series.rain[t], complaints: series.complaints[t] },
+    mostComplaints: { date: date(c), complaints: series.complaints[c] },
+    worst: { days: worst.length, rainOverInch: worst.filter((i) => series.rain[i] > 1).length, tideOverFiveFt: worst.filter((i) => series.tide[i] > 5).length },
+  };
 }
 
 export interface LeadLagCell {
@@ -206,7 +236,7 @@ export function plateColumn(series: Record<SeriesId, number[]>, id: SeriesId): F
   return id === "tide" ? Float64Array.from(series.tide) : logged(series[id], id === "rain" ? 25.4 : 1);
 }
 
-export function analyse(series: Record<SeriesId, number[]>): Pick<PatternsFile, "sameDay" | "leadLag" | "memoryDays" | "controls" | "settings"> {
+export function analyse(start: string, series: Record<SeriesId, number[]>): Pick<PatternsFile, "sameDay" | "leadLag" | "memoryDays" | "facts" | "controls" | "settings"> {
   const r3 = (v: number) => Math.round(v * 1000) / 1000;
   const columns = analysisColumns(series);
   const run = (method: LeadLagMethod) => leadLag(columns, { method, maxLag: MAX_LAG, shuffles: SHUFFLES, seed: 2027 });
@@ -219,6 +249,7 @@ export function analyse(series: Record<SeriesId, number[]>): Pick<PatternsFile, 
     sameDay: [[0, 1], [0, 2], [1, 2]].map(([a, b]) => ({ a: SERIES_ORDER[a], b: SERIES_ORDER[b], r: r3(sameDay(columns, a, b).r) })),
     leadLag: pairs,
     memoryDays: Object.fromEntries(SERIES_ORDER.map((id, i) => [id, whitened.orders[i]])) as Record<SeriesId, number>,
+    facts: dailyFacts(start, series),
     controls: leadLagControls({ runs: 20, days: 1500, shuffles: 99, seed: 7 }),
     settings: { maxLagDays: MAX_LAG, shuffles: SHUFFLES, alpha: ALPHA },
   };

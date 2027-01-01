@@ -67,7 +67,7 @@ const whole = (values: Array<number | null>, name: string) => {
   return values as number[];
 };
 const series: Record<SeriesId, number[]> = { complaints: daily.complaints, rain: whole(daily.rainIn, "rain"), tide: whole(daily.highTideFt, "tide") };
-const patternsBody: Omit<PatternsFile, "hash"> = { schemaVersion: "futures-patterns/1", start: daily.start, days: daily.days, series, ...analyse(series) };
+const patternsBody: Omit<PatternsFile, "hash"> = { schemaVersion: "futures-patterns/1", start: daily.start, days: daily.days, series, ...analyse(daily.start, series) };
 const patterns: PatternsFile = { ...patternsBody, hash: contentHash(patternsBody) };
 
 const expected: Record<string, string> = {

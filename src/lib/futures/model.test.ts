@@ -79,6 +79,19 @@ describe("evaluate", () => {
     expect(get({ curbRainPct: 60 }, { rainIn: 3.66, sea: "ordinary" }, "rain-kept").low).toBe(0);
   });
 
+  it("lets gardens catch only what runs off streets and sidewalks, never roof water", () => {
+    const all = get({ curbRainPct: 100 }, ORDINARY, "rain-kept");
+    const streetShare = (100 * (base.streets.areaM2 + base.streets.sidewalkM2)) / base.place.landAreaM2;
+    expect(all.high).toBeLessThan(streetShare * 1.15);
+    expect(all.high).toBeGreaterThan(streetShare * 0.85);
+  });
+
+  it("leaves storm gates open on an ordinary tide", () => {
+    const calm = get({ gateFt: 22 }, { rainIn: 1, sea: "ordinary" }, "below-water");
+    expect([calm.low, calm.high]).toEqual([calm.today.low, calm.today.high]);
+    expect(calm.ifItFails).toBeUndefined();
+  });
+
   it("applies retrofit savings to offices only", () => {
     const energy = get({ retrofitPct: 100 }, ORDINARY, "energy");
     const office = base.energy.groups.find((g) => g.use === "office")!.siteEnergyKbtu;
