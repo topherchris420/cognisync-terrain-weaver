@@ -114,7 +114,7 @@ function Lab({ baseline, scene, patterns, retry }: { baseline: FuturesBaseline; 
       </section>
 
       <p className="fl-honest">
-        The violet streets, roofs and stations are examples picked by a shuffle to match each share. They are not proposals for those places. Lit windows mark office buildings and go dark where a future retrofits them. The gate is drawn five times its height so it can be seen.
+        The violet streets, roofs and stations are examples picked by a shuffle to match each share. They are not proposals for those places. Roofs painted white are drawn white. Lit windows mark office buildings and go dark where a future retrofits them. The gate is drawn five times its height so it can be seen.
       </p>
 
       <nav className="fl-jump" aria-label="On this page">

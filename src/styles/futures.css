@@ -30,7 +30,7 @@
 .futures-lab h1, .futures-lab h2 { font-weight: 300; letter-spacing: -0.025em; line-height: 1.06; text-wrap: balance; }
 .futures-lab h2 { font-size: clamp(34px, 4.2vw, 58px); }
 .futures-lab h3 { font-size: 23px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; }
-.futures-lab h4 { font-size: 16px; font-weight: 600; color: var(--fl-dust); }
+.futures-lab .fl-claims h3 { font-size: 16px; font-weight: 600; color: var(--fl-dust); }
 
 /* ---------------------------------------------------------------- stage */
 .fl-stage { position: relative; height: max(680px, calc(100svh - var(--nav-h))); background: #0b0705; overflow: hidden; isolation: isolate; }
@@ -38,7 +38,7 @@
 .fl-table canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 .fl-table canvas:active { cursor: grabbing; }
 .fl-table-note { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; color: var(--fl-dust); background: radial-gradient(60% 50% at 60% 48%, #3a2413, #0b0705); }
-.fl-view { position: absolute; right: var(--fl-pad); top: 28px; display: flex; flex-direction: column; border: 1px solid rgba(227, 168, 79, 0.28); background: rgba(14, 10, 7, 0.72); }
+.fl-view { position: absolute; right: min(var(--fl-pad), 40px); top: 28px; display: flex; flex-direction: column; border: 1px solid rgba(227, 168, 79, 0.28); background: rgba(14, 10, 7, 0.72); }
 .fl-view button { display: grid; place-items: center; width: 44px; height: 44px; color: var(--fl-dust); transition: color 120ms, background 120ms; }
 .fl-view button:hover:not(:disabled) { color: var(--fl-ink); background: rgba(227, 168, 79, 0.16); }
 .fl-view button:focus-visible { outline-offset: -3px !important; }
@@ -48,7 +48,7 @@
 .fl-title h1 { font-size: clamp(40px, 4.7vw, 68px); }
 .fl-title p { max-width: 32ch; margin-top: 20px; font-size: 18px; color: #e6d7c0; }
 
-.fl-console { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px 56px; padding: 92px var(--fl-pad) 24px; background: linear-gradient(to top, rgba(14, 9, 6, 0.96) 62%, rgba(14, 9, 6, 0)); pointer-events: none; }
+.fl-console { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px 56px; padding: 92px var(--fl-pad) 24px; background: linear-gradient(to top, rgba(14, 9, 6, 0.96) 64%, rgba(14, 9, 6, 0.55) 84%, rgba(14, 9, 6, 0)); pointer-events: none; }
 .fl-console > * { pointer-events: auto; }
 .fl-futures legend, .fl-tests label, .fl-filter legend { font-size: 15px; color: var(--fl-dust); }
 .fl-futures > div { display: flex; flex-wrap: wrap; margin-top: 8px; border: 1px solid var(--fl-rule); width: fit-content; max-width: 100%; background: rgba(14, 10, 7, 0.6); }
@@ -196,7 +196,7 @@
 .fl-book > h3 { margin-top: 36px; font-size: 30px; font-weight: 400; }
 .fl-answers { display: grid; gap: 6px; max-width: 80ch; margin-top: 14px; }
 .fl-check { display: flex; gap: 12px; align-items: flex-start; max-width: 70ch; margin: 24px 0; cursor: pointer; }
-.fl-check input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: #21160d; }
+.fl-check input { flex: none; width: 24px; height: 24px; margin: 2px 0 0; accent-color: #21160d; }
 .fl-matrix { width: 100%; min-width: 860px; border-collapse: collapse; }
 .fl-matrix :is(th, td) { padding: 14px 18px 14px 0; border-top: 1px solid var(--fl-line); text-align: left; vertical-align: top; font-weight: 400; }
 .fl-matrix thead th { border-top: 0; font-weight: 600; vertical-align: bottom; }
@@ -236,6 +236,7 @@
 
 /* --------------------------------------------------------------- smaller */
 @media (max-width: 1180px) {
+  .fl-futures label span { padding: 0 11px; }
   .fl-compare { grid-template-columns: 280px minmax(0, 1fr); gap: 44px; }
   .fl-indicators { grid-template-columns: 1fr; }
 }

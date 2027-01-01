@@ -22,7 +22,7 @@ const STANCES: Array<{ id: Stance; title: string }> = [
 function Findings({ title, findings }: { title: string; findings: Finding[] }) {
   return (
     <div>
-      <h4>{title}</h4>
+      <h3>{title}</h3>
       {findings.length === 0 ? (
         <p className="fl-none">Nothing found.</p>
       ) : (
@@ -100,11 +100,11 @@ export function Ledger({ claims }: { claims: Claim[] }) {
               </div>
               <div className="fl-assumed">
                 <div>
-                  <h4>Assumed</h4>
+                  <h3>Assumed</h3>
                   <ul>{claim.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
                 </div>
                 <div>
-                  <h4>Not known</h4>
+                  <h3>Not known</h3>
                   <p>{claim.unknown}</p>
                 </div>
               </div>
