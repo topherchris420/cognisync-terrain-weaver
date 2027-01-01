@@ -11,6 +11,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { compileFutures } from "@/lib/futures/compile";
+import { analyse, type PatternsFile, type SeriesId } from "@/lib/futures/patterns";
 import { FUTURES_PLACE } from "@/lib/futures/place";
 import { computeManifestHash, hashTileText } from "@/lib/urban-substrate/manifest";
 import { NYC_LOWER_MANHATTAN_SOURCES } from "@/lib/urban-substrate/regions";
@@ -60,7 +61,17 @@ const compiled = compileFutures({
   sandyZone: fixture("sandy-zone"),
 });
 
+const daily = fixture<{ start: string; days: number; complaints: number[]; rainIn: Array<number | null>; highTideFt: Array<number | null> }>("series").data;
+const whole = (values: Array<number | null>, name: string) => {
+  if (values.some((v) => v === null)) throw new Error(`The ${name} record has gaps; decide how to treat them before compiling.`);
+  return values as number[];
+};
+const series: Record<SeriesId, number[]> = { complaints: daily.complaints, rain: whole(daily.rainIn, "rain"), tide: whole(daily.highTideFt, "tide") };
+const patternsBody: Omit<PatternsFile, "hash"> = { schemaVersion: "futures-patterns/1", start: daily.start, days: daily.days, series, ...analyse(series) };
+const patterns: PatternsFile = { ...patternsBody, hash: contentHash(patternsBody) };
+
 const expected: Record<string, string> = {
+  "patterns.json": `${JSON.stringify(patterns)}\n`,
   "baseline.json": `${JSON.stringify(compiled.baseline, null, 1)}\n`,
   "scene.json": `${JSON.stringify(compiled.scene)}\n`,
 };
