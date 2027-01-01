@@ -181,7 +181,7 @@ function Lab({ baseline, scene, patterns, retry }: { baseline: FuturesBaseline; 
 
       <section id="decisions" className="fl-section" aria-labelledby="decisions-title">
         <header>
-          <h2 id="decisions-title">Left for {DECISION_OWNER} to decide</h2>
+          <h2 id="decisions-title">For {DECISION_OWNER} to decide</h2>
           <p>Nothing on this page settles these. Each stays open until {DECISION_OWNER} closes it in the project’s files, with a date and a reason.</p>
         </header>
         <ul className="fl-decisions">

@@ -3,12 +3,12 @@
   "decisions": [
     {
       "id": "publish",
-      "question": "Should this lab be published, and linked from the main navigation?",
+      "question": "Should this lab be published?",
       "until": "It is reachable only by its address and a footer link marked experimental.",
-      "status": "open",
-      "decidedBy": null,
-      "decidedOn": null,
-      "note": null
+      "status": "yes",
+      "decidedBy": "Christopher",
+      "decidedOn": "2027-01-01",
+      "note": "Published as an experiment, with a footer link only."
     },
     {
       "id": "futures",

@@ -85,6 +85,6 @@ describe("decisions", () => {
     expect(decisionProblem({ ...closed, decidedOn: "soon" })).toMatch(/date/);
     expect(decisionProblem({ ...closed, note: " " })).toMatch(/reason/);
     expect(decisionProblem({ ...closed, status: "approved" })).toMatch(/Status/);
-    expect(decisionProblem({ ...DECISIONS[0], note: "maybe" })).toMatch(/open/);
+    expect(decisionProblem({ ...DECISIONS.find((d) => d.status === "open")!, note: "maybe" })).toMatch(/open/);
   });
 });

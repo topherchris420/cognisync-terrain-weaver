@@ -1,7 +1,7 @@
 # Urban futures lab: design
 
-Status: built on a branch for review. Not merged, not published. Christopher
-decides whether it ships (see **Decisions**).
+Status: published 2027-01-01 as an experiment, with a footer link only, by
+Christopher's decision. Three decisions are still open (see **Decisions**).
 
 ## Intent
 
@@ -126,11 +126,13 @@ starts under reduced motion. Without WebGL the lab is complete.
 
 ## Decisions
 
-Held in `src/lib/futures/decisions.json`, all open, and shown on the page.
+Held in `src/lib/futures/decisions.json` and shown on the page. The first is
+decided; the others are open.
 A test refuses a closed decision that does not name Christopher, a date and a
 reason. The test cannot prove who edited the file; review of the commit does.
 
-1. Does the lab ship, and is it linked from the main navigation?
+1. Should the lab be published? **Yes, 2027-01-01**: as an experiment, with a
+   footer link only, so not in the main navigation.
 2. Are this neighborhood and these four futures the right ones to show?
 3. Do the curated evidence readings stand? They were drafted with AI
    assistance from the cited sources and need a human reader.
