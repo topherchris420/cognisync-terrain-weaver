@@ -48,6 +48,18 @@ A special thank you to [William Zhu](https://github.com/william-wei-zhu) and the
 
 OpenCities code is MIT-licensed; its city database is generally ODbL-licensed, and individual sources retain their own terms. Mannahatta retains the [OpenStreetMap contributor credits and place-specific source notices](src/lib/city/README.md).
 
+## Futures Lab
+
+What if you could hold the storm still and change the city?
+
+[![Watch Resonance. A researcher looks out over a glowing model city rising from the desert.](public/film/resonance.webp)](https://phaseroot.vercel.app/film/resonance.mp4)
+
+**[Watch Resonance](https://phaseroot.vercel.app/film/resonance.mp4)** · A 32-second film by Vers3Dynamics · **[Open Futures Lab](https://phaseroot.vercel.app/futures)**
+
+In the film, a city of light rises from the sands of Arrakis. In Mannahatta’s experimental Futures Lab, you can put four versions of Lower Manhattan on the table under the same rain and tide.
+
+Try **Sponge** to see how streets and roofs could hold rain. Switch to **Sea gate** to explore a barrier along the waterfront. **Quiet machines** focuses on energy use and **Open door** on step-free access. Each scenario is a thought experiment. [Explore the evidence and limits](docs/futures-lab.md).
+
 ## Draw. Compare. Take it outside.
 
 ### Make it your place.
