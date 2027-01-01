@@ -64,13 +64,13 @@ export function questionsFor(baseline: FuturesBaseline, patterns?: Pick<Patterns
         { id: "sandy-zone", text: `Hurricane Sandy reached ${SANDY_PEAK_FT} feet, and its mapped flood zone holds ${zone} of ${baseline.buildings.withGround} buildings here.`, sources: ["noaa-battery", "nyc-sandy-inundation"], draft: draft(water, "0+0") },
         ...(facts
           ? [
-              { id: "sandy-day", text: `On the day Sandy's water peaked, Central Park had ${facts.highestTide.rainIn} inches of rain and all of Manhattan made ${facts.highestTide.complaints} flooding complaints. The most on any day was ${facts.mostComplaints.complaints}.`, sources: ["futures-daily-series"], draft: draft(water, "-+0") },
+              { id: "sandy-day", text: `On the day Sandy’s water peaked, Central Park had ${facts.highestTide.rainIn} inches of rain and all of Manhattan made ${facts.highestTide.complaints} flooding complaints. The most on any day was ${facts.mostComplaints.complaints}.`, sources: ["futures-daily-series"], draft: draft(water, "-+0") },
               { id: "worst-days", text: `Of the ${facts.worst.days} days with the most complaints, ${facts.worst.rainOverInch} had over an inch of rain and ${facts.worst.tideOverFiveFt === 0 ? "none" : facts.worst.tideOverFiveFt} had a tide above 5 feet.`, sources: ["futures-daily-series"], draft: draft(water, "+--") },
             ]
           : []),
-        { id: "complaints-rain", text: `Across Manhattan, flooding complaints move with the same day's rain${r("complaints", "rain") ? ` (correlation ${r("complaints", "rain")})` : ""} more than with the tide${r("complaints", "tide") ? ` (${r("complaints", "tide")})` : ""}.`, sources: ["futures-daily-series"], draft: draft(water, "+0-") },
+        { id: "complaints-rain", text: `Across Manhattan, flooding complaints move with the same day’s rain${r("complaints", "rain") ? ` (correlation ${r("complaints", "rain")})` : ""} more than with the tide${r("complaints", "tide") ? ` (${r("complaints", "tide")})` : ""}.`, sources: ["futures-daily-series"], draft: draft(water, "+0-") },
         { id: "no-fortnight", text: "The tide rises and falls on a cycle of 14.8 days. Complaints show no such cycle.", sources: ["futures-daily-series"], draft: draft(water, "+0-") },
-        { id: "low-spots", text: "Streets by the Seaport dip to about 5 feet, and the city's design study calls the area highly vulnerable to future daily tides.", sources: ["arcadis-2021"], draft: draft(water, "0++") },
+        { id: "low-spots", text: "Streets by the Seaport dip to about 5 feet, and the city’s design study calls the area highly vulnerable to future daily tides.", sources: ["arcadis-2021"], draft: draft(water, "0++") },
         { id: "tide-2050s", text: `With ${rise50Low} to ${rise50High} inches of rise, an ordinary high tide in the 2050s reaches ${tide50[0]} to ${tide50[1]} feet.`, sources: ["npcc4", "noaa-battery"], draft: draft(water, "00-") },
       ],
       wouldSettle: "Water-level sensors on a few low streets, read alongside a rain gauge in the neighborhood.",

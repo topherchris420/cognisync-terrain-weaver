@@ -86,6 +86,16 @@ export function loadReview(questions: Question[], baselineHash: string, store: P
   }
 }
 
+/** Saved work this page cannot open, as it was saved, so that it can be handed back before anything replaces it. */
+export function unopenedReview(questions: Question[], baselineHash: string, store: Pick<Storage, "getItem"> | null): string | null {
+  try {
+    const text = store?.getItem(REVIEW_KEY) ?? null;
+    return text && !parseReview(text, questions, baselineHash).ok ? text : null;
+  } catch {
+    return null;
+  }
+}
+
 /** False when the browser would not keep it. */
 export function saveReview(review: Review, store: Pick<Storage, "setItem"> | null): boolean {
   try {

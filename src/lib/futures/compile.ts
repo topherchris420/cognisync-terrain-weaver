@@ -118,7 +118,7 @@ function shuffleRanks(keys: string[]): number[] {
   return ranks;
 }
 
-function note(fixture: FuturesFixture<unknown>): SourceNote {
+export function note(fixture: FuturesFixture<unknown>): SourceNote {
   const p = fixture.provenance;
   return { id: p.sourceId, title: p.source, provider: p.provider, url: p.url, retrieved: p.retrievedAt.slice(0, 10), evidence: p.evidence, records: p.recordsRead, method: p.method, caveats: p.caveats, contentHash: p.contentHash };
 }

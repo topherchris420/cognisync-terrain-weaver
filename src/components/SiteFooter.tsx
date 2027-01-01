@@ -33,6 +33,9 @@ export function SiteFooter() {
           <li>
             <Link to="/dashboard">Studies</Link>
           </li>
+          <li>
+            <Link to="/futures">Futures lab (experimental)</Link>
+          </li>
         </ul>
         <ul>
           <li>

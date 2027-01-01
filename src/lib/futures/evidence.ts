@@ -77,9 +77,9 @@ export function claimsFor(baseline: FuturesBaseline, patterns?: Pick<PatternsFil
       statement: "Mapped park land is a fair stand-in for planted ground.",
       usedBy: ["planted"],
       findings: [
-        { stance: "for", basis: "here", text: `Park properties cover ${pct(b.green.parkM2, b.place.landAreaM2)} of the neighborhood's land, from the city's own map.`, sources: ["nyc-parks-properties"] },
+        { stance: "for", basis: "here", text: `Park properties cover ${pct(b.green.parkM2, b.place.landAreaM2)} of the neighborhood’s land, from the city’s own map.`, sources: ["nyc-parks-properties"] },
         { stance: "against", basis: "record", text: "The same map draws property lines, not planting. Plazas, playgrounds and esplanades inside parks are often paved.", sources: ["nyc-parks-properties"] },
-        { stance: "limits", basis: "record", text: `The city's tracker of green infrastructure lists ${b.green.trackedAssets === 0 ? "nothing" : `${b.green.trackedAssets} assets`} inside this boundary, so planted roofs that exist may be missing from today's figure.`, sources: ["nyc-dep-green-infrastructure"] },
+        { stance: "limits", basis: "record", text: `The city’s tracker of green infrastructure lists ${b.green.trackedAssets === 0 ? "nothing" : `${b.green.trackedAssets} assets`} inside this boundary, so planted roofs that exist may be missing from today’s figure.`, sources: ["nyc-dep-green-infrastructure"] },
       ],
       assumptions: ["Every planted roof or garden in a future is counted at its full area."],
       unknown: "How much of the park land is soil. A land-cover survey of the neighborhood would settle it.",
@@ -109,7 +109,7 @@ export function claimsFor(baseline: FuturesBaseline, patterns?: Pick<PatternsFil
         { stance: "against", basis: "new-york", text: "In storms of 2 inches or more the same roofs kept only 21 to 34%. Big storms are the ones that flood streets.", sources: ["carson-2013"] },
       ],
       assumptions: [
-        "Rain gardens are built to the city's standard depth and hold 43 centimeters of water at most.",
+        "Rain gardens are built to the city’s standard depth and hold 43 centimeters of water at most.",
         "They catch water from streets and sidewalks only. Roof drains go straight to the sewer.",
         "The ground drains here as it did in Brooklyn and the Bronx. Much of this neighborhood sits close to harbor level, where water below ground may leave less room.",
         "Runoff from roofs and streets follows the curve-number method, which is least reliable for small storms.",
@@ -118,7 +118,7 @@ export function claimsFor(baseline: FuturesBaseline, patterns?: Pick<PatternsFil
     },
     {
       id: "ground-below-water",
-      statement: "A building whose ground is lower than the harbor's peak gets water at its door.",
+      statement: "A building whose ground is lower than the harbor’s peak gets water at its door.",
       usedBy: ["below-water"],
       findings: [
         { stance: "for", basis: "here", text: `Run against Hurricane Sandy, the rule marks ${check.both} of the ${inZone} buildings inside the mapped 2012 flood zone (${pct(check.both, inZone)}).`, sources: ["nyc-sandy-inundation", "nyc-building-footprints", "noaa-battery"] },
@@ -138,7 +138,7 @@ export function claimsFor(baseline: FuturesBaseline, patterns?: Pick<PatternsFil
         { stance: "against", basis: "model", text: "The same study found no room under the FDR Drive for a full-height line except along about 750 feet, and that flip-up gates there could reach only 19 feet, which it calls insufficient.", sources: ["arcadis-2021"] },
         { stance: "limits", basis: "record", text: "The memo is marked as a draft for internal review.", sources: ["arcadis-2021"] },
       ],
-      assumptions: ["The line is unbroken, every opening is shut in time, and it continues past the neighborhood's ends."],
+      assumptions: ["The line is unbroken, every opening is shut in time, and it continues past the neighborhood’s ends."],
       unknown: "Where rain would go while the gates are shut, and what happens to the streets next door.",
     },
     {
@@ -167,7 +167,7 @@ export function claimsFor(baseline: FuturesBaseline, patterns?: Pick<PatternsFil
     },
     {
       id: "ramp-screen",
-      statement: "The city's ramp survey shows which corners work for a wheelchair.",
+      statement: "The city’s ramp survey shows which corners work for a wheelchair.",
       usedBy: ["ramps"],
       findings: [
         { stance: "for", basis: "here", text: `Of ${group(b.access.ramps.measured)} ramps measured here, ${b.access.ramps.passesScreen} had both a slope of 1 in 12 or gentler and a sound warning surface.`, sources: ["nyc-pedestrian-ramps"] },
@@ -179,7 +179,7 @@ export function claimsFor(baseline: FuturesBaseline, patterns?: Pick<PatternsFil
     },
     {
       id: "retrofits-save",
-      statement: "Deep retrofits cut an office building's energy by about a third.",
+      statement: "Deep retrofits cut an office building’s energy by about a third.",
       usedBy: ["energy"],
       findings: [
         { stance: "for", basis: "here", text: "Two office towers in this neighborhood used 33% and 31% less energy after deep retrofits, by their own meters.", sources: ["aceee-2022"] },
@@ -207,7 +207,7 @@ export function claimsFor(baseline: FuturesBaseline, patterns?: Pick<PatternsFil
       statement: "Every future is drawing on the same curb.",
       usedBy: ["curb-left"],
       findings: [
-        { stance: "for", basis: "here", text: `The city's street file records ${(b.streets.curbLaneM / 1000).toFixed(0)} kilometers of curb lane here. A meter given to planting is not there for walking, loading or parking.`, sources: ["nyc-street-centerline"] },
+        { stance: "for", basis: "here", text: `The city’s street file records ${(b.streets.curbLaneM / 1000).toFixed(0)} kilometers of curb lane here. A meter given to planting is not there for walking, loading or parking.`, sources: ["nyc-street-centerline"] },
         { stance: "limits", basis: "here", text: `${b.streets.curbLaneUnknownSegments} street segments have no lane count and are left out.`, sources: ["nyc-street-centerline"] },
       ],
       assumptions: ["Hydrants, bus stops, corners and driveways are treated like any other curb, which overstates what could be changed."],
@@ -232,7 +232,7 @@ export function claimsFor(baseline: FuturesBaseline, patterns?: Pick<PatternsFil
       findings: [
         { stance: "for", basis: "new-york", text: `Complaints rise on wet days${r === undefined ? "" : ` (same-day correlation ${r.toFixed(2)})`}.`, sources: ["futures-daily-series", "lab"] },
         ...(patterns
-          ? [{ stance: "against" as const, basis: "new-york" as const, text: `They miss storm surge. On the day Hurricane Sandy's water peaked, all of Manhattan made ${patterns.facts.highestTide.complaints}. The most on any day was ${patterns.facts.mostComplaints.complaints}, in a rainstorm.`, sources: ["futures-daily-series"] }]
+          ? [{ stance: "against" as const, basis: "new-york" as const, text: `They miss storm surge. On the day Hurricane Sandy’s water peaked, all of Manhattan made ${patterns.facts.highestTide.complaints}. The most on any day was ${patterns.facts.mostComplaints.complaints}, in a rainstorm.`, sources: ["futures-daily-series"] }]
           : []),
         { stance: "against", basis: "new-york", text: "Complaints also follow the working week, and rain does not. People report less on weekends.", sources: ["futures-daily-series", "lab"] },
       ],

@@ -47,8 +47,7 @@ substrate Mannahatta already publishes, and NOAA's Battery gauge is at its edge.
   randomness passed off as evidence; a simulation is labelled; the text
   version is complete without the scene; reduced motion gets a still. The
   repository has no license file, so nothing was copied.
-- **DRR** (`6b3e728`, MIT): depth, circular-shift and whitened lead–lag
-  operators ported to TypeScript from its browser engine, and checked against
+- **DRR** (`6b3e728`, MIT): circular-shift and whitened lead–lag operators ported to TypeScript from its browser engine, and checked against
   that engine on frozen inputs. `docs/product/sibling-technologies.md` decided
   that no DRR result appears in the product until it beats a conventional
   baseline. That still holds for the brief, the studio and the drainage study.
@@ -66,16 +65,24 @@ Planted and white roofs share one roof (together at most 100%).
 
 | Indicator | Method | Range comes from |
 |---|---|---|
-| Planted ground and roof | park properties + planted roof + rain gardens, over land area | geometry only |
-| Street trees | 2015 census count + trees added per length of converted curb | spacing assumption |
-| Rain kept out of the sewers | curve-number runoff by surface, less measured roof retention and rain-garden storage | Carson 2013 and DEP monitoring; DEP found no reduction in larger storms in one area, so the low end there is zero |
-| Buildings below the water | count of recorded ground elevations under a Sandy-height tide plus sea level rise | NPCC4 10th–90th percentile |
-| Dark roof left | share of roof neither planted nor white | geometry only |
-| Corners near a step-free subway | walking distance over the pedestrian graph, 400 m | none: a count |
-| Curb ramps passing the screen | surveyed slope and warning surface | none: a screen, not ADA compliance |
-| Energy used by large buildings | disclosed use, less metered retrofit savings | 18% (447 projects) to 37% (18 chosen for success) |
-| Shade over the street | trees × crown area, over street area | crown-size assumption |
-| Walking room | sidewalk area + converted curb | geometry only |
+| Planted ground and roof | park properties + planted roof + rain gardens, over land area | none: arithmetic on mapped areas |
+| Land under trees | the city's canopy figure (13.57%, 2021 lidar) + new curb trees at 8 to 12 m with 20 to 64 m² crowns | assumed spacing and crown size |
+| Runoff kept out of sewers | curve-number runoff by surface; planted roofs keep a measured share, rain gardens store street and sidewalk runoff only | DEP monitoring (one of three areas showed no reduction over 1 inch, so the low end is zero), the DEP roof pilot and Carson 2013 |
+| Buildings standing below the water | recorded ground elevations under the harbor's still-water peak | sea level rise, NPCC4 |
+| Roof turned planted or white | the share set | none |
+| Corners near a step-free station | walking distance over the pedestrian graph, 400 m | none: a count |
+| Curb ramps passing a two-part screen | surveyed slope and warning surface, 2018–2019 | none: a screen, not ADA compliance |
+| Energy used by large buildings | disclosed use, less savings on **offices only** | 18% (median of about 450 ordinary projects) to 37% (18 chosen for success) |
+| Street space for walking | sidewalk area + converted curb, over sidewalk and street | none: arithmetic on mapped areas |
+| Curb left for loading, pickup and parking | what the other curb uses leave | none; whether less is better is a real question |
+
+Two checks the page reports rather than hides. The city's green-infrastructure
+inventory has no asset inside this neighborhood, so today's baseline is zero.
+And the building count is compared with FEMA's mapped Sandy zone, which it does
+not match exactly (`baseline.json`, `buildings`).
+
+The official outline of MN0101 also holds six slivers of the Brooklyn shore
+(5% of its area). They are left out, and the boundary's caveats say so.
 
 Not modeled, and said on the page: cost, rent and displacement, sewer capacity,
 waves, basements, tunnels, PATH and ferries, upkeep, construction disruption,
@@ -89,7 +96,11 @@ Mannahatta's evidence grammar, so the light carries meaning:
 
 - **gold** is on the record today,
 - **cyan** is a model estimate, and water,
-- **violet** is proposed and does not exist.
+- **violet** is changed in a future and does not exist. Places are picked by a
+  seeded shuffle to match each share, and the page says they are examples.
+
+Dark surfaces hold what the code worked out. The review room is a paper notebook,
+because what is written there is a person's own judgment.
 
 Overpass stays the typeface. The two memorable things are the model table and
 the **folding plate**, where a record is wound around a circle at a chosen

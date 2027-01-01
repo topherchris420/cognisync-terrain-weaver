@@ -29,6 +29,8 @@ const ParkingLotDemo = lazy(() => import("./pages/demos/ParkingLotDemo"));
 const ParkingFieldBriefPage = lazy(() => import("./pages/demos/ParkingFieldBriefPage"));
 const VineyardDemo = lazy(() => import("./pages/demos/VineyardDemo"));
 const RestorationDemo = lazy(() => import("./pages/demos/RestorationDemo"));
+// Experimental: the 3D model (three.js) is fetched by the page only when it draws.
+const FuturesPage = lazy(() => import("./pages/FuturesPage"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -83,6 +85,7 @@ const App = () => (
               <Route path="/demos/parking-lot/brief" element={<ParkingFieldBriefPage />} />
               <Route path="/demos/vineyard" element={<VineyardDemo />} />
               <Route path="/demos/restoration" element={<RestorationDemo />} />
+              <Route path="/futures" element={<FuturesPage />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
               <Route path="*" element={<NotFound />} />

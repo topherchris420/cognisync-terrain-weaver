@@ -119,15 +119,15 @@ export const SANDY_PEAK_FT = 11.27;
 export const SEA_RISE_IN: Record<"2050s" | "2080s", [number, number]> = { "2050s": [12, 23], "2080s": [21, 45] };
 
 export const SEA_TESTS: Array<{ id: SeaId; label: string; detail: string }> = [
-  { id: "ordinary", label: "An ordinary high tide", detail: "The average of each day's higher high tide at the Battery." },
-  { id: "sandy", label: "Sandy's tide, today's sea", detail: "The highest water the Battery gauge recorded in 2012." },
-  { id: "sandy-2050s", label: "Sandy's tide, 2050s sea", detail: "The same storm on a sea 12 to 23 inches higher." },
-  { id: "sandy-2080s", label: "Sandy's tide, 2080s sea", detail: "The same storm on a sea 21 to 45 inches higher." },
+  { id: "ordinary", label: "An ordinary high tide", detail: "The average of each day’s higher high tide at the Battery." },
+  { id: "sandy", label: "Sandy’s tide, today’s sea", detail: "The highest water the Battery gauge recorded in 2012." },
+  { id: "sandy-2050s", label: "Sandy’s tide, 2050s sea", detail: "The same storm on a sea 12 to 23 inches higher." },
+  { id: "sandy-2080s", label: "Sandy’s tide, 2080s sea", detail: "The same storm on a sea 21 to 45 inches higher." },
 ];
 export const RAIN_TESTS: Array<{ inches: RainIn; label: string; detail: string }> = [
   { inches: 1, label: "1 inch", detail: "The storm the city sizes rain gardens for." },
-  { inches: 2.13, label: "2.13 inches", detail: "The city's moderate stormwater map, one hour." },
-  { inches: 3.66, label: "3.66 inches", detail: "The city's extreme stormwater map, one hour." },
+  { inches: 2.13, label: "2.13 inches", detail: "The city’s moderate stormwater map, one hour." },
+  { inches: 3.66, label: "3.66 inches", detail: "The city’s extreme stormwater map, one hour." },
 ];
 
 /** Still-water level, feet NAVD88, low and high end. No waves. */

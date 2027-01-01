@@ -45,6 +45,7 @@ export default defineConfig(({ mode }) => ({
           if (/node_modules\/(react|react-dom|react-router|react-router-dom)\//.test(id))
             return "vendor-react";
           if (id.includes("node_modules/maplibre-gl/")) return "vendor-maplibre";
+          if (id.includes("node_modules/three/")) return "vendor-three";
           if (id.includes("node_modules/@supabase/")) return "vendor-supabase";
           return undefined;
         },

@@ -134,22 +134,22 @@ void main() {
   float h = d.y + 0.13;
   vec2 rockUv = vec2(az * 3.2 + h * 0.8, h * 7.0);
   float strata = fbm(rockUv * vec2(1.0, 2.4)) * 0.7 + fbm(rockUv * 4.0) * 0.3;
-  vec3 rock = mix(vec3(0.010, 0.006, 0.0035), vec3(0.085, 0.050, 0.027), strata);
+  vec3 rock = mix(vec3(0.006, 0.0035, 0.002), vec3(0.050, 0.029, 0.016), strata);
   rock *= 1.0 - smoothstep(0.15, 0.95, h) * 0.75;
 
-  float a = max(opening(az, h, 0.50, 0.30, 0.80, 0.22), opening(az, h, -0.30, 0.09, 0.40, -0.10));
+  float a = max(opening(az, h, 0.60, 0.25, 0.80, 0.22), opening(az, h, -0.30, 0.09, 0.40, -0.10));
   a = max(a, opening(az, h, 2.75, 0.24, 0.6, 0.1));
   float open = smoothstep(0.0, 0.018, a) * smoothstep(-0.10, -0.07, h);
   float rim = smoothstep(-0.5, 0.0, a) * (1.0 - open);
 
   float ridge = 0.055 + 0.05 * sin(az * 5.0 + 0.6) + 0.018 * sin(az * 13.0);
   float ridge2 = -0.005 + 0.035 * sin(az * 7.0 + 2.1);
-  vec3 sky = mix(vec3(1.15, 0.60, 0.30), vec3(0.62, 0.36, 0.25), smoothstep(0.03, 0.62, h));
-  vec3 dune = mix(vec3(0.58, 0.27, 0.12), vec3(0.74, 0.38, 0.18), smoothstep(-0.02, 0.1, h));
+  vec3 sky = mix(vec3(0.66, 0.25, 0.075), vec3(0.16, 0.078, 0.05), smoothstep(0.02, 0.46, h));
+  vec3 dune = mix(vec3(0.16, 0.055, 0.018), vec3(0.34, 0.12, 0.036), smoothstep(-0.02, 0.1, h));
   vec3 view = mix(dune, sky, smoothstep(0.0, 0.006, h - ridge));
-  view = mix(vec3(0.34, 0.15, 0.07), view, smoothstep(0.0, 0.008, h - ridge2));
+  view = mix(vec3(0.065, 0.023, 0.009), view, smoothstep(0.0, 0.008, h - ridge2));
 
-  vec3 color = mix(rock + vec3(0.26, 0.115, 0.045) * pow(rim, 3.4) * (0.45 + strata), view, open);
+  vec3 color = mix(rock + vec3(0.13, 0.05, 0.017) * pow(rim, 4.5) * (0.45 + strata), view, open);
   color = mix(color, vec3(0.007, 0.0045, 0.003), 1.0 - smoothstep(-0.34, 0.02, h));
   gl_FragColor = vec4(color * uLight, 1.0);
   #include <tonemapping_fragment>

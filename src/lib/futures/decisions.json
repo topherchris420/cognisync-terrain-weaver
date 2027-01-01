@@ -31,7 +31,7 @@
     {
       "id": "patterns",
       "question": "May a pattern found here ever change a number in a future?",
-      "until": "No. The pattern bench is kept apart from the futures.",
+      "until": "Until this is settled it cannot: the pattern bench is kept apart from the futures.",
       "status": "open",
       "decidedBy": null,
       "decidedOn": null,

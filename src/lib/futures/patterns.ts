@@ -3,6 +3,7 @@
  * three public daily records and shows how easily chance makes the same
  * shape. Nothing found here is used by any future in the lab.
  */
+import type { SourceNote } from "./types";
 import { createRng, leadLag, mean, std, type LeadLagMethod } from "./drr";
 
 export const MAX_LAG = 7;
@@ -188,6 +189,7 @@ export interface PatternsFile {
   schemaVersion: "futures-patterns/1";
   start: string;
   days: number;
+  source: SourceNote;
   series: Record<SeriesId, number[]>;
   sameDay: Array<{ a: SeriesId; b: SeriesId; r: number }>;
   leadLag: Array<{ from: SeriesId; to: SeriesId; lagged: LeadLagCell; whitened: LeadLagCell }>;

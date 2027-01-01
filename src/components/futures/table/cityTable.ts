@@ -32,7 +32,7 @@ interface View {
 }
 /** Where the light comes in: the direction of the hall's tall opening. */
 const SUN = new THREE.Vector3(15, 12.5, -24);
-const HOME: View = { turn: -0.5, tilt: 0.37, zoom: 1 };
+const HOME: View = { turn: -0.5, tilt: 0.43, zoom: 1 };
 const TILT: [number, number] = [0.2, 1.45];
 const ZOOM: [number, number] = [0.42, 1.25];
 
@@ -74,6 +74,7 @@ export class CityTable {
 
   private view: View = { ...HOME };
   private goal: View = { ...HOME };
+  private rest: View = { ...HOME };
   private target = { low: 0.69, high: 0.69, gate: 0 };
   private from = { low: 0.69, high: 0.69, gate: 0 };
   private changeStart = -1;
@@ -286,11 +287,16 @@ export class CityTable {
 
     this.composer = this.tier === 2 ? this.makeComposer() : null;
     this.renderer.shadowMap.needsUpdate = true;
+    // A tall screen has room to look down on the table.
+    const box = canvas.parentElement ?? canvas;
+    if (box.clientHeight > box.clientWidth) this.rest = { ...HOME, tilt: 0.74 };
+    this.goal = { ...this.rest };
+    this.view = { ...this.rest };
     this.listen();
     this.resize();
     if (!options.still) {
       this.introStart = performance.now();
-      this.view = { turn: HOME.turn - 0.7, tilt: 0.26, zoom: 1.14 };
+      this.view = { turn: this.rest.turn - 0.7, tilt: this.rest.tilt - 0.15, zoom: 1.14 };
     }
     this.wake();
   }
@@ -363,8 +369,8 @@ export class CityTable {
   tiltBy(delta: number) { this.moveTo({ tilt: clamp(this.goal.tilt + delta, TILT) }); }
   zoomBy(factor: number) { this.moveTo({ zoom: clamp(this.goal.zoom * factor, ZOOM) }); }
   home() {
-    const turns = Math.round((this.goal.turn - HOME.turn) / (2 * Math.PI));
-    this.moveTo({ ...HOME, turn: HOME.turn + turns * 2 * Math.PI });
+    const turns = Math.round((this.goal.turn - this.rest.turn) / (2 * Math.PI));
+    this.moveTo({ ...this.rest, turn: this.rest.turn + turns * 2 * Math.PI });
   }
 
   private moveTo(change: Partial<View>) {
@@ -434,7 +440,8 @@ export class CityTable {
     this.composer?.setSize(width, height);
     this.camera.aspect = width / height;
     // On a wide screen the title sits to the left, so the table moves to the right of centre.
-    if (width >= 1000) this.camera.setViewOffset(width, height, -width * 0.1, 0, width, height);
+    // The controls lie along its bottom edge, so the table also moves up.
+    if (width >= 1000) this.camera.setViewOffset(width, height, -width * 0.11, height * 0.16, width, height);
     else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     this.wake();
@@ -457,9 +464,9 @@ export class CityTable {
     if (this.introStart >= 0) {
       const t = Math.min(1, (now - this.introStart) / 3200);
       const k = ease(t);
-      this.view.turn = HOME.turn - 0.7 * (1 - k);
-      this.view.tilt = 0.26 + (HOME.tilt - 0.26) * k;
-      this.view.zoom = 1.14 + (HOME.zoom - 1.14) * k;
+      this.view.turn = this.rest.turn - 0.7 * (1 - k);
+      this.view.tilt = this.rest.tilt - 0.15 * (1 - k);
+      this.view.zoom = this.rest.zoom + 0.14 * (1 - k);
       if (t === 1) this.introStart = -1;
     } else if (!this.options.still) {
       const k = 1 - Math.exp(-dt * 9);
@@ -511,7 +518,7 @@ export class CityTable {
   private aim() {
     const { camera, view } = this;
     const half = Math.tan((camera.fov * Math.PI) / 360);
-    const fit = (this.data.radiusM * M * 1.16) / (half * Math.min(camera.aspect, 1.72));
+    const fit = (this.data.radiusM * M * 1.16) / (half * Math.min(camera.aspect, 1.66));
     const distance = Math.min(70, fit) * view.zoom;
     const flat = Math.cos(view.tilt) * distance;
     camera.position.set(Math.sin(view.turn) * flat, Math.sin(view.tilt) * distance + 0.6, Math.cos(view.turn) * flat);

@@ -9,7 +9,8 @@ SPA: React + Vite, routes `/` (front page; redirects to `/analyze` when the
 query has `lat` and `lng`), `/brief` (outline a lot, compare, print),
 `/sites` and `/sites/:id` (saved lots, in `localStorage`),
 `/demos` (guided cases and the Queens brief), `/analyze` (the map studio:
-MapLibre map + study drawer), `/dashboard` (public feed), `/tactical` (retired,
+MapLibre map + study drawer), `/dashboard` (public feed), `/futures`
+(experimental futures lab, linked from the footer), `/tactical` (retired,
 explains itself), `*` (404).
 
 ## Build & serve
@@ -39,6 +40,12 @@ Flows worth driving:
 - `/analyze` place search: typing must send nothing to Nominatim (its policy bans search-as-you-type); Enter or Search sends one request, and the same words again send none.
 - Copy-link button needs `permissions: ["clipboard-read", "clipboard-write"]` on the context.
 - `/dashboard`: skeletons → cards, or error+Retry state.
+- `/futures`: no network beyond its own three files in `/data/futures/`. Headless
+  Chromium draws the model in software, so wait for
+  `.fl-table canvas[data-drawn]` and allow about 10 s. The three.js chunk must load
+  here and on no other route. Switch futures, move a slider (a future called Yours
+  appears and the URL gains `plan=`), follow a "Supported" link to its statement,
+  turn the dial, mark a reading and reload.
 - Reopen an experiment: export a study (Export → Experiment evidence JSON), then
   choose it from "Open an experiment file" on the intro panel or the Export tab;
   the Overview shows every replay check, and Compare shows "Where the water

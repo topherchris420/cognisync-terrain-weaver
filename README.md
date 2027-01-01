@@ -98,6 +98,7 @@ The wider project also routes water over terrain. Tested on a held-out storm, th
 | [How the brief is calculated](docs/product/demonstrations.md#field-brief) | Inputs, methods, sources and limits |
 | [Drainage field guide](docs/product/drainage.md) | Equations, regulatory editions, field evidence, privacy and examples |
 | [Technical overview](docs/technical-overview.md) | The map studio, water models, evidence files and architecture |
+| [Futures lab](docs/futures-lab.md) | Experimental: four futures for Lower Manhattan, their evidence, and how to rebuild them |
 | [Experiments](experiments/INDEX.md) | Every registered test, including the ones that failed |
 | [Validation protocol](docs/validation-protocol.md) | What was declared in advance |
 | [Pilot notes](docs/product/field-brief-pilot.md) | How to test the brief with practitioners, and what comes next |

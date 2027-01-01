@@ -49,6 +49,12 @@ NOAA equatorial stratospheric wind (QBO). Claim status: **not supported**.
   experiment in this harness where DRR beats lower CUSUM **at the same
   false-alarm rate** on the A2 synthetic series, then on held-out real fields
   with independent records of events. Until then, no DRR result appears in the product.
+- **One exception, added 2027-01-01 and open to reversal:** the experimental
+  [futures lab](../futures-lab.md) has a pattern bench that borrows DRR's
+  whitened lead–lag and circular-shift test on three regular daily records. It is
+  exploratory, sits beside a simple baseline and made-up controls, and feeds no
+  number anywhere. DRR's "depth" is not used. The decision above is unchanged for
+  the brief, the studio and the drainage study.
 
 ## AgriBioSecure (cropguard-nexus)
 
